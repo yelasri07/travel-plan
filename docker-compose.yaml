@@ -1,6 +1,6 @@
 services:
   eureka-server:
-    build: ./backend/eureka-server
+    build: ./backend/discovery-service
     container_name: eureka_server
     restart: always
     expose:
