@@ -59,7 +59,6 @@ pipeline {
       // steps { echo "No service changes detected — nothing to deploy." }
 
       steps {
-        echo "$services"
         echo "${CHANGED_SERVICES}"
         echo "${env.CHANGED_SERVICES}"
       }
