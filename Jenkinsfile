@@ -2,17 +2,16 @@ pipeline {
   agent any
 
   environment {
-    PROJECT_PATH = "/projects/projects-prod-configs/projects-backend"
-    COMPOSE_FILE = "docker-compose.staging.yml"
+    PROJECT_PATH = '/projects/projects-prod-configs/projects-backend'
+    COMPOSE_FILE = 'docker-compose.staging.yml'
   }
 
   stages {
-
     stage('Detect Changes') {
       steps {
         script {
           def changedFiles = sh(
-            script: "git diff --name-only HEAD~1 HEAD",
+            script: 'git diff --name-only HEAD~1 HEAD',
             returnStdout: true
           ).trim()
 
@@ -59,11 +58,13 @@ pipeline {
       // steps { echo "No service changes detected — nothing to deploy." }
 
       steps {
-        echo "${CHANGED_SERVICES}"
-        echo "${env.CHANGED_SERVICES}"
+        script {
+          echo "${CHANGED_SERVICES}"
+          echo "${env.CHANGED_SERVICES}"
 
-        def services = "${env.CHANGED_SERVICES}".split(' ')
-        echo "$services"
+          def services = "${env.CHANGED_SERVICES}".split(' ')
+          echo "$services"
+        }
       }
     }
   }
