@@ -7,7 +7,7 @@ pipeline {
   }
 
   stages {
-    
+
     stage('Detect Changes') {
       steps {
         script {
@@ -54,9 +54,15 @@ pipeline {
     //   }
     // }
 
-    // stage('Skip Deployment') {
-    //   when { expression { return !env.CHANGED_SERVICES?.trim() } }
-    //   steps { echo "No service changes detected — nothing to deploy." }
-    // }
+    stage('Skip Deployment') {
+      // when { expression { return !env.CHANGED_SERVICES?.trim() } }
+      // steps { echo "No service changes detected — nothing to deploy." }
+
+      steps {
+        echo "$services"
+        echo "${CHANGED_SERVICES}"
+        echo "${env.CHANGED_SERVICES}"
+      }
+    }
   }
 }
