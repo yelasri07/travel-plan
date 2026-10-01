@@ -23,8 +23,6 @@ pipeline {
             returnStdout: true
           ).trim()
 
-          echo "Changed files:\n${changedFiles}"
-
           def services = [] as Set
           changedFiles.split('\n').each { file ->
             def backend_svc  = file =~ /^backend\/([a-z0-9-]+)\//

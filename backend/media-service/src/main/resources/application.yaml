@@ -4,6 +4,7 @@ server:
 spring:
   application:
     name: media-service
+    
   datasource:
     url: ${MEDIA_DB_URL:jdbc:postgresql://localhost:5435/media_db}
     username: ${DB_USERNAME:username}
