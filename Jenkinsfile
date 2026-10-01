@@ -2,8 +2,7 @@ pipeline {
   agent any
 
   environment {
-    PROJECT_PATH = '/projects/projects-prod-configs/projects-backend'
-    COMPOSE_FILE = 'docker-compose.staging.yml'
+    COMPOSE_FILE = 'docker-compose.yml'
   }
 
   stages {
@@ -21,12 +20,14 @@ pipeline {
             if (backend_svc)  { services << backend_svc[0][1]  }
           }
 
-          echo "$services"
-
-          env.CHANGED_SERVICES = services
-
-          echo "Services to deploy: ${env.CHANGED_SERVICES ?: '(none)'}"
+          env.CHANGED_SERVICES = services.join(' ')
         }
+      }
+    }
+
+    stage('Build and test backend services') {
+      steps {
+        sh "./scripts/build_backend_services.sh ${CHANGED_SERVICES}"
       }
     }
 
@@ -56,16 +57,6 @@ pipeline {
     // stage('Skip Deployment') {
       // when { expression { return !env.CHANGED_SERVICES?.trim() } }
       // steps { echo "No service changes detected — nothing to deploy." }
-
-      // steps {
-      //   script {
-      //     echo "${CHANGED_SERVICES}"
-      //     echo "${env.CHANGED_SERVICES}"
-
-      //     def services = "${env.CHANGED_SERVICES}".split(' ')
-      //     echo "$services"
-      //   }
-      // }
     // }
   }
 }
