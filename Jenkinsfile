@@ -23,7 +23,7 @@ pipeline {
 
           echo "$services"
 
-          env.CHANGED_SERVICES = services.join(' ')
+          env.CHANGED_SERVICES = services
 
           echo "Services to deploy: ${env.CHANGED_SERVICES ?: '(none)'}"
         }
@@ -57,15 +57,15 @@ pipeline {
       // when { expression { return !env.CHANGED_SERVICES?.trim() } }
       // steps { echo "No service changes detected — nothing to deploy." }
 
-      steps {
-        script {
-          echo "${CHANGED_SERVICES}"
-          echo "${env.CHANGED_SERVICES}"
+      // steps {
+      //   script {
+      //     echo "${CHANGED_SERVICES}"
+      //     echo "${env.CHANGED_SERVICES}"
 
-          def services = "${env.CHANGED_SERVICES}".split(' ')
-          echo "$services"
-        }
-      }
+      //     def services = "${env.CHANGED_SERVICES}".split(' ')
+      //     echo "$services"
+      //   }
+      // }
     }
   }
 }
