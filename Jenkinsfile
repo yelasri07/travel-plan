@@ -7,14 +7,7 @@ pipeline {
   }
 
   stages {
-
-    // stage('Checkout') {
-    //   steps {
-    //     checkout scm
-    //     echo "Checkout completed for branch: ${env.BRANCH_NAME ?: 'staging'}"
-    //   }
-    // }
-
+    
     stage('Detect Changes') {
       steps {
         script {
