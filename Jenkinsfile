@@ -53,7 +53,7 @@ pipeline {
     //   }
     // }
 
-    stage('Skip Deployment') {
+    // stage('Skip Deployment') {
       // when { expression { return !env.CHANGED_SERVICES?.trim() } }
       // steps { echo "No service changes detected — nothing to deploy." }
 
@@ -66,6 +66,6 @@ pipeline {
       //     echo "$services"
       //   }
       // }
-    }
+    // }
   }
 }
