@@ -61,6 +61,9 @@ pipeline {
       steps {
         echo "${CHANGED_SERVICES}"
         echo "${env.CHANGED_SERVICES}"
+
+        def services = "${env.CHANGED_SERVICES}".split(' ')
+        echo "$services"
       }
     }
   }
