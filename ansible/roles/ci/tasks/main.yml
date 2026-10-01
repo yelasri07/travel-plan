@@ -1,0 +1,20 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/ci
+- name: Create infrastructure folder
+  ansible.builtin.file:
+    path: "{{ ci_path }}"
+    owner: '{{ machine_user }}'
+    group: '{{ machine_user }}'
+    state: directory
+
+- name: Copy ci docker compose file
+  ansible.builtin.copy:
+    src: docker-compose.yaml
+    dest: "{{ ci_path }}"
+    owner: '{{ machine_user }}'
+    group: '{{ machine_user }}'
+
+- name: Create and start ci services
+  community.docker.docker_compose_v2:
+    project_src: "{{ ci_path }}"

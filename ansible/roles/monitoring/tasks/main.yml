@@ -1,0 +1,27 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/monitoring
+- name: Create monitoring folder
+  ansible.builtin.file:
+    path: "{{ monitoring_path }}"
+    owner: '{{ machine_user }}'
+    group: '{{ machine_user }}'
+    state: directory
+
+- name: Copy monitoring docker compose file
+  ansible.builtin.copy:
+    src: docker-compose.yaml
+    dest: "{{ monitoring_path }}"
+    owner: '{{ machine_user }}'
+    group: '{{ machine_user }}'
+
+- name: Copy prometheus config file
+  ansible.builtin.copy:
+    src: prometheus.yml
+    dest: "{{ monitoring_path }}"
+    owner: '{{ machine_user }}'
+    group: '{{ machine_user }}'
+
+- name: Create and start monitoring services
+  community.docker.docker_compose_v2:
+    project_src: "{{ monitoring_path }}"

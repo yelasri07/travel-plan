@@ -1,0 +1,6 @@
+- name: Install required system packages
+  apt:
+    pkg:
+      - ca-certificates
+      - curl
+    update_cache: true

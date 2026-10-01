@@ -1,0 +1,11 @@
+- name: Server Configuration
+  hosts: travel_plan_machines
+  become: true
+  roles:
+    - system-packages
+    - java
+    - docker
+    - networks
+    - databases
+    - ci
+    - monitoring

@@ -1,0 +1,21 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/databases
+- name: Create databases folder
+  ansible.builtin.file:
+    path: "{{ databases_path }}"
+    owner: '{{ machine_user }}'
+    group: '{{ machine_user }}'
+    state: directory
+
+- name: Copy databases docker compose file
+  ansible.builtin.template:
+    src: docker-compose.yaml.j2
+    dest: "{{ databases_path }}"
+    owner: '{{ machine_user }}'
+    group: '{{ machine_user }}'
+
+- name: Create and start database services
+  community.docker.docker_compose_v2:
+    project_src: "{{ databases_path }}"
+    files: docker-compose.yaml.j2

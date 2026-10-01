@@ -1,0 +1,26 @@
+- name: Add Docker repository
+  deb822_repository:
+    name: docker
+    types: deb
+    uris: https://download.docker.com/linux/ubuntu
+    suites: '{{ ansible_facts["distribution_release"] }}'
+    components: stable
+    architectures: amd64
+    signed_by: https://download.docker.com/linux/ubuntu/gpg
+
+- name: Update apt and install Docker Engine
+  apt:
+    pkg:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+      - docker-buildx-plugin
+      - docker-compose-plugin
+    update_cache: true
+    
+- name: Appending the group 'docker' to the '{{ machine_user }}' user groups
+  ansible.builtin.user:
+    name: '{{ machine_user }}'
+    shell: /bin/bash
+    groups: docker 
+    append: yes

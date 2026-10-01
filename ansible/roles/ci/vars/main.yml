@@ -1,0 +1,4 @@
+#SPDX-License-Identifier: MIT-0
+---
+# vars file for roles/ci
+ci_path: "/home/{{ machine_user }}/{{ project_name }}/infrastrucutre/ci"

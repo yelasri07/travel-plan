@@ -1,0 +1,75 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+@import 'tailwindcss';
+
+@theme inline {
+    /* Travel Plan Colors */
+    --color-page: var(--page);
+    --color-surface: var(--surface);
+    --color-surface-high: var(--surface-high);
+
+    --color-border: var(--border);
+    --color-border-subtle: var(--border-subtle);
+
+    --color-text: var(--text);
+    --color-dim: var(--dim);
+    --color-muted: var(--muted);
+
+    /* Primary — ocean / travel */
+    --color-accent: var(--accent);
+    --color-accent-hover: var(--accent-hover);
+
+    /* Semantic colors */
+    --color-success: var(--success);
+    --color-danger: var(--danger);
+    --color-info: var(--info);
+    --color-warning: var(--warning);
+}
+
+/* Light theme */
+:root {
+    --page: #f5f9fc;
+    --surface: #ffffff;
+    --surface-high: #eef6fb;
+
+    --border: #d9e5ec;
+    --border-subtle: #e8f0f4;
+
+    --text: #102a43;
+    --dim: #486581;
+    --muted: #829ab1;
+
+    --accent: #0284c7;
+    --accent-hover: #0369a1;
+
+    --success: #16a34a;
+    --danger: #dc2626;
+    --info: #2563eb;
+    --warning: #d97706;
+}
+
+/* Dark theme */
+.dark {
+    --page: #071923;
+    --surface: #0d2533;
+    --surface-high: #123446;
+
+    --border: #24485a;
+    --border-subtle: #183746;
+
+    --text: #e6f4f9;
+    --dim: #a8c5d1;
+    --muted: #7095a5;
+
+    --accent: #38bdf8;
+    --accent-hover: #7dd3fc;
+
+    --success: #4ade80;
+    --danger: #f87171;
+    --info: #60a5fa;
+    --warning: #fbbf24;
+}
+
+* {
+    font-family: "Poppins", sans-serif;
+    box-sizing: border-box;
+}

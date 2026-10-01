@@ -1,0 +1,14 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/networks
+- name: Create '{{ project_name }}' docker networks
+  community.docker.docker_network:
+    name: '{{ item }}'
+  loop:
+    - user-net
+    - travel-net
+    - payment-net
+    - media-net
+    - booking-net
+    - recommendation-net
+    - travel-shared-network
