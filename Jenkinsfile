@@ -25,19 +25,17 @@ pipeline {
 
           echo "Changed files:\n${changedFiles}"
 
-        //   def services = [] as Set
-        //   changedFiles.split('\n').each { file ->
-        //     def svc  = file =~ /^apps\/services\/([a-z0-9-]+)\//
-        //     def gw   = file =~ /^apps\/gateways\/([a-z0-9-]+)\//
-        //     def core = file =~ /^apps\/core\/([a-z0-9-]+)\//
-        //     if (svc)  { services << svc[0][1]  }
-        //     if (gw)   { services << gw[0][1]   }
-        //     if (core) { services << core[0][1] }
-        //   }
-        //   services = services.findAll { !it.endsWith('-e2e') }
-        //   env.CHANGED_SERVICES = services.join(' ')
+          def services = [] as Set
+          changedFiles.split('\n').each { file ->
+            def backend_svc  = file =~ /^backend\/([a-z0-9-]+)\//
+            if (backend_svc)  { services << backend_svc[0][1]  }
+          }
 
-        //   echo "Services to deploy: ${env.CHANGED_SERVICES ?: '(none)'}"
+          echo "$services"
+
+          env.CHANGED_SERVICES = services.join(' ')
+
+          echo "Services to deploy: ${env.CHANGED_SERVICES ?: '(none)'}"
         }
       }
     }
