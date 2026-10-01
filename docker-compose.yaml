@@ -1,0 +1,144 @@
+services:
+  eureka-server:
+    build: ./backend/eureka-server
+    container_name: eureka_server
+    restart: always
+    expose:
+      - 8761
+    ports:
+      - "8761:8761"
+    networks:
+      - travel-shared-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8761/actuator/health"]
+      interval: 10s
+      timeout: 30s
+      retries: 5
+      start_period: 10s
+
+  api-gateway:
+    build: ./backend/api-gateway
+    container_name: api_gateway
+    expose:
+      - 8080
+    networks:
+      - travel-shared-network
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+    environment:
+      - EUREKA_URL=http://eureka-server:8761/eureka/
+      - JWT_SECRET=${JWT_SECRET}
+
+  user-service:
+    build: ./backend/user-service
+    container_name: user_service
+    expose:
+      - 8085
+    environment:
+      - EUREKA_URL=http://eureka-server:8761/eureka/
+      - USER_DB_URL=jdbc:postgresql://user-db:5432/user_db
+      - DB_USERNAME=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - JWT_SECRET=${JWT_SECRET}
+      - ADMIN_EMAIL=${ADMIN_EMAIL}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
+    networks:
+      - user-net
+      - travel-shared-network
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+
+  travel-service:
+    build: ./backend/travel-service
+    container_name: travel_service
+    expose:
+      - 8084
+    environment:
+      - EUREKA_URL=http://eureka-server:8761/eureka/
+      - TRAVEL_DB_URL=jdbc:postgresql://travel-db:5432/travel_db
+      - DB_USERNAME=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+    networks:
+      - travel-net
+      - travel-shared-network
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+
+  payment-service:
+    build: ./backend/payment-service
+    container_name: payment_service
+    expose:
+      - 8083
+    environment:
+      - EUREKA_URL=http://eureka-server:8761/eureka/
+      - PAYMENT_DB_URL=jdbc:postgresql://payment-db:5432/payment_db
+      - DB_USERNAME=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+    networks:
+      - payment-net
+      - travel-shared-network
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+
+  media-service:
+    build: ./backend/media-service
+    container_name: media_service
+    expose:
+      - 8082
+    environment:
+      - EUREKA_URL=http://eureka-server:8761/eureka/
+      - MEDIA_DB_URL=jdbc:postgresql://media-db:5432/media_db
+      - DB_USERNAME=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+    networks:
+      - media-net
+      - travel-shared-network
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+
+  booking-service:
+    build: ./backend/booking-service
+    container_name: booking_service
+    expose:
+      - 8081
+    environment:
+      - EUREKA_URL=http://eureka-server:8761/eureka/
+      - BOOKING_DB_URL=jdbc:postgresql://booking-db:5432/booking_db
+      - DB_USERNAME=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+    networks:
+      - booking-net
+      - travel-shared-network
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+
+networks:
+  user-net:
+    driver: bridge
+    external: true
+
+  payment-net:
+    driver: bridge
+    external: true
+
+  travel-net:
+    driver: bridge
+    external: true
+
+  media-net:
+    driver: bridge
+    external: true
+
+  booking-net:
+    driver: bridge
+    external: true
+
+  travel-shared-network:
+    driver: bridge
+    external: true

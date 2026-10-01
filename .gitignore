@@ -1,0 +1,4 @@
+.env
+.vscode
+.vagrant
+ansible/vault-pass.txt
