@@ -26,6 +26,8 @@ pipeline {
     }
 
     stage('Build and test backend services') {
+      when { expression { return env.CHANGED_SERVICES?.trim() } }
+
       steps {
         sh "./scripts/build_and_test_backend_services.sh ${CHANGED_SERVICES}"
       }
