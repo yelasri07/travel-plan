@@ -27,7 +27,7 @@ pipeline {
 
     stage('Build and test backend services') {
       steps {
-        sh "./scripts/build_backend_services.sh ${CHANGED_SERVICES}"
+        sh "./scripts/build_and_test_backend_services.sh ${CHANGED_SERVICES}"
       }
     }
 
