@@ -2,6 +2,7 @@ package com.travelplan.travelservice.controllers;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,6 +21,7 @@ public class TravelController {
     private final TravelService travelService;
 
     @PostMapping
+    @PreAuthorize("hasAuthority('TRAVEL_CREATE')")
     public ResponseEntity<TravelOutput> create(
             @Valid @RequestBody TravelInput travelReqData, 
             @AuthenticationPrincipal String currentUserId) {

@@ -43,6 +43,8 @@ public class TravelMapper {
                 .user_id(travel.getUserId())
                 .destinations(destinationOutputs)
                 .activities(activityOutputs)
+                .created_at(travel.getCreatedAt())
+                .updated_at(travel.getUpdatedAt())
                 .build();
     } 
 }

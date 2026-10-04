@@ -3,6 +3,8 @@ package com.travelplan.travelservice.dto;
 import java.time.Instant;
 import java.util.List;
 
+import com.travelplan.travelservice.validators.ValidTravelDates;
+
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotBlank;
@@ -13,6 +15,7 @@ import lombok.Builder;
 
 public class TravelDTO {
     
+    @ValidTravelDates
     public record TravelInput(
         @NotBlank(message = "Title is required")
         @Size(max = 150, message = "Title must not exceed 150 characters")
@@ -89,7 +92,9 @@ public class TravelDTO {
         String transportation_details,
         List<DestinationOutput> destinations,
         List<ActivityOutput> activities,
-        String user_id
+        String user_id,
+        Instant created_at,
+        Instant updated_at
     ) {}
 
     @Builder 

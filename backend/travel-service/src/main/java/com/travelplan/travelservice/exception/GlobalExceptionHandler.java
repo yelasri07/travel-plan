@@ -79,7 +79,10 @@ public class GlobalExceptionHandler {
                 Map<String, String> errors = new HashMap<>();
                 ex.getBindingResult().getFieldErrors()
                                 .forEach(error -> errors.put(error.getField(), error.getDefaultMessage()));
-                System.out.println(errors);
+
+                ex.getBindingResult()
+                                .getGlobalErrors()
+                                .forEach(error -> errors.put(error.getObjectName(), error.getDefaultMessage()));
 
                 log.error("Unhandled exception: {}", ex.getMessage());
 
