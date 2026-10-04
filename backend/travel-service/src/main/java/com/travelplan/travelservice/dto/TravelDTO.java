@@ -1,0 +1,81 @@
+package com.travelplan.travelservice.dto;
+
+import java.time.Instant;
+import java.util.List;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
+public class TravelDTO {
+    
+    public record TravelInput(
+        @NotBlank(message = "Title is required")
+        @Size(max = 150, message = "Title must not exceed 150 characters")
+        String title,
+
+        @NotBlank(message = "Description is required")
+        @Size(max = 2000, message = "Description must not exceed 2000 characters")
+        String description,
+
+        @NotNull(message = "Start date is required")
+        @Future(message = "Start date must be in the future")
+        Instant start_date,
+
+        @NotNull(message = "End date is required")
+        @Future(message = "End date must be in the future")
+        Instant end_date,
+
+        @Size(max = 1000, message = "Transportation details must not exceed 1000 characters")
+        String transportation_details,
+
+        @NotEmpty(message = "At least one destination is required") 
+        @Valid List<DestinationInput> 
+        destinations, 
+
+        @Valid List<ActivityInput>
+        activities
+    ) {
+        public TravelInput {
+            title = title == null ? "" : title.trim();
+            description = description == null ? "" : description.trim();
+            transportation_details = transportation_details == null ? "" : transportation_details.trim();
+        }
+    }
+
+    public record DestinationInput(
+        @NotBlank(message = "Location is required") 
+        @Size(max = 50, message = "Location must not exceed 50 characters") 
+        String location,
+        
+        @Size(max = 2000, message = "Description must not exceed 2000 characters") 
+        String description,
+
+        @Size(max = 30, message = "Accommodation must not exceed 30 characters") 
+        String accommodation
+    ) {
+        public DestinationInput {
+            location = location == null ? "" : location.trim();
+            description = description == null ? "" : description.trim();
+            accommodation = accommodation == null ? "" : accommodation.trim();
+        }
+    }
+
+    public record ActivityInput(
+        @NotBlank(message = "Activity title is required") 
+        @Size(max = 150, message = "Activity title must not exceed 150 characters") 
+        String title,
+
+        @Size(max = 2000, message = "Description must not exceed 2000 characters") 
+        String description
+    ) {
+        public ActivityInput {
+            title = title == null ? "" : title.trim();
+            description = description == null ? "" : description.trim();
+        }
+    }
+
+}
