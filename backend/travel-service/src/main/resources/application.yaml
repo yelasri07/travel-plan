@@ -10,6 +10,11 @@ spring:
     username: ${DB_USERNAME:username}
     password: ${DB_PASSWORD:db_pass}
 
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
 eureka:
   client:
     service-url:
