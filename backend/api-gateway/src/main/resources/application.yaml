@@ -25,17 +25,17 @@ spring:
             - id: travel-service
               uri: lb://travel-service
               predicates:
-                - Path=/api/travel
+                - Path=/api/travels
 
             - id: booking-service
               uri: lb://booking-service
               predicates:
-                - Path=/api/booking
+                - Path=/api/bookings
 
             - id: payment-service
               uri: lb://payment-service
               predicates:
-                - Path=/api/payment
+                - Path=/api/payments
 
             - id: media-service
               uri: lb://media-service

@@ -9,6 +9,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import lombok.Builder;
 
 public class TravelDTO {
     
@@ -77,5 +78,33 @@ public class TravelDTO {
             description = description == null ? "" : description.trim();
         }
     }
+
+    @Builder 
+    public record TravelOutput(
+        String id,
+        String title,
+        String description,
+        Instant start_date,
+        Instant end_date,
+        String transportation_details,
+        List<DestinationOutput> destinations,
+        List<ActivityOutput> activities,
+        String user_id
+    ) {}
+
+    @Builder 
+    public record DestinationOutput(
+        String id,
+        String location,
+        String description,
+        String accommodation
+    ) {}
+
+    @Builder 
+    public record ActivityOutput(
+        String id,
+        String title,
+        String description
+    ) {}
 
 }
