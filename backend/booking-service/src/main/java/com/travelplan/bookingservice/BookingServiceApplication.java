@@ -9,7 +9,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class BookingServiceApplication {
 
-    private final String youssef;
+    private final String yousse;
 
     public static void main(String[] args) {
         SpringApplication.run(BookingServiceApplication.class, args);
