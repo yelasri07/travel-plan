@@ -22,8 +22,7 @@ pipeline {
 
           env.CHANGED_SERVICES = services.join(' ')
 
-          echo "${env.GIT_PREVIOUS_SUCCESSFUL_COMMIT}"
-          
+        // echo "${env.GIT_PREVIOUS_SUCCESSFUL_COMMIT}"
         }
       }
     }
@@ -36,32 +35,28 @@ pipeline {
       }
     }
 
-    // stage('Deploy') {
-    //   when { expression { return env.CHANGED_SERVICES?.trim() } }
-    //   steps {
-    //     withCredentials([usernamePassword(
-    //       credentialsId: 'github_classic_token',
-    //       usernameVariable: 'GIT_USER',
-    //       passwordVariable: 'GIT_TOKEN'
-    //     )]) {
-    //       sh '''
-    //         set -eu
-    //         git config --global --add safe.directory "${PROJECT_PATH}"
-    //         cd "${PROJECT_PATH}"
-    //         git remote set-url origin "https://github.com/<org>/projects-backend.git"
-    //         git -c credential.helper= \
-    //             -c "credential.helper=!f() { echo username=\({GIT_USER}; echo password=\){GIT_TOKEN}; }; f" \
-    //             pull origin staging
-    //         docker compose -f "\({COMPOSE_FILE}" up -d --build \){CHANGED_SERVICES}
-    //       '''
-    //     }
-    //     echo "Deployed: ${env.CHANGED_SERVICES}"
-    //   }
-    // }
+    stage('Deploy') {
+      when { expression { return env.CHANGED_SERVICES?.trim() } }
 
-    // stage('Skip Deployment') {
-      // when { expression { return !env.CHANGED_SERVICES?.trim() } }
-      // steps { echo "No service changes detected — nothing to deploy." }
-    // }
+      steps {
+        withCredentials([
+          file(credentialsId: 'TRAVEL-ENV', variable: 'env_file'),
+        ]) {
+          
+          sh '''
+              ls -la
+          '''
+
+          script {
+          }
+        }
+        echo "Deployed: ${env.CHANGED_SERVICES}"
+      }
+    }
+
+    stage('Skip Deployment') {
+      when { expression { return !env.CHANGED_SERVICES?.trim() } }
+      steps { echo 'No service changes detected — nothing to deploy.' }
+    }
   }
 }
