@@ -41,3 +41,4 @@ spring:
               uri: lb://media-service
               predicates:
                 - Path=/api/media
+ 
