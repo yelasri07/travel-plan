@@ -48,11 +48,11 @@ pipeline {
             cp $env_file .env
           '''
 
-          script {
-            sh '''
-              ./scripts/deploy.sh ${env.CHANGED_SERVICES}
-            '''
-          }
+          // script {
+          //   sh '''
+          //     ./scripts/deploy.sh ${env.CHANGED_SERVICES}
+          //   '''
+          // }
         }
         echo "Deployed: ${env.CHANGED_SERVICES}"
       }
