@@ -23,6 +23,7 @@ pipeline {
           env.CHANGED_SERVICES = services.join(' ')
 
           echo "${env.GIT_PREVIOUS_SUCCESSFUL_COMMIT}"
+          
         }
       }
     }
