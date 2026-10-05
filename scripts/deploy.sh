@@ -4,4 +4,4 @@
 #     echo "$@"
 # done
 
-echo "Hello world"
+echo "$@"
