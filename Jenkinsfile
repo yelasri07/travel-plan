@@ -20,6 +20,8 @@ pipeline {
           }
 
           env.CHANGED_SERVICES = services.join(' ')
+
+          echo "${env.CHANGED_SERVICES}"
         }
       }
     }
