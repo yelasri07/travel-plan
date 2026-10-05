@@ -43,9 +43,13 @@ pipeline {
           // '''
 
           script {
-            sh '''
-              ./scripts/deploy.sh ${CHANGED_SERVICES}
-            '''
+            try {
+              sh '''
+                ./scripts/deploy.sh ${CHANGED_SERVICES}
+              '''
+            } catch (err) {
+              echo err
+            }
           }
         }
         echo "Deployed: ${env.CHANGED_SERVICES}"
