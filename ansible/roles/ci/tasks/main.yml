@@ -8,9 +8,14 @@
     group: '{{ machine_user }}'
     state: directory
 
+- name: Get docker group information
+  ansible.builtin.getent:
+    database: group
+    key: docker
+
 - name: Copy ci docker compose file
-  ansible.builtin.copy:
-    src: docker-compose.yaml
+  ansible.builtin.template:
+    src: docker-compose.yaml.j2
     dest: "{{ ci_path }}"
     owner: '{{ machine_user }}'
     group: '{{ machine_user }}'
@@ -18,3 +23,4 @@
 - name: Create and start ci services
   community.docker.docker_compose_v2:
     project_src: "{{ ci_path }}"
+    files: docker-compose.yaml.j2

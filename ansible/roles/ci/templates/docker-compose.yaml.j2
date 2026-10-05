@@ -3,7 +3,8 @@ services:
     image: jenkins/jenkins:2.579
     restart: always
     container_name: jenkins
-    user: root
+    group_add:
+      - "{{ ansible_facts.getent_group.docker[1] }}"
     networks:
       - travel-shared-network
     ports:
