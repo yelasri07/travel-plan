@@ -36,7 +36,7 @@ pipeline {
     }
 
     stage('Deploy') {
-      when { expression { return env.CHANGED_SERVICES?.trim() } }
+      // when { expression { return env.CHANGED_SERVICES?.trim() } }
 
       steps {
         withCredentials([
