@@ -20,56 +20,54 @@ pipeline {
           }
 
           env.CHANGED_SERVICES = services.join(' ')
-
-          echo "${env.CHANGED_SERVICES}"
         }
       }
     }
 
-    // stage('Build and test backend services') {
-    //   when { expression { return env.CHANGED_SERVICES?.trim() } }
+    stage('Build and test backend services') {
+      when { expression { return env.CHANGED_SERVICES?.trim() } }
 
-    //   steps {
-    //     sh "./scripts/build_and_test_backend_services.sh ${CHANGED_SERVICES}"
-    //   }
-    // }
+      steps {
+        sh "./scripts/build_and_test_backend_services.sh ${CHANGED_SERVICES}"
+      }
+    }
 
-    // stage('Deploy') {
-    //   when { expression { return env.CHANGED_SERVICES?.trim() } }
+    stage('Deploy') {
+      when { expression { return env.CHANGED_SERVICES?.trim() } }
 
-    //   steps {
-    //     withCredentials([
-    //       file(credentialsId: 'TRAVEL-ENV', variable: 'env_file'),
-    //     ]) {
-    //       sh '''
-    //         rm -f .env
-    //         cp $env_file .env
-    //       '''
-    //       script {
-    //         try {
-    //           sh '''
-    //             ./scripts/deploy.sh ${CHANGED_SERVICES}
-    //           '''
-    //         } catch (err) {
-    //           if (!env.GIT_PREVIOUS_SUCCESSFUL_COMMIT) {
-    //             error 'Deploy failed and no previous successful commit exists to roll back to. Manual intervention required.'
-    //           }
+      steps {
+        withCredentials([
+          file(credentialsId: 'TRAVEL-ENV', variable: 'env_file'),
+        ]) {
+          sh '''
+            rm -f .env
+            cp $env_file .env
+          '''
+          script {
+            try {
+              sh '''
+                ./scripts/deploy.sh ${CHANGED_SERVICES}
+              '''
+            } catch (err) {
+              if (!env.GIT_PREVIOUS_SUCCESSFUL_COMMIT) {
+                error 'Deploy failed and no previous successful commit exists to roll back to. Manual intervention required.'
+              }
 
-    //           echo "Deploy failed — rolling back to ${env.GIT_PREVIOUS_SUCCESSFUL_COMMIT}"
+              echo "Deploy failed — rolling back to ${env.GIT_PREVIOUS_SUCCESSFUL_COMMIT}"
 
-    //           sh '''
-    //             git checkout ${GIT_PREVIOUS_SUCCESSFUL_COMMIT}
-    //             ./scripts/build_and_test_backend_services.sh ${CHANGED_SERVICES}
-    //             ./scripts/deploy.sh ${CHANGED_SERVICES}
-    //           '''
+              sh '''
+                git checkout ${GIT_PREVIOUS_SUCCESSFUL_COMMIT}
+                ./scripts/build_and_test_backend_services.sh ${CHANGED_SERVICES}
+                ./scripts/deploy.sh ${CHANGED_SERVICES}
+              '''
 
-    //           error "Deployment failed, rolled back to previous successful commit ${env.GIT_PREVIOUS_SUCCESSFUL_COMMIT}"
-    //         }
-    //       }
-    //     }
-    //     echo "Deployed: ${env.CHANGED_SERVICES}"
-    //   }
-    // }
+              error "Deployment failed, rolled back to previous successful commit ${env.GIT_PREVIOUS_SUCCESSFUL_COMMIT}"
+            }
+          }
+        }
+        echo "Deployed: ${env.CHANGED_SERVICES}"
+      }
+    }
 
     stage('Skip Deployment') {
       when { expression { return !env.CHANGED_SERVICES?.trim() } }
@@ -77,6 +75,3 @@ pipeline {
     }
   }
 }
-
-
-
