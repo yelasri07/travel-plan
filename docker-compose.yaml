@@ -1,7 +1,7 @@
 services:
-  eureka-server:
+  discovery-service:
     build: ./backend/discovery-service
-    container_name: eureka_server
+    container_name: discovery_service
     restart: always
     expose:
       - 8761
@@ -24,10 +24,10 @@ services:
     networks:
       - travel-shared-network
     depends_on:
-      eureka-server:
+      discovery-service:
         condition: service_healthy
     environment:
-      - EUREKA_URL=http://eureka-server:8761/eureka/
+      - EUREKA_URL=http://discovery-service:8761/eureka/
       - JWT_SECRET=${JWT_SECRET}
 
   user-service:
@@ -36,7 +36,7 @@ services:
     expose:
       - 8085
     environment:
-      - EUREKA_URL=http://eureka-server:8761/eureka/
+      - EUREKA_URL=http://discovery-service:8761/eureka/
       - USER_DB_URL=jdbc:postgresql://user-db:5432/user_db
       - DB_USERNAME=${DB_USER}
       - DB_PASSWORD=${DB_PASSWORD}
@@ -47,7 +47,7 @@ services:
       - user-net
       - travel-shared-network
     depends_on:
-      eureka-server:
+      discovery-service:
         condition: service_healthy
 
   travel-service:
@@ -56,7 +56,7 @@ services:
     expose:
       - 8084
     environment:
-      - EUREKA_URL=http://eureka-server:8761/eureka/
+      - EUREKA_URL=http://discovery-service:8761/eureka/
       - TRAVEL_DB_URL=jdbc:postgresql://travel-db:5432/travel_db
       - DB_USERNAME=${DB_USER}
       - DB_PASSWORD=${DB_PASSWORD}
@@ -64,7 +64,7 @@ services:
       - travel-net
       - travel-shared-network
     depends_on:
-      eureka-server:
+      discovery-service:
         condition: service_healthy
 
   payment-service:
@@ -73,7 +73,7 @@ services:
     expose:
       - 8083
     environment:
-      - EUREKA_URL=http://eureka-server:8761/eureka/
+      - EUREKA_URL=http://discovery-service:8761/eureka/
       - PAYMENT_DB_URL=jdbc:postgresql://payment-db:5432/payment_db
       - DB_USERNAME=${DB_USER}
       - DB_PASSWORD=${DB_PASSWORD}
@@ -81,7 +81,7 @@ services:
       - payment-net
       - travel-shared-network
     depends_on:
-      eureka-server:
+      discovery-service:
         condition: service_healthy
 
   media-service:
@@ -90,7 +90,7 @@ services:
     expose:
       - 8082
     environment:
-      - EUREKA_URL=http://eureka-server:8761/eureka/
+      - EUREKA_URL=http://discovery-service:8761/eureka/
       - MEDIA_DB_URL=jdbc:postgresql://media-db:5432/media_db
       - DB_USERNAME=${DB_USER}
       - DB_PASSWORD=${DB_PASSWORD}
@@ -98,7 +98,7 @@ services:
       - media-net
       - travel-shared-network
     depends_on:
-      eureka-server:
+      discovery-service:
         condition: service_healthy
 
   booking-service:
@@ -107,7 +107,7 @@ services:
     expose:
       - 8081
     environment:
-      - EUREKA_URL=http://eureka-server:8761/eureka/
+      - EUREKA_URL=http://discovery-service:8761/eureka/
       - BOOKING_DB_URL=jdbc:postgresql://booking-db:5432/booking_db
       - DB_USERNAME=${DB_USER}
       - DB_PASSWORD=${DB_PASSWORD}
@@ -115,7 +115,7 @@ services:
       - booking-net
       - travel-shared-network
     depends_on:
-      eureka-server:
+      discovery-service:
         condition: service_healthy
 
 networks:

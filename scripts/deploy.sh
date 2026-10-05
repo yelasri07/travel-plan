@@ -5,8 +5,6 @@
 # done
 
 (
-    # cd ..
-    # docker compose up -d --build $@
-
-    echo $@
+    cd ..
+    docker compose up -d --build $@
 )
