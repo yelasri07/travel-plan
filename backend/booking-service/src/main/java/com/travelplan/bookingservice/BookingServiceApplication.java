@@ -6,14 +6,14 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import lombok.RequiredArgsConstructor;
 
 @SpringBootApplication
-// @RequiredArgsConstructor
+@RequiredArgsConstructor
 public class BookingServiceApplication {
 
-    private final String youssef = "";
+    private final String youssef;
 
     public static void main(String[] args) {
         SpringApplication.run(BookingServiceApplication.class, args);
-        System.out.println("====================================>");
+        System.out.println("1111111111111111111111111111111111");
     }
 
 }
