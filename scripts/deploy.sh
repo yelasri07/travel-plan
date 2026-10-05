@@ -1,3 +1,5 @@
 #!/bin/bash
 
-echo "$@"
+if [ "$#" -eq 0 ]; then
+    echo "$@"
+done
