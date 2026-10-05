@@ -39,7 +39,7 @@ pipeline {
           
           sh '''
             rm .env
-            cp $env_file .env
+            // cp $env_file .env
           '''
 
           script {
