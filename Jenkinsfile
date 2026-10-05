@@ -50,7 +50,7 @@ pipeline {
 
           script {
             sh '''
-              ./scripts/deploy.sh ${env.CHANGED_SERVICES}
+              ./scripts/deploy.sh ${CHANGED_SERVICES}
             '''
           }
         }
