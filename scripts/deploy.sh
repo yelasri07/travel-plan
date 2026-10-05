@@ -4,4 +4,9 @@
 #     echo "$@"
 # done
 
-echo "$@"
+(
+    # cd ..
+    # docker compose up -d --build $@
+
+    echo $@
+)

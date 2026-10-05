@@ -1,10 +1,6 @@
 pipeline {
   agent any
 
-  environment {
-    COMPOSE_FILE = 'docker-compose.yml'
-  }
-
   stages {
     stage('Detect Changes') {
       steps {
@@ -21,8 +17,6 @@ pipeline {
           }
 
           env.CHANGED_SERVICES = services.join(' ')
-
-        // echo "${env.GIT_PREVIOUS_SUCCESSFUL_COMMIT}"
         }
       }
     }
@@ -36,7 +30,7 @@ pipeline {
     }
 
     stage('Deploy') {
-      // when { expression { return env.CHANGED_SERVICES?.trim() } }
+      when { expression { return env.CHANGED_SERVICES?.trim() } }
 
       steps {
         withCredentials([
