@@ -37,10 +37,10 @@ pipeline {
           file(credentialsId: 'TRAVEL-ENV', variable: 'env_file'),
         ]) {
           
-          sh '''
-            rm -f .env
-            cp $env_file .env
-          '''
+          // sh '''
+          //   rm -f .env
+          //   cp $env_file .env
+          // '''
 
           script {
             sh '''
