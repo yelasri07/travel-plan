@@ -44,6 +44,7 @@ pipeline {
         ]) {
           
           sh '''
+            rm .env
             cp $env_file .env
             ls -la
           '''
