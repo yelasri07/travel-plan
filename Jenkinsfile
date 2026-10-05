@@ -36,16 +36,29 @@ pipeline {
         withCredentials([
           file(credentialsId: 'TRAVEL-ENV', variable: 'env_file'),
         ]) {
-          
           sh '''
             rm -f .env
-            
+            cp $env_file .env
           '''
-
           script {
-            sh '''
-              ./scripts/deploy.sh ${CHANGED_SERVICES}
-            '''
+            try {
+              sh '''
+                ./scripts/deploy.sh ${CHANGED_SERVICES}
+              '''
+            } catch (err) {
+              if (!env.GIT_PREVIOUS_SUCCESSFUL_COMMIT) {
+                error 'Deploy failed and no previous successful commit exists to roll back to. Manual intervention required.'
+              }
+
+              echo "Deploy failed — rolling back to ${env.GIT_PREVIOUS_SUCCESSFUL_COMMIT}"
+
+              sh '''
+                git checkout ${GIT_PREVIOUS_SUCCESSFUL_COMMIT}
+                ./scripts/build_and_test_backend_services.sh ${CHANGED_SERVICES}
+              '''
+
+              error "Deployment failed, rolled back to previous successful commit ${env.GIT_PREVIOUS_SUCCESSFUL_COMMIT}"
+            }
           }
         }
         echo "Deployed: ${env.CHANGED_SERVICES}"
