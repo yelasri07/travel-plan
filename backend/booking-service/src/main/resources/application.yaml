@@ -13,5 +13,3 @@ spring:
     url: ${BOOKING_DB_URL:jdbc:postgresql://localhost:5436/booking_db}
     username: ${DB_USERNAME:username}
     password: ${DB_PASSWORD:db_pass}
- 
- 
