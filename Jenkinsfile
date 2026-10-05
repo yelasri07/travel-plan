@@ -47,8 +47,8 @@ pipeline {
               ls -la
           '''
 
-          script {
-          }
+          // script {
+          // }
         }
         echo "Deployed: ${env.CHANGED_SERVICES}"
       }
