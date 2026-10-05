@@ -5,6 +5,5 @@
 # done
 
 (
-    ls -la
     docker compose up -d --build $@
 )

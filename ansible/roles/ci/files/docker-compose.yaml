@@ -3,6 +3,7 @@ services:
     image: jenkins/jenkins:2.579
     restart: always
     container_name: jenkins
+    user: root
     networks:
       - travel-shared-network
     ports:
