@@ -14,3 +14,4 @@ spring:
     username: ${DB_USERNAME:username}
     password: ${DB_PASSWORD:db_pass}
  
+ 
