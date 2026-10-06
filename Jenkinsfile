@@ -4,8 +4,9 @@ pipeline {
   stages {
     stage('Detect Changes') {
       steps {
-        if (!env.GIT_PREVIOUS_COMMIT) {
-          env.CHANGED_SERVICES = [
+        script {
+          if (!env.GIT_PREVIOUS_COMMIT) {
+            env.CHANGED_SERVICES = [
               'api-gateway',
               'booking-service',
               'media-service',
@@ -13,24 +14,24 @@ pipeline {
               'travel-service',
               'user-service'
           ].join(' ')
-        }
-        else {
-          def changedFiles = sh(
+        } else {
+            def changedFiles = sh(
             script: "git diff --name-only ${env.GIT_PREVIOUS_COMMIT} ${env.GIT_COMMIT}",
             returnStdout: true
             ).trim()
 
-          def services = [] as Set
+            def services = [] as Set
 
-          changedFiles.split('\n').each { file ->
-            def backendSvc = file =~ /^backend\/([a-z0-9-]+)\//
+            changedFiles.split('\n').each { file ->
+              def backendSvc = file =~ /^backend\/([a-z0-9-]+)\//
 
-            if (backendSvc) {
-              services << backendSvc[0][1]
+              if (backendSvc) {
+                services << backendSvc[0][1]
+              }
             }
-          }
 
-          env.CHANGED_SERVICES = services.join(' ')
+            env.CHANGED_SERVICES = services.join(' ')
+          }
         }
       }
     }
