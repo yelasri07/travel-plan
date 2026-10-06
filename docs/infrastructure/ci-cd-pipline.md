@@ -12,3 +12,8 @@
 ### Create jobs
 - **Jenkins:** create a pipline and select github repository and add credentials type "username and password" and set name(ID) "github-token" and select "Github hook trigger" to trigger new commits in main branch
 - **Jenkins:** create a multibranch pipline to trigger pull requests: in behavior section select just (Discover pull requests from origin => Both the current pull request revision and the pull request merged with the current target branch revision)
+
+### Create github webhook
+
+to trigger new commits we need to add webhook:
+Go repo settings > add webhook > set http://jenkins_url/github-webhook/ and select on push and pull request

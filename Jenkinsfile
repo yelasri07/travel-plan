@@ -10,9 +10,8 @@ pipeline {
           if (env.GIT_PREVIOUS_COMMIT) {
             previousCommit = env.GIT_PREVIOUS_COMMIT
           } else {
-            previousCommit = "HEAD~1"
+            previousCommit = 'HEAD~1'
           }
-
 
           def changedFiles = sh(
             script: "git diff --name-only ${previousCommit} ${currentCommit}",
@@ -46,7 +45,7 @@ pipeline {
           script {
             def services = env.CHANGED_SERVICES.split(' ')
             for (svc in services) {
-              dir("backend/" + svc) {
+              dir('backend/' + svc) {
                 withSonarQubeEnv('sonar-server') {
                   sh """
                     ./mvnw org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
@@ -67,7 +66,16 @@ pipeline {
     }
 
     stage('Deploy') {
-      when { expression { return env.CHANGED_SERVICES?.trim() } }
+      when {
+        allOf {
+            expression {
+                return env.CHANGED_SERVICES?.trim()
+            }
+            not {
+                changeRequest()
+            }
+        }
+      }
 
       steps {
         withCredentials([
