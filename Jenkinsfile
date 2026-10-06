@@ -4,24 +4,30 @@ pipeline {
   stages {
     stage('Detect Changes') {
       steps {
-        script {
-          def currentCommit = env.GIT_COMMIT
-          def previousCommit
-          if (env.GIT_PREVIOUS_COMMIT) {
-            previousCommit = env.GIT_PREVIOUS_COMMIT
-          } else {
-            previousCommit = 'HEAD~1'
-          }
-
+        if (!env.GIT_PREVIOUS_COMMIT) {
+          env.CHANGED_SERVICES = [
+              'api-gateway',
+              'booking-service',
+              'media-service',
+              'payment-service',
+              'travel-service',
+              'user-service'
+          ].join(' ')
+        }
+        else {
           def changedFiles = sh(
-            script: "git diff --name-only ${previousCommit} ${currentCommit}",
+            script: "git diff --name-only ${env.GIT_PREVIOUS_COMMIT} ${env.GIT_COMMIT}",
             returnStdout: true
-          ).trim()
+            ).trim()
 
           def services = [] as Set
+
           changedFiles.split('\n').each { file ->
-            def backend_svc  = file =~ /^backend\/([a-z0-9-]+)\//
-            if (backend_svc)  { services << backend_svc[0][1]  }
+            def backendSvc = file =~ /^backend\/([a-z0-9-]+)\//
+
+            if (backendSvc) {
+              services << backendSvc[0][1]
+            }
           }
 
           env.CHANGED_SERVICES = services.join(' ')
