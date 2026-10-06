@@ -17,4 +17,3 @@
 
 to trigger new commits we need to add webhook:
 Go repo settings > add webhook > set http://jenkins_url/github-webhook/ and select on push and pull request
-
