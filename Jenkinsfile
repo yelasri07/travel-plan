@@ -5,8 +5,14 @@ pipeline {
     stage('Detect Changes') {
       steps {
         script {
-          def previousCommit = env.GIT_PREVIOUS_COMMIT
           def currentCommit = env.GIT_COMMIT
+          def previousCommit
+          if (env.GIT_PREVIOUS_COMMIT) {
+            previousCommit = env.GIT_PREVIOUS_COMMIT
+          } else {
+            previousCommit = "HEAD~1"
+          }
+
 
           def changedFiles = sh(
             script: "git diff --name-only ${previousCommit} ${currentCommit}",
