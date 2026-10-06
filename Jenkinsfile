@@ -40,23 +40,22 @@ pipeline {
           script {
             def services = env.CHANGED_SERVICES.split(' ')
 
-            echo "$services"
-            // for (svc in services) {
-            //   dir(svc) {
-            //     withSonarQubeEnv('sonar-server') {
-            //       sh """
-            //         ./mvnw org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
-            //             -Dsonar.projectKey=${svc} \
-            //             -Dsonar.projectName=${svc} \
-            //             -Dsonar.host.url=http://sonarqube:9000 \
-            //             -Dsonar.token=\$SONAR_TOKEN
-            //         """
-            //     }
-            //     timeout(time: 5, unit: 'MINUTES') {
-            //       waitForQualityGate abortPipeline: true
-            //     }
-            //   }
-            // }
+            for (svc in services) {
+              dir("backend/" + svc) {
+                withSonarQubeEnv('sonar-server') {
+                  sh """
+                    ./mvnw org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+                        -Dsonar.projectKey=${svc} \
+                        -Dsonar.projectName=${svc} \
+                        -Dsonar.host.url=http://sonarqube:9000 \
+                        -Dsonar.token=\$SONAR_TOKEN
+                    """
+                }
+                timeout(time: 5, unit: 'MINUTES') {
+                  waitForQualityGate abortPipeline: true
+                }
+              }
+            }
           }
         }
       }
