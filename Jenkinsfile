@@ -39,7 +39,6 @@ pipeline {
         withCredentials([string(credentialsId: 'sonarqube-token', variable: 'SONAR_TOKEN')]) {
           script {
             def services = env.CHANGED_SERVICES.split(' ')
-
             for (svc in services) {
               dir("backend/" + svc) {
                 withSonarQubeEnv('sonar-server') {

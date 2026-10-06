@@ -5,6 +5,7 @@
 - **Jenkins:** create a pipline and select github repository and add credentials type "username and password" and set name(ID) "github-token"
 - **Jenkins:** go settings > credentials > add credential > secret file: upload .env file with name(ID) "TRAVEL-ENV"
 - **Sonarqube:** go my account > security > Generate token with name "TRAVEL-PLAN-TOKEN" and type "Global Analysis Token"
-- **Jenkins:**  go settings > credentials > add credential > secret text: select secret text and put sonarqube global token with name(ID) 
+- **Sonarqube:** go administration > configuration > webhooks: add jenkins url webhook: "http://jenkins:8080/sonarqube-webhook/"
+- **Jenkins:** go settings > credentials > add credential > secret text: select secret text and put sonarqube global token with name(ID)
 - **Jenkins:** settings > plugins: install sonarqube scanner plugin
 - **Jenkins:** settings > system > go Sonarqube servers section: add sonarqube server with name "sonar-server" and url "http://sonarqube:9000" and select sonarqube global token
