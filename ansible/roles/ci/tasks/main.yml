@@ -24,3 +24,28 @@
   community.docker.docker_compose_v2:
     project_src: "{{ ci_path }}"
     files: docker-compose.yaml.j2
+
+- name: Wait for Jenkins to become available
+  ansible.builtin.uri:
+    url: "http://localhost:9090/health"
+    method: GET
+    status_code: 200
+  register: jenkins_health
+  retries: 30
+  delay: 5
+  until: jenkins_health.status == 200
+
+- name: Start ngrok
+  community.docker.docker_container:
+    name: ngrok
+    image: ngrok/ngrok:latest
+    state: started
+    restart_policy: always
+    network_mode: host
+
+    env:
+      NGROK_AUTHTOKEN: "{{ ngrok_authtoken }}"
+
+    command:
+      - http
+      - "9090"

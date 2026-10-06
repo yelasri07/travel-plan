@@ -32,6 +32,34 @@ pipeline {
       }
     }
 
+    stage('SonarQube Analysis & Quality Gate - backend') {
+      when { expression { return env.CHANGED_SERVICES?.trim() } }
+
+      steps {
+        withCredentials([string(credentialsId: 'sonarqube-token', variable: 'SONAR_TOKEN')]) {
+          script {
+            def services = env.CHANGED_SERVICES.split(' ')
+            for (svc in services) {
+              dir(svc) {
+                withSonarQubeEnv('sonar-server') {
+                  sh """
+                    ./mvnw org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+                        -Dsonar.projectKey=${svc} \
+                        -Dsonar.projectName=${svc} \
+                        -Dsonar.host.url=http://sonarqube:9000 \
+                        -Dsonar.token=\$SONAR_TOKEN
+                    """
+                }
+                timeout(time: 5, unit: 'MINUTES') {
+                  waitForQualityGate abortPipeline: true
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
     stage('Deploy') {
       when { expression { return env.CHANGED_SERVICES?.trim() } }
 
