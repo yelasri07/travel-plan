@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 
 import com.travelplan.travelservice.dto.TravelDTO.TravelInput;
 import com.travelplan.travelservice.dto.TravelDTO.TravelOutput;
+import com.travelplan.travelservice.exception.NotFoundException;
 import com.travelplan.travelservice.mapper.TravelMapper;
 import com.travelplan.travelservice.models.Activity;
 import com.travelplan.travelservice.models.Destination;
@@ -15,10 +16,10 @@ import com.travelplan.travelservice.repository.TravelRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
-@Service 
-@RequiredArgsConstructor 
+@Service
+@RequiredArgsConstructor
 public class TravelService {
-    
+
     private final TravelRepository travelRepository;
     private final DestinationService destinationService;
     private final ActivityService activityService;
@@ -33,12 +34,26 @@ public class TravelService {
                 .transportationDetails(input.transportation_details())
                 .userId(userId)
                 .build();
-                        
+
         Travel savedTravel = travelRepository.save(travel);
         List<Destination> savedDestinations = destinationService.createDestinations(input.destinations(), savedTravel);
         List<Activity> savedActivities = activityService.creatActivities(input.activities(), savedTravel);
 
         return TravelMapper.toTravelOutput(savedTravel, savedDestinations, savedActivities);
+    }
+
+    public TravelOutput getTravel(final String travelId) {
+        Travel travel = getTravelById(travelId);
+
+        List<Destination> destinations = destinationService.getDestinationsByTravelId(travel.getId());
+        List<Activity> activities = activityService.getActivitiesByTravelId(travel.getId());
+
+        return TravelMapper.toTravelOutput(travel, destinations, activities);
+    }
+
+    private Travel getTravelById(final String travelId) {
+        return travelRepository.findById(travelId)
+                .orElseThrow(() -> new NotFoundException("Whoops! travel not found."));
     }
 
 }

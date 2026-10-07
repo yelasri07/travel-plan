@@ -33,4 +33,8 @@ public class ActivityService {
         return savedActivities;
     }
 
+    public List<Activity> getActivitiesByTravelId(final String travelId) {
+        return activityRepository.findByTravelId(travelId);
+    }
+
 }

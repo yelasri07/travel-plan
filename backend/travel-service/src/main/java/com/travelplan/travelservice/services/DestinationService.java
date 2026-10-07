@@ -34,4 +34,8 @@ public class DestinationService {
         return savedDestinations;
     }
 
+    public List<Destination> getDestinationsByTravelId(final String travelId) {
+        return destinationRepository.findByTravelId(travelId);
+    }
+
 }

@@ -30,31 +30,12 @@ public class TravelController {
         return ResponseEntity.status(HttpStatus.CREATED).body(createdTravel);
     }
 
-    // @GetMapping("/{id}")
-    // public ResponseEntity<TravelOutput> getById(
-    //         @PathVariable Long id, 
-    //         @AuthenticationPrincipal String currentUserId) {
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('TRAVEL_READ')")
+    public ResponseEntity<TravelOutput> getById(@PathVariable String id) {
         
-    //     TravelOutput travel = travelService.getTravelById(id, currentUserId);
-    //     return ResponseEntity.ok(travel);
-    // }
+        TravelOutput travel = travelService.getTravel(id);
+        return ResponseEntity.ok(travel);
+    }
 
-    // @PutMapping("/{id}")
-    // public ResponseEntity<TravelOutput> update(
-    //         @PathVariable Long id,
-    //         @Valid @RequestBody TravelInput travelReqData, 
-    //         @AuthenticationPrincipal String currentUserId) {
-        
-    //     TravelOutput updatedTravel = travelService.updateTravel(id, travelReqData, currentUserId);
-    //     return ResponseEntity.ok(updatedTravel);
-    // }
-
-    // @DeleteMapping("/{id}")
-    // public ResponseEntity<Void> delete(
-    //         @PathVariable Long id, 
-    //         @AuthenticationPrincipal String currentUserId) {
-        
-    //     travelService.deleteTravel(id, currentUserId);
-    //     return ResponseEntity.noContent().build();
-    // }
 }
