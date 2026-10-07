@@ -51,9 +51,35 @@ public class TravelService {
         return TravelMapper.toTravelOutput(travel, destinations, activities);
     }
 
-    private Travel getTravelById(final String travelId) {
+    public Travel getTravelById(final String travelId) {
         return travelRepository.findById(travelId)
                 .orElseThrow(() -> new NotFoundException("Whoops! travel not found."));
+    }
+
+    public void deleteTravel(final String travelId) {
+        travelRepository.deleteById(travelId);
+    }
+
+    @Transactional
+    public TravelOutput updateTravel(String travelId, TravelInput input) {
+        Travel travel = getTravelById(travelId);
+
+        travel.setTitle(input.title());
+        travel.setDescription(input.description());
+        travel.setStartDate(input.start_date());
+        travel.setEndDate(input.end_date());
+        travel.setTransportationDetails(input.transportation_details());
+
+        Travel updatedTravel = travelRepository.save(travel);
+
+        destinationService.deleteDestinationsByTravelId(travelId);
+        activityService.deleteActivitiesByTravelId(travelId);
+
+        List<Destination> savedDestinations = destinationService.createDestinations(input.destinations(),
+                updatedTravel);
+        List<Activity> savedActivities = activityService.creatActivities(input.activities(), updatedTravel);
+
+        return TravelMapper.toTravelOutput(updatedTravel, savedDestinations, savedActivities);
     }
 
 }

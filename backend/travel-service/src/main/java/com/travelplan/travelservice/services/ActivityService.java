@@ -37,4 +37,8 @@ public class ActivityService {
         return activityRepository.findByTravelId(travelId);
     }
 
+    public void deleteActivitiesByTravelId(final String travelId) {
+        activityRepository.deleteAllByTravelId(travelId);
+    }
+
 }

@@ -13,9 +13,9 @@ import com.travelplan.travelservice.services.TravelService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
-@RestController 
+@RestController
 @RequestMapping("/travels")
-@RequiredArgsConstructor 
+@RequiredArgsConstructor
 public class TravelController {
 
     private final TravelService travelService;
@@ -23,9 +23,9 @@ public class TravelController {
     @PostMapping
     @PreAuthorize("hasAuthority('TRAVEL_CREATE')")
     public ResponseEntity<TravelOutput> create(
-            @Valid @RequestBody TravelInput travelReqData, 
+            @Valid @RequestBody TravelInput travelReqData,
             @AuthenticationPrincipal String currentUserId) {
-        
+
         TravelOutput createdTravel = travelService.createTravel(travelReqData, currentUserId);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdTravel);
     }
@@ -33,9 +33,27 @@ public class TravelController {
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('TRAVEL_READ')")
     public ResponseEntity<TravelOutput> getById(@PathVariable String id) {
-        
+
         TravelOutput travel = travelService.getTravel(id);
         return ResponseEntity.ok(travel);
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('TRAVEL_UPDATE') and (@travelService.getTravelById(#id).getUserId().equals(principal) or hasRole('ADMIN'))")
+    public ResponseEntity<TravelOutput> update(
+            @PathVariable String id,
+            @Valid @RequestBody TravelInput travelReqData) {
+
+        TravelOutput updatedTravel = travelService.updateTravel(id, travelReqData);
+        return ResponseEntity.ok(updatedTravel);
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('TRAVEL_DELETE') and (@travelService.getTravelById(#id).getUserId().equals(principal) or hasRole('ADMIN'))")
+    public ResponseEntity<Void> delete(@PathVariable String id) {
+
+        travelService.deleteTravel(id);
+        return ResponseEntity.noContent().build();
     }
 
 }

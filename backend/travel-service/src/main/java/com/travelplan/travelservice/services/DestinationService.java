@@ -38,4 +38,8 @@ public class DestinationService {
         return destinationRepository.findByTravelId(travelId);
     }
 
+    public void deleteDestinationsByTravelId(final String travelId) {
+        destinationRepository.deleteAllByTravelId(travelId);
+    }
+
 }
