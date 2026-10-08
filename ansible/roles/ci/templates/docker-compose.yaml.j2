@@ -3,6 +3,8 @@ services:
     image: jenkins/jenkins:2.579
     restart: always
     container_name: jenkins
+    group_add:
+      - "{{ ansible_facts.getent_group.docker[1] }}"
     networks:
       - travel-shared-network
     ports:
@@ -12,6 +14,8 @@ services:
       - DOCKER_HOST=unix:///var/run/docker.sock
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+      - /usr/bin/docker:/usr/bin/docker
+      - /usr/libexec/docker/cli-plugins:/usr/libexec/docker/cli-plugins:ro
       - jenkins_data:/var/jenkins_home
 
   sonarqube:

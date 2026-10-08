@@ -1,26 +1,37 @@
 pipeline {
   agent any
 
-  environment {
-    COMPOSE_FILE = 'docker-compose.yml'
-  }
-
   stages {
     stage('Detect Changes') {
       steps {
         script {
-          def changedFiles = sh(
-            script: 'git diff --name-only HEAD~1 HEAD',
+          if (!env.GIT_PREVIOUS_COMMIT) {
+            env.CHANGED_SERVICES = [
+              'api-gateway',
+              'booking-service',
+              'media-service',
+              'payment-service',
+              'travel-service',
+              'user-service'
+          ].join(' ')
+        } else {
+            def changedFiles = sh(
+            script: "git diff --name-only ${env.GIT_PREVIOUS_COMMIT} ${env.GIT_COMMIT}",
             returnStdout: true
-          ).trim()
+            ).trim()
 
-          def services = [] as Set
-          changedFiles.split('\n').each { file ->
-            def backend_svc  = file =~ /^backend\/([a-z0-9-]+)\//
-            if (backend_svc)  { services << backend_svc[0][1]  }
+            def services = [] as Set
+
+            changedFiles.split('\n').each { file ->
+              def backendSvc = file =~ /^backend\/([a-z0-9-]+)\//
+
+              if (backendSvc) {
+                services << backendSvc[0][1]
+              }
+            }
+
+            env.CHANGED_SERVICES = services.join(' ')
           }
-
-          env.CHANGED_SERVICES = services.join(' ')
         }
       }
     }
@@ -33,32 +44,84 @@ pipeline {
       }
     }
 
-    // stage('Deploy') {
-    //   when { expression { return env.CHANGED_SERVICES?.trim() } }
-    //   steps {
-    //     withCredentials([usernamePassword(
-    //       credentialsId: 'github_classic_token',
-    //       usernameVariable: 'GIT_USER',
-    //       passwordVariable: 'GIT_TOKEN'
-    //     )]) {
-    //       sh '''
-    //         set -eu
-    //         git config --global --add safe.directory "${PROJECT_PATH}"
-    //         cd "${PROJECT_PATH}"
-    //         git remote set-url origin "https://github.com/<org>/projects-backend.git"
-    //         git -c credential.helper= \
-    //             -c "credential.helper=!f() { echo username=\({GIT_USER}; echo password=\){GIT_TOKEN}; }; f" \
-    //             pull origin staging
-    //         docker compose -f "\({COMPOSE_FILE}" up -d --build \){CHANGED_SERVICES}
-    //       '''
-    //     }
-    //     echo "Deployed: ${env.CHANGED_SERVICES}"
-    //   }
-    // }
+    stage('SonarQube Analysis & Quality Gate - backend') {
+      when { expression { return env.CHANGED_SERVICES?.trim() } }
 
-    // stage('Skip Deployment') {
-      // when { expression { return !env.CHANGED_SERVICES?.trim() } }
-      // steps { echo "No service changes detected — nothing to deploy." }
-    // }
+      steps {
+        withCredentials([string(credentialsId: 'sonarqube-token', variable: 'SONAR_TOKEN')]) {
+          script {
+            def services = env.CHANGED_SERVICES.split(' ')
+            for (svc in services) {
+              dir('backend/' + svc) {
+                withSonarQubeEnv('sonar-server') {
+                  sh """
+                    ./mvnw org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+                        -Dsonar.projectKey=${svc} \
+                        -Dsonar.projectName=${svc} \
+                        -Dsonar.host.url=http://sonarqube:9000 \
+                        -Dsonar.token=\$SONAR_TOKEN
+                    """
+                }
+                timeout(time: 5, unit: 'MINUTES') {
+                  waitForQualityGate abortPipeline: true
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    stage('Deploy') {
+      when {
+        allOf {
+            expression {
+                return env.CHANGED_SERVICES?.trim()
+            }
+            not {
+                changeRequest()
+            }
+        }
+      }
+
+      steps {
+        withCredentials([
+          file(credentialsId: 'TRAVEL-ENV', variable: 'env_file'),
+        ]) {
+          sh '''
+            rm -f .env
+            cp $env_file .env
+          '''
+          script {
+            try {
+              sh '''
+                ./scripts/deploy.sh ${CHANGED_SERVICES}
+              '''
+            } catch (err) {
+              if (!env.GIT_PREVIOUS_SUCCESSFUL_COMMIT) {
+                error 'Deploy failed and no previous successful commit exists to roll back to. Manual intervention required.'
+              }
+
+              echo "Deploy failed — rolling back to ${env.GIT_PREVIOUS_SUCCESSFUL_COMMIT}"
+
+              sh '''
+                git checkout ${GIT_PREVIOUS_SUCCESSFUL_COMMIT}
+                ./scripts/build_and_test_backend_services.sh ${CHANGED_SERVICES}
+                ./scripts/deploy.sh ${CHANGED_SERVICES}
+              '''
+
+              error "Deployment failed, rolled back to previous successful commit ${env.GIT_PREVIOUS_SUCCESSFUL_COMMIT}"
+            }
+          }
+        }
+        echo "Deployed: ${env.CHANGED_SERVICES}"
+      }
+    }
+
+    stage('Skip Deployment') {
+      when { expression { return !env.CHANGED_SERVICES?.trim() } }
+      steps { echo 'No service changes detected — nothing to deploy.' }
+    }
   }
 }
+
