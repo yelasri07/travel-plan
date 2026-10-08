@@ -15,9 +15,16 @@
             </div>
 
             <form class="space-y-5" [formGroup]="loginForm" (ngSubmit)="handleOnSubmit()">
-                <!-- Email Input -->
+                @if (errorMessage()) {
+                <div class="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400"
+                    role="alert">
+                    {{ errorMessage() }}
+                </div>
+                }
+
+                <!-- Username Input -->
                 <div>
-                    <label class="block text-sm font-medium text-text mb-1.5" for="email">Email address</label>
+                    <label class="block text-sm font-medium text-text mb-1.5" for="username">Username</label>
                     <div class="relative">
                         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
@@ -26,10 +33,24 @@
                                     d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
                             </svg>
                         </div>
-                        <input formControlName="username" id="email" type="email" placeholder="name@company.com"
+                        <input formControlName="username" id="username" type="text" placeholder="username"
                             class="w-full pl-10 pr-4 py-3 bg-surface-high border border-border rounded-xl text-text placeholder-muted focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all text-sm"
                             required>
                     </div>
+                    @if (username?.invalid && username?.touched) {
+                    <div class="mt-2 text-sm text-danger">
+                        @if (username?.errors?.['required']) {
+                        <p>Username is required.</p>
+                        }
+                        @if (username?.errors?.['minlength']) {
+                        <p>Username must be at least {{ username?.errors?.['minlength'].requiredLength }} characters.
+                        </p>
+                        }
+                        @if (username?.errors?.['maxlength']) {
+                        <p>Username cannot exceed {{ username?.errors?.['maxlength'].requiredLength }} characters.</p>
+                        }
+                    </div>
+                    }
                 </div>
 
                 <!-- Password Input -->
@@ -49,31 +70,45 @@
                             class="w-full pl-10 pr-4 py-3 bg-surface-high border border-border rounded-xl text-text placeholder-muted focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all text-sm"
                             required>
                     </div>
+                    @if (password?.invalid && password?.touched) {
+                    <div class="mt-2 text-sm text-danger">
+                        @if (password?.errors?.['required']) {
+                        <p>Password is required.</p>
+                        }
+                        @if (password?.errors?.['maxlength']) {
+                        <p>Password is too long.</p>
+                        }
+                    </div>
+                    }
                 </div>
 
                 <!-- Submit Button -->
-                <button type="submit"
+                <button type="submit" [disabled]="isLoading()"
                     class="w-full py-3 px-4 bg-accent hover:bg-accent-hover text-white font-semibold rounded-xl shadow-md transition-all duration-200 focus:ring-2 focus:ring-accent focus:ring-offset-2 cursor-pointer text-sm flex items-center justify-center gap-2">
+                    @if (isLoading()) {
+                    <span>Logging in...</span>
+                    } @else {
                     <span>Sign In</span>
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M14 5l7 7m0 0l-7 7m7-7H3" />
                     </svg>
+                    }
                 </button>
 
             </form>
 
             <!-- Footer / Sign Up Link -->
-            <p class="mt-8 text-center text-sm text-dim">
+            <!-- <p class="mt-8 text-center text-sm text-dim">
                 Don't have an account?
                 <a href="#" class="font-semibold text-accent hover:underline ml-1">Sign up for free</a>
-            </p>
+            </p> -->
         </div>
 
         <!-- Footer Copyright -->
         <div class="text-xs text-muted text-center">
-            &copy; 2026 TravelPlan. Crafted by Yelasri & Amazighi.
+            &copy; 2026 TravelPlan. Crafted by Yelasri
         </div>
     </div>
 

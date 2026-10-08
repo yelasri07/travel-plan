@@ -10,5 +10,9 @@ export const authRoutes: Routes = [
     {
         path: "sign-in",
         component: LoginComponent
+    },
+    {
+        path: "**",
+        redirectTo: "sign-in"
     }
 ];

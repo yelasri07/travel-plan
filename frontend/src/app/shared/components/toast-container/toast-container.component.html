@@ -1,0 +1,16 @@
+<aside class="pointer-events-none fixed right-6 bottom-6 z-[60] flex w-[min(360px,calc(100vw-32px))] flex-col gap-[9px] max-[600px]:right-4 max-[600px]:bottom-4" aria-live="polite" aria-label="Notifications">
+  @for (toast of toastService.toasts(); track toast.id) {
+    <div
+      class="pointer-events-auto flex min-h-[58px] items-center gap-[11px] rounded-[10px] border border-border border-l-[3px] border-l-info bg-surface-high px-3 py-[11px] shadow-[0_12px_36px_rgba(0,0,0,.35)] [animation:slide-in_.22s_ease_both]"
+      [class]="toast.type === 'success' ? '!border-l-success' : toast.type === 'error' ? '!border-l-danger' : toast.type === 'warning' ? '!border-l-warning' : ''"
+    >
+      <span
+        class="grid size-[25px] shrink-0 place-items-center rounded-full bg-info/14 font-[750] text-info"
+        [class]="toast.type === 'success' ? '!bg-success/14 !text-success' : toast.type === 'error' ? '!bg-danger/14 !text-danger' : toast.type === 'warning' ? '!bg-warning/14 !text-warning' : ''"
+        aria-hidden="true"
+      >{{ icon(toast.type) }}</span>
+      <span class="flex-1 text-[.84rem] leading-[1.3]">{{ toast.message }}</span>
+      <button type="button" class="size-7 cursor-pointer border-0 bg-transparent p-0 text-[1.15rem] text-dim" aria-label="Dismiss notification" (click)="toastService.dismiss(toast.id)">×</button>
+    </div>
+  }
+</aside>
