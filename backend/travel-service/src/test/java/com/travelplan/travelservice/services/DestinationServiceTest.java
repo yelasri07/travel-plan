@@ -2,6 +2,7 @@ package com.travelplan.travelservice.services;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
 
 import java.util.Collections;
@@ -63,12 +64,14 @@ class DestinationServiceTest {
         List<Destination> result = destinationService.createDestinations(destinationInputs, travel);
 
         // Assert
-        assertThat(result).isNotNull();
-        assertThat(result).hasSize(2);
-        assertThat(result.get(0).getLocation()).isEqualTo("Tokyo");
-        assertThat(result.get(0).getTravel()).isEqualTo(travel);
-        assertThat(result.get(1).getLocation()).isEqualTo("Kyoto");
-        assertThat(result.get(1).getTravel()).isEqualTo(travel);
+        assertThat(result)
+                .isNotNull()
+                .hasSize(2)
+                .extracting(Destination::getLocation)
+                .containsExactly("Tokyo", "Kyoto");
+        assertThat(result)
+                .extracting(Destination::getTravel)
+                .containsOnly(travel);
 
         verify(destinationRepository).saveAll(argThat(list -> {
             List<Destination> dests = (List<Destination>) list;
@@ -123,11 +126,13 @@ class DestinationServiceTest {
         List<Destination> result = destinationService.getDestinationsByTravelId(travelId);
 
         // Assert
-        assertThat(result).isNotNull();
-        assertThat(result).hasSize(1);
-        assertThat(result.get(0).getId()).isEqualTo("dest-1");
-        assertThat(result.get(0).getLocation()).isEqualTo("Rome");
-
+        assertThat(result)
+                .isNotNull()
+                .hasSize(1)
+                .first()
+                .extracting(Destination::getId, Destination::getLocation)
+                .containsExactly("dest-1", "Rome");
+                
         verify(destinationRepository).findByTravelId(travelId);
     }
 

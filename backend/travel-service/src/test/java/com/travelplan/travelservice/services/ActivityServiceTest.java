@@ -2,6 +2,7 @@ package com.travelplan.travelservice.services;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
 
 import java.util.Collections;
@@ -61,12 +62,14 @@ class ActivityServiceTest {
         List<Activity> result = activityService.creatActivities(activityInputs, travel);
 
         // Assert
-        assertThat(result).isNotNull();
-        assertThat(result).hasSize(2);
-        assertThat(result.get(0).getTitle()).isEqualTo("Scuba Diving");
-        assertThat(result.get(0).getTravel()).isEqualTo(travel);
-        assertThat(result.get(1).getTitle()).isEqualTo("Hiking");
-        assertThat(result.get(1).getTravel()).isEqualTo(travel);
+        assertThat(result)
+                .isNotNull()
+                .hasSize(2)
+                .extracting(Activity::getTitle)
+                .containsExactly("Scuba Diving", "Hiking");
+        assertThat(result)
+                .extracting(Activity::getTravel)
+                .containsOnly(travel);
 
         verify(activityRepository).saveAll(argThat(list -> {
             List<Activity> acts = (List<Activity>) list;
@@ -122,10 +125,12 @@ class ActivityServiceTest {
         List<Activity> result = activityService.getActivitiesByTravelId(travelId);
 
         // Assert
-        assertThat(result).isNotNull();
-        assertThat(result).hasSize(1);
-        assertThat(result.get(0).getId()).isEqualTo("act-1");
-        assertThat(result.get(0).getTitle()).isEqualTo("Museum Tour");
+        assertThat(result)
+                .isNotNull()
+                .hasSize(1)
+                .first()
+                .extracting(Activity::getId, Activity::getTitle)
+                .containsExactly("act-1", "Museum Tour");
 
         verify(activityRepository).findByTravelId(travelId);
     }
