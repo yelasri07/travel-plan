@@ -1,4 +1,4 @@
-package com.travelplan.apigateway;
+package com.travelplan.apigateway.services;
 
 import java.util.List;
 import java.util.function.Function;

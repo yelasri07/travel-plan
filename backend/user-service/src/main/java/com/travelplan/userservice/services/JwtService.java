@@ -18,7 +18,7 @@ public class JwtService {
     @Value("${JWT_SECRET:OCrqccdQvKUFRbhgyhLRoiRYOTUlcY1WBSOXmFuzK0j}")
     private String SECRET_KEY;
 
-    public static final long EXPIRATION_TIME = 1000 * 60 * 60 * 24; // 24 hours
+    public static final long EXPIRATION_TIME = 1000L * 60 * 60 * 24 * 30; // 30 day
 
     public String generateToken(String userId, String username, Collection<String> authorities) {
         return Jwts.builder()
