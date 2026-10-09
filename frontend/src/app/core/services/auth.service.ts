@@ -22,7 +22,7 @@ export class AuthService {
         );
     }
 
-    setCurrentUser(user: User) {
+    setCurrentUser(user: User | null) {
         this.currentUser.set(user)
     }
 

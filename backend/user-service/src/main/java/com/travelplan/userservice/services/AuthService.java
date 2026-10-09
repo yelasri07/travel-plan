@@ -40,7 +40,7 @@ public class AuthService {
     private UserOutput userConnection(final User user) {
         Set<String> authorities = user.getAuthorities().stream().map(p -> p.toString()).collect(Collectors.toSet());
         final String token = jwtService.generateToken(user.getId(), user.getUsername(), authorities);
-        return UserMapper.toUserOutput(user, token, user.getRole().getName().toString(), authorities);
+        return UserMapper.toUserOutput(user, token);
     }
 
 }

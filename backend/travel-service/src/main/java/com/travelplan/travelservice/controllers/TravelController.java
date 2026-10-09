@@ -39,7 +39,7 @@ public class TravelController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('TRAVEL_UPDATE') and (@travelService.getTravelById(#id).getUserId().equals(principal) or hasRole('ADMIN'))")
+    @PreAuthorize("hasAuthority('TRAVEL_UPDATE') or @travelService.getTravelById(#id).getUserId().equals(principal)")
     public ResponseEntity<TravelOutput> update(
             @PathVariable String id,
             @Valid @RequestBody TravelInput travelReqData) {
@@ -49,7 +49,7 @@ public class TravelController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('TRAVEL_DELETE') and (@travelService.getTravelById(#id).getUserId().equals(principal) or hasRole('ADMIN'))")
+    @PreAuthorize("@travelService.getTravelById(#id).getUserId().equals(principal) or hasAuthority('TRAVEL_DELETE')")
     public ResponseEntity<Void> delete(@PathVariable String id) {
 
         travelService.deleteTravel(id);

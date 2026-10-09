@@ -4,6 +4,7 @@ export const APIS = {
         login: `${url}/api/auth/login`
     },
     user: {
-        me: `${url}/api/users/me`
+        me: `${url}/api/users/me`,
+        create: `${url}/api/users`
     }
 }

@@ -1,17 +1,24 @@
 package com.travelplan.userservice.services;
 
-import java.util.Set;
-import java.util.stream.Collectors;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
+import com.travelplan.userservice.dto.UserDTO.RegisterInput;
 import com.travelplan.userservice.dto.UserDTO.UserOutput;
+import com.travelplan.userservice.exception.BadRequestException;
 import com.travelplan.userservice.exception.NotFoundException;
 import com.travelplan.userservice.mapper.UserMapper;
+import com.travelplan.userservice.models.Role;
 import com.travelplan.userservice.models.User;
+import com.travelplan.userservice.models.enums.RoleName;
+import com.travelplan.userservice.repository.RoleRepository;
 import com.travelplan.userservice.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -21,6 +28,8 @@ import lombok.RequiredArgsConstructor;
 public class UserService implements UserDetailsService {
 
     private final UserRepository userRepository;
+    private final RoleRepository roleRepository;
+    private final PasswordEncoder encoder;
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
@@ -32,8 +41,12 @@ public class UserService implements UserDetailsService {
 
     public UserOutput getUser(final String userId) {
         User user = getUserById(userId);
-        Set<String> authorities = user.getAuthorities().stream().map(p -> p.toString()).collect(Collectors.toSet());
-        return UserMapper.toUserOutput(user, null, user.getRole().getName().toString(), authorities);
+        return UserMapper.toUserOutput(user, null);
+    }
+
+    public Page<UserOutput> getPaginatedUsers(final Pageable pageable) {
+        Page<User> userPage = userRepository.findAll(pageable);
+        return userPage.map((user) -> UserMapper.toUserOutput(user, null));
     }
 
     public User getUserById(final String userId) {
@@ -41,5 +54,27 @@ public class UserService implements UserDetailsService {
                 .orElseThrow(() -> new NotFoundException("Whoops! user not found."));
 
         return user;
+    }
+
+    public UserOutput createUser(RegisterInput input) {
+        if (userRepository.existsByUsername(input.username())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Username is already taken");
+        }
+        if (userRepository.existsByEmail(input.email())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is already registered");
+        }
+
+        Role role = roleRepository.findByName(RoleName.USER)
+                .orElseThrow(() -> new BadRequestException("Default role 'USER' not found in database"));
+
+        User user = User.builder()
+                .username(input.username())
+                .email(input.email())
+                .password(encoder.encode(input.password()))
+                .role(role)
+                .build();
+
+        User savedUser = userRepository.save(user);
+        return UserMapper.toUserOutput(savedUser, null);
     }
 }

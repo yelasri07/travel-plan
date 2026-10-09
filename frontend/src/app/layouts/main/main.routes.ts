@@ -13,7 +13,8 @@ export const mainRoutes: Routes = [
     },
     {
         path: 'dashboard',
-        // canActivate: [adminGuard],
-        loadComponent: () => import('../../features/dashboard/dashboard.component').then(m => m.DashboardComponent)
+        canActivate: [adminGuard],
+        loadComponent: () => import('../../features/dashboard/dashboard.component').then(m => m.DashboardComponent),
+        loadChildren: () => import('../../features/dashboard/dashboard.routes').then(r => r.dashboardRoutes)
     }
 ]

@@ -1,1 +1,74 @@
-<p>header.component works!</p>
+<header
+    class="bg-surface border-b border-border shadow-sm px-6 py-3 flex items-center justify-between sticky top-0 z-40">
+
+    <!-- Left Section: Logo & Nav Links -->
+    <div class="flex items-center gap-10">
+        <!-- Logo -->
+        <a routerLink="/" class="flex items-center gap-2 group">
+            <!-- Decorative Icon matching the reference style -->
+            <div
+                class="w-8 h-8 rounded-lg bg-gradient-to-b from-indigo-500 to-indigo-800 flex items-center justify-center relative overflow-hidden shadow-inner">
+                <div class="absolute bottom-0 w-full h-1/2 bg-white/20 backdrop-blur-sm"></div>
+                <div class="w-3 h-3 bg-white rounded-full relative z-10 shadow-sm"></div>
+            </div>
+            <span
+                class="font-semibold text-lg text-text tracking-tight group-hover:text-accent transition-colors">Travel
+                PLAN</span>
+        </a>
+
+        <!-- Navigation Links -->
+        <nav class="hidden md:flex items-center gap-1">
+            <a routerLink="/feed" [routerLinkActive]="['text-text', 'bg-surface-high']"
+                class="px-3 py-2 text-sm font-medium text-dim hover:text-text hover:bg-surface-high rounded-md transition-colors">Home</a>
+            <a routerLink="/dashboard" [routerLinkActive]="['text-text', 'bg-surface-high']"
+                class="px-3 py-2 text-sm font-medium text-dim hover:text-text hover:bg-surface-high rounded-md transition-colors">Dashboard</a>
+        </nav>
+    </div>
+
+    <!-- Right Section: Profile -->
+    <div class="flex items-center relative" id="profile-container" (click)="showDropDown($event)">
+        <!-- Profile Trigger Button -->
+        <button id="profile-btn"
+            class="flex items-center gap-2 cursor-pointer focus:outline-none p-1 rounded-full border border-transparent hover:border-border transition-colors">
+            <img src="/assets/images/photo_profile.png" alt="Profile Avatar"
+                class="w-9 h-9 rounded-full object-cover shadow-sm border border-border-subtle bg-surface-high"
+                onerror="this.src='https://placehold.co/40x40/eef6fb/102a43?text=User'">
+        </button>
+
+        <!-- Dropdown Menu -->
+        @if (isVisibleDropDown()) {
+        <div id="profile-dropdown" (click)="$event.stopPropagation()"
+            class="absolute right-0 top-full mt-2 w-48 bg-surface border border-border rounded-lg shadow-lg py-1 z-50 transform origin-top-right transition-all">
+            <div class="px-4 py-3 border-b border-border-subtle">
+                <p class="text-sm font-medium text-text">{{ currentUser()?.username }}</p>
+                <p class="text-xs text-dim truncate">{{ currentUser()?.email }}</p>
+            </div>
+
+            <!-- <div class="py-1">
+                <a href="#"
+                    class="flex items-center px-4 py-2 text-sm text-dim hover:text-text hover:bg-surface-high transition-colors">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                    </svg>
+                    See Profile
+                </a>
+            </div> -->
+
+            <div class="border-t border-border-subtle py-1">
+                <button (click)="handleOnLogout()"
+                    class="w-full flex items-center px-4 cursor-pointer py-2 text-sm text-danger hover:bg-red-50 transition-colors text-left">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+                        </path>
+                    </svg>
+                    Logout
+                </button>
+            </div>
+        </div>
+        }
+    </div>
+</header>
