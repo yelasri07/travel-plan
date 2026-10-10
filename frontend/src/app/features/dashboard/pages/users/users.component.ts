@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TruncatePipe } from '../../../../shared/pipes/truncate-pipe';
 import { CreateEditComponent } from '../../../../shared/components/create-edit/create-edit.component';
 
@@ -8,4 +8,13 @@ import { CreateEditComponent } from '../../../../shared/components/create-edit/c
   styleUrl: './users.component.css',
   templateUrl: './users.component.html',
 })
-export class UsersComponent {}
+export class UsersComponent {
+
+  isVisibleCreateUserDialog = signal(false);
+
+  showCreateUserDialog(event: Event) {
+    event.stopPropagation()
+    this.isVisibleCreateUserDialog.set(true)
+  }
+
+}

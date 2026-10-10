@@ -1,13 +1,15 @@
 <!-- Full screen gray overlay for the modal background -->
-<section class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/60 w-full h-full">
+<section class="fixed inset-0 z-50 flex overflow-auto bg-gray-900/60 w-full h-full p-4">
 
     <!-- Form container in the middle -->
-    <div class="bg-page w-full max-w-md p-8 rounded-xl shadow-xl border border-border-subtle">
+    <div class="m-auto bg-page w-full max-w-md p-8 rounded-xl shadow-xl border border-border-subtle"
+        (click)="$event.stopPropagation()">
 
         <div class="flex justify-between items-center mb-6">
             <h2 class="text-2xl font-semibold text-text">Create user</h2>
             <!-- Close button (Add your close logic here) -->
-            <button class="text-muted cursor-pointer hover:text-text transition-colors p-1 rounded-md">
+            <button (click)="closeCreateUserDialog.emit()"
+                class="text-muted cursor-pointer hover:text-text transition-colors p-1 rounded-md">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
                     </path>
@@ -96,7 +98,7 @@
                     Cancel
                 </button>
                 <button type="submit" [disabled]="userForm.invalid"
-                    class="px-5 py-2.5 text-sm font-medium text-white bg-accent hover:bg-accent-hover rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2">
+                    class="px-5 py-2.5 text-sm cursor-pointer font-medium text-white bg-accent hover:bg-accent-hover rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2">
                     Save User
                 </button>
             </div>
