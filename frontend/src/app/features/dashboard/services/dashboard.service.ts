@@ -1,12 +1,18 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { APIS } from '../../../core/environments/APIs';
+import { User } from '../../../core/interfaces/user.interface';
+import { Pagination } from '../../../core/interfaces/pagination.interface';
 
 @Service()
 export class DashboardService {
     private http = inject(HttpClient)
 
     createUser(data: any) {
-        return this.http.post(APIS.user.create, data)
+        return this.http.post(APIS.user.users, data)
+    }
+
+    getUsers() {
+        return this.http.get<Pagination<User>>(`${APIS.user.users}?size=5`)
     }
 }

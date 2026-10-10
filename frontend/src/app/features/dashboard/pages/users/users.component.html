@@ -22,6 +22,7 @@
             </tr>
         </thead>
 
+        @for (user of data()?.content; track user.id) {
         <tbody>
             <tr class="bg-surface shadow-card hover:shadow-card-hover transition-all duration-200 group">
                 <td class="py-4 pl-6 border-y border-l border-border-subtle rounded-l-xl w-[12%] align-middle">
@@ -30,12 +31,12 @@
                         onerror="this.src='https://placehold.co/40x40/eef6fb/102a43?text=User'">
                 </td>
                 <td class="py-4 border-y border-border-subtle w-[15%] align-middle">
-                    <div class="font-semibold text-text text-sm mb-0.5"> {{ 'Youssefqsdqds' |
+                    <div class="font-semibold text-text text-sm mb-0.5"> {{ user.username |
                         truncate:10 }}
                     </div>
                 </td>
                 <td class="py-4 border-y border-border-subtle w-[22%] text-sm font-medium text-text align-middle">
-                    {{ 'admin@gmail.comqsssssssssssssssss' | truncate:20 }}
+                    {{ user.email | truncate:20 }}
                 </td>
                 <td class="py-4 border-y border-border-subtle w-[12%] text-sm font-medium text-success align-middle">
                     Active
@@ -47,7 +48,7 @@
                     Jan 18, 2026
                 </td>
                 <td class="py-4 border-y border-border-subtle w-[15%] text-sm rounded-r-xl text-text align-middle">
-                    ADMIN
+                    {{ user.role }}
                 </td>
                 <!-- <td class="py-4 pr-6 border-y border-r border-border-subtle rounded-r-xl text-right align-middle">
                     <button class="text-muted hover:text-text p-1 transition-colors focus:outline-none">
@@ -60,7 +61,11 @@
                 </td> -->
             </tr>
         </tbody>
+        }
     </table>
+
+    <app-pagination [currentPage]="0" [totalPages]="data()?.totalPages!" [totalElements]="data()?.totalElements!" />
+
 </div>
 
 @if (isVisibleCreateUserDialog()) {

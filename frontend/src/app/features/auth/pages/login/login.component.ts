@@ -14,6 +14,7 @@ import { ToastService } from '../../../../core/services/toast.service';
 export class LoginComponent {
   private authService = inject(AuthService)
   private router = inject(Router)
+  private toast = inject(ToastService)
 
   isLoading = signal(false)
   errorMessage = signal('')
@@ -43,6 +44,7 @@ export class LoginComponent {
         this.authService.setCurrentUser(response)
         this.isLoading.set(false);
         localStorage.setItem('token', response.token!);
+        this.toast.show('success', "User logged in successfully.")
         this.router.navigate(['/dashboard']);
       },
       error: (err) => {

@@ -5,6 +5,6 @@ export const APIS = {
     },
     user: {
         me: `${url}/api/users/me`,
-        create: `${url}/api/users`
+        users: `${url}/api/users`
     }
 }
