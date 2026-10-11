@@ -12,7 +12,11 @@ export class DashboardService {
         return this.http.post(APIS.user.users, data)
     }
 
-    getUsers() {
-        return this.http.get<Pagination<User>>(`${APIS.user.users}?size=5`)
+    updateUser(data: any, userId: string) {
+        return this.http.put(APIS.user.users + "/" + userId, data)
+    }
+
+    getUsers(itemsPerPage: number, page: number) {
+        return this.http.get<Pagination<User>>(`${APIS.user.users}?size=${itemsPerPage}&page=${page}&sort=createdAt`)
     }
 }

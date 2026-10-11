@@ -7,7 +7,7 @@
         <button 
             (click)="goToPage(currentPage - 1)" 
             [disabled]="currentPage === 0"
-            class="relative inline-flex items-center px-2 py-2 text-muted bg-surface border border-border-subtle rounded-l-md hover:bg-surface-high focus:z-20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+            class="relative inline-flex items-center cursor-pointer px-2 py-2 text-muted bg-surface border border-border-subtle rounded-l-md hover:bg-surface-high focus:z-20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
             <span class="sr-only">Previous</span>
             <svg class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                 <path fill-rule="evenodd" d="M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z" clip-rule="evenodd" />
@@ -26,8 +26,8 @@
                 <button 
                     (click)="goToPage(page)"
                     [class]="page === currentPage 
-                        ? 'relative z-10 inline-flex items-center px-4 py-2 text-sm font-semibold text-white bg-accent focus:z-20 border border-accent' 
-                        : 'relative inline-flex items-center px-4 py-2 text-sm font-semibold text-text bg-surface border border-border-subtle hover:bg-surface-high focus:z-20 transition-colors'">
+                        ? 'relative z-10 inline-flex cursor-pointer items-center px-4 py-2 text-sm font-semibold text-white bg-accent focus:z-20 border border-accent' 
+                        : 'relative inline-flex items-center cursor-pointer px-4 py-2 text-sm font-semibold text-text bg-surface border border-border-subtle hover:bg-surface-high focus:z-20 transition-colors'">
                     {{ page + 1 }}
                 </button>
             }
@@ -37,7 +37,7 @@
         <button 
             (click)="goToPage(currentPage + 1)" 
             [disabled]="currentPage === totalPages - 1"
-            class="relative inline-flex items-center px-2 py-2 text-muted bg-surface border border-border-subtle rounded-r-md hover:bg-surface-high focus:z-20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+            class="relative inline-flex items-center cursor-pointer px-2 py-2 text-muted bg-surface border border-border-subtle rounded-r-md hover:bg-surface-high focus:z-20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
             <span class="sr-only">Next</span>
             <svg class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                 <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" />

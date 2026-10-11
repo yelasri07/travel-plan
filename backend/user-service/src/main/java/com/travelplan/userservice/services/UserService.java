@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.travelplan.userservice.dto.UserDTO.RegisterInput;
+import com.travelplan.userservice.dto.UserDTO.UserInput;
 import com.travelplan.userservice.dto.UserDTO.UserOutput;
 import com.travelplan.userservice.exception.BadRequestException;
 import com.travelplan.userservice.exception.NotFoundException;
@@ -76,5 +77,23 @@ public class UserService implements UserDetailsService {
 
         User savedUser = userRepository.save(user);
         return UserMapper.toUserOutput(savedUser, null);
+    }
+
+    public UserOutput updateUser(final String id, UserInput updateInput) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+        if (userRepository.existsByUsername(updateInput.username())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Username is already taken");
+        }
+        if (userRepository.existsByEmail(updateInput.email())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is already registered");
+        }
+
+        user.setUsername(updateInput.username());
+        user.setEmail(updateInput.email());
+
+        User updatedUser = userRepository.save(user);
+        return UserMapper.toUserOutput(updatedUser, null);
     }
 }

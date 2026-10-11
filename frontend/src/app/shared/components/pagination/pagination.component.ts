@@ -1,6 +1,7 @@
-import { Component, EventEmitter, Input, input, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Input, input, Output } from '@angular/core';
 import { Pagination } from '../../../core/interfaces/pagination.interface';
 import { User } from '../../../core/interfaces/user.interface';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   imports: [],
@@ -9,11 +10,12 @@ import { User } from '../../../core/interfaces/user.interface';
   templateUrl: './pagination.component.html',
 })
 export class PaginationComponent {
+  private router = inject(Router)
+  private route = inject(ActivatedRoute)
 
   @Input() currentPage: number = 0
   @Input() totalPages: number = 0;
   @Input() totalElements: number = 0;
-  @Input() pageSize: number = 10;
 
   @Output() pageChange = new EventEmitter<number>();
 
@@ -36,17 +38,17 @@ export class PaginationComponent {
     return [0, -1, current - 1, current, current + 1, -1, total - 1];
   }
 
-  get startIndex(): number {
-    return this.totalElements === 0 ? 0 : (this.currentPage * this.pageSize) + 1;
-  }
-
-  get endIndex(): number {
-    return Math.min((this.currentPage + 1) * this.pageSize, this.totalElements);
-  }
-
   goToPage(page: number) {
     if (page >= 0 && page < this.totalPages && page !== this.currentPage) {
       this.pageChange.emit(page);
+
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: {
+          page: page + 1,
+        },
+        queryParamsHandling: 'merge',
+      });
     }
   }
 
