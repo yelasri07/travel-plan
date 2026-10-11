@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { ToastContainerComponent } from "./shared/components/toast-container/toast-container.component";
 
@@ -8,6 +8,13 @@ import { ToastContainerComponent } from "./shared/components/toast-container/toa
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
-export class App {
-  protected readonly title = signal('frontend');
+export class App implements OnInit {
+  
+  ngOnInit(): void {
+    let mode = localStorage.getItem('mode');
+    if (mode && mode === 'dark') {
+      document.body.classList.add('dark')
+    }
+  }
+
 }

@@ -15,7 +15,7 @@ export const dashboardRoutes: Routes = [
         loadComponent: () => import('./pages/travels/travels.component').then(m => m.TravelsComponent)
     },
     {
-        path: 'payment-methods',
+        path: 'payments',
         loadComponent: () => import('./pages/payment-methods/payment-methods.component').then(m => m.PaymentMethodsComponent)
     }
 ]
