@@ -4,5 +4,7 @@ export interface User {
     email: string,
     token?: string,
     role: string,
-    authorities: Set<string>
+    authorities: Set<string>,
+    created_at: Date,
+    updated_at: Date
 }

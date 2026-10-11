@@ -1,5 +1,6 @@
 package com.travelplan.userservice.dto;
 
+import java.time.Instant;
 import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -68,7 +69,9 @@ public class UserDTO {
             String email,
             String token,
             String role,
-            Set<String> authorities            
+            Set<String> authorities,
+            Instant created_at,
+            Instant updated_at            
     ) {}
 
 }

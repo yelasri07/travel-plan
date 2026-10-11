@@ -7,9 +7,12 @@ import { Pagination } from '../../../../core/interfaces/pagination.interface';
 import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Confirmable } from '../../../../shared/decorators/confirm.decorator';
+import { DateTimePipe } from '../../../../shared/pipes/date-time-pipe';
+import { ToastService } from '../../../../core/services/toast.service';
+import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
-  imports: [TruncatePipe, CreateEditComponent, PaginationComponent],
+  imports: [TruncatePipe, CreateEditComponent, PaginationComponent, DateTimePipe],
   selector: 'app-users',
   styleUrl: './users.component.css',
   templateUrl: './users.component.html',
@@ -17,7 +20,9 @@ import { Confirmable } from '../../../../shared/decorators/confirm.decorator';
 export class UsersComponent implements OnInit {
   private dashboardService = inject(DashboardService)
   private route = inject(ActivatedRoute);
-
+  private toast = inject(ToastService)
+  authService = inject(AuthService)
+  
   isVisibleCreateUserDialog = signal(false);
   user = signal<User | null>(null)
 
@@ -65,7 +70,14 @@ export class UsersComponent implements OnInit {
 
   @Confirmable()
   onDeleteUser(userId: string) {
-    console.log(userId);
+    this.dashboardService.deleteUser(userId).subscribe(res => {
+      this.data.set({
+        ...this.data()!,
+        totalElements: this.data()?.totalElements! - 1,
+        content: this.data()?.content.filter(d => d.id != userId)!
+      })
+      this.toast.show('success', 'User deleted successfully.')
+    })
   }
 
   showOptions(event: Event, userId: string) {

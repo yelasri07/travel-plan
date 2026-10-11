@@ -19,4 +19,8 @@ export class DashboardService {
     getUsers(itemsPerPage: number, page: number) {
         return this.http.get<Pagination<User>>(`${APIS.user.users}?size=${itemsPerPage}&page=${page}&sort=createdAt`)
     }
+
+    deleteUser(userId: string) {
+        return this.http.delete(`${APIS.user.users}/${userId}`)
+    }
 }

@@ -1,7 +1,10 @@
 package com.travelplan.userservice.services;
 
+import java.time.Duration;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -31,6 +34,7 @@ public class UserService implements UserDetailsService {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder encoder;
+    private final StringRedisTemplate redisTemplate;
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
@@ -83,10 +87,11 @@ public class UserService implements UserDetailsService {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
-        if (userRepository.existsByUsername(updateInput.username())) {
+        if (!updateInput.username().equals(user.getUsername())
+                && userRepository.existsByUsername(updateInput.username())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Username is already taken");
         }
-        if (userRepository.existsByEmail(updateInput.email())) {
+        if (!updateInput.email().equals(user.getEmail()) && userRepository.existsByEmail(updateInput.email())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is already registered");
         }
 
@@ -95,5 +100,12 @@ public class UserService implements UserDetailsService {
 
         User updatedUser = userRepository.save(user);
         return UserMapper.toUserOutput(updatedUser, null);
+    }
+
+    public void deleteUser(final String userId) {
+        User user = getUserById(userId);
+        redisTemplate.opsForValue().set("deleted-users:" + user.getId(), "true",
+                Duration.ofMillis(JwtService.EXPIRATION_TIME + (1000 * 60)));
+        userRepository.delete(user);
     }
 }

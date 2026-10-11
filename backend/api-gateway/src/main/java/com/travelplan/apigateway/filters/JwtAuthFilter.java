@@ -5,6 +5,7 @@ import java.util.List;
 import org.apache.hc.core5.http.HttpHeaders;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.server.reactive.ServerHttpResponse;
 import org.springframework.stereotype.Service;
@@ -23,6 +24,7 @@ import reactor.core.publisher.Mono;
 public class JwtAuthFilter implements GlobalFilter {
 
     private final JwtService jwtService;
+    private final StringRedisTemplate redisTemplate;
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
@@ -41,6 +43,13 @@ public class JwtAuthFilter implements GlobalFilter {
         try {
             final String token = authHeader.substring(7);
             final String userId = jwtService.extractUserId(token);
+            final boolean isAccountDeleted = redisTemplate.opsForValue().get("deleted-users:" + userId) != null ? true
+                    : false;
+
+            if (isAccountDeleted) {
+                return unauthorized(exchange);
+            }
+
             final List<String> authorities = jwtService.extractAuthorities(token);
 
             ObjectMapper mapper = new ObjectMapper();

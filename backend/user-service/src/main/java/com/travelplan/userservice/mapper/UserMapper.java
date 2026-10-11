@@ -23,6 +23,8 @@ public class UserMapper {
                 .token(token)
                 .role(user.getRole().getName().toString())
                 .authorities(authorities)
+                .created_at(user.getCreatedAt())
+                .updated_at(user.getUpdatedAt())
                 .build();
     }
 

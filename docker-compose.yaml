@@ -29,6 +29,7 @@ services:
     environment:
       - EUREKA_URL=http://discovery-service:8761/eureka/
       - JWT_SECRET=${JWT_SECRET}
+      - REDIS_URL=redis
 
   user-service:
     build: ./backend/user-service
@@ -43,6 +44,7 @@ services:
       - JWT_SECRET=${JWT_SECRET}
       - ADMIN_EMAIL=${ADMIN_EMAIL}
       - ADMIN_PASSWORD=${ADMIN_PASSWORD}
+      - REDIS_URL=redis
     networks:
       - user-net
       - travel-shared-network
