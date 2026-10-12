@@ -11,5 +11,11 @@ public enum PrivilegeName {
     USER_CREATE,
     USER_READ,
     USER_UPDATE,
-    USER_DELETE
+    USER_DELETE,
+
+    // Media Privileges
+    MEDIA_CREATE,
+    MEDIA_READ,
+    MEDIA_UPDATE,
+    MEDIA_DELETE
 }

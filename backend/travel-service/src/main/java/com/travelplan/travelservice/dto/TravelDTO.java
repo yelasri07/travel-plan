@@ -37,9 +37,11 @@ public class TravelDTO {
         String transportation_details,
 
         @NotEmpty(message = "At least one destination is required") 
+        @Size(max = 10, message = "Cannot exceed 10 destinations per travel plan")
         @Valid List<DestinationInput> 
         destinations, 
 
+        @Size(max = 30, message = "Cannot exceed 30 activities per travel plan")
         @Valid List<ActivityInput>
         activities
     ) {
