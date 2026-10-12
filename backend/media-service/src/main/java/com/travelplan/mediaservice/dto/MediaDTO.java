@@ -6,6 +6,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.travelplan.mediaservice.validations.ValidMedia;
 
+import lombok.Builder;
+
 public class MediaDTO {
 
     public record MediaInput(
@@ -13,6 +15,7 @@ public class MediaDTO {
         List<MultipartFile> media_files
     ) {}
 
+    @Builder
     public record MediaOutput(
         String id,
         String url

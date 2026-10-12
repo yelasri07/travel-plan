@@ -114,6 +114,7 @@ services:
       - MEDIA_DB_URL=jdbc:postgresql://media-db:5432/media_db
       - DB_USERNAME=${DB_USER}
       - DB_PASSWORD=${DB_PASSWORD}
+      - CLOUDINARY_URL=${CLOUDINARY_URL}
     networks:
       - media-net
       - travel-shared-network

@@ -12,6 +12,7 @@ import com.travelplan.travelservice.models.Activity;
 import com.travelplan.travelservice.models.Destination;
 import com.travelplan.travelservice.models.Travel;
 import com.travelplan.travelservice.repository.TravelRepository;
+import com.travelplan.travelservice.restApi.MediaClient;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -23,9 +24,12 @@ public class TravelService {
     private final TravelRepository travelRepository;
     private final DestinationService destinationService;
     private final ActivityService activityService;
+    private final MediaClient mediaClient;
 
     @Transactional
     public TravelOutput createTravel(TravelInput input, String userId) {
+        List<String> mediaUrl = verfiyMedia(input.media_ids());
+
         Travel travel = Travel.builder()
                 .title(input.title())
                 .description(input.description())
@@ -33,6 +37,7 @@ public class TravelService {
                 .endDate(input.end_date())
                 .transportationDetails(input.transportation_details())
                 .userId(userId)
+                .mediaUrl(mediaUrl)
                 .build();
 
         Travel savedTravel = travelRepository.save(travel);
@@ -63,12 +68,14 @@ public class TravelService {
     @Transactional
     public TravelOutput updateTravel(String travelId, TravelInput input) {
         Travel travel = getTravelById(travelId);
+        List<String> mediaUrl = verfiyMedia(input.media_ids());
 
         travel.setTitle(input.title());
         travel.setDescription(input.description());
         travel.setStartDate(input.start_date());
         travel.setEndDate(input.end_date());
         travel.setTransportationDetails(input.transportation_details());
+        travel.setMediaUrl(mediaUrl);
 
         Travel updatedTravel = travelRepository.save(travel);
 
@@ -80,6 +87,11 @@ public class TravelService {
         List<Activity> savedActivities = activityService.creatActivities(input.activities(), updatedTravel);
 
         return TravelMapper.toTravelOutput(updatedTravel, savedDestinations, savedActivities);
+    }
+
+    // send a request to media service to verify is valid media
+    private List<String> verfiyMedia(List<String> mediaIds) {
+        return mediaClient.verifyMediaOwnership(mediaIds);
     }
 
 }

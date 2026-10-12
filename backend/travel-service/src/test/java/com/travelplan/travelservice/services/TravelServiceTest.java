@@ -59,7 +59,8 @@ class TravelServiceTest {
                 endDate,
                 "Bullet Train",
                 List.of(destinationInput),
-                List.of(activityInput));
+                List.of(activityInput),
+                List.of());
 
         String userId = "user-123";
 
@@ -132,6 +133,7 @@ class TravelServiceTest {
                 startDate,
                 endDate,
                 "Bus",
+                null,
                 null,
                 null);
 
@@ -303,7 +305,8 @@ class TravelServiceTest {
                 updatedEnd,
                 "Flight AZ100",
                 List.of(newDestInput),
-                List.of(newActInput));
+                List.of(newActInput),
+                null);
 
         Destination updatedDest = Destination.builder()
                 .id("dest-new")
@@ -362,7 +365,7 @@ class TravelServiceTest {
         String travelId = "missing-travel";
         Instant startDate = Instant.now().plusSeconds(86400);
         Instant endDate = Instant.now().plusSeconds(172800);
-        TravelInput updateInput = new TravelInput("Title", "Desc", startDate, endDate, "Train", null, null);
+        TravelInput updateInput = new TravelInput("Title", "Desc", startDate, endDate, "Train", null, null, null);
 
         when(travelRepository.findById(travelId)).thenReturn(Optional.empty());
 

@@ -43,7 +43,10 @@ public class TravelDTO {
 
         @Size(max = 30, message = "Cannot exceed 30 activities per travel plan")
         @Valid List<ActivityInput>
-        activities
+        activities,
+
+        @Size(max = 6, message = "Cannot exceed 6 media per travel plan")
+        List<String> media_ids
     ) {
         public TravelInput {
             title = title == null ? "" : title.trim();

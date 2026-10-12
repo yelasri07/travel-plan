@@ -1,6 +1,7 @@
 package com.travelplan.travelservice.models;
 
 import java.time.Instant;
+import java.util.List;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -34,5 +35,8 @@ public class Travel extends Auditable {
     private String transportationDetails;
     @Column(name = "user_id")
     private String userId;
+
+    @Column(name = "media_url")
+    private List<String> mediaUrl;
     
 }
