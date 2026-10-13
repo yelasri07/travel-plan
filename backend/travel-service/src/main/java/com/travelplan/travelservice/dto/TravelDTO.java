@@ -99,7 +99,8 @@ public class TravelDTO {
         List<ActivityOutput> activities,
         String user_id,
         Instant created_at,
-        Instant updated_at
+        Instant updated_at,
+        List<String> media_url
     ) {}
 
     @Builder 

@@ -6,10 +6,12 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
-@FeignClient(name = "media-service")
+import com.travelplan.travelservice.config.FeignClientConfiguration;
+
+@FeignClient(name = "media-service", configuration = FeignClientConfiguration.class)
 public interface MediaClient {
 
-    @PostMapping("/api/media/verify")
+    @PostMapping("/media/verify")
     public List<String> verifyMediaOwnership(
             @RequestBody List<String> mediaIds);
 

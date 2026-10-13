@@ -45,6 +45,7 @@ public class TravelMapper {
                 .activities(activityOutputs)
                 .created_at(travel.getCreatedAt())
                 .updated_at(travel.getUpdatedAt())
+                .media_url(travel.getMediaUrl())
                 .build();
     } 
 }

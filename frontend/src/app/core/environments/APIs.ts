@@ -6,5 +6,11 @@ export const APIS = {
     user: {
         me: `${url}/api/users/me`,
         users: `${url}/api/users`
+    },
+    travel: {
+        travel: `${url}/api/travels`
+    },
+    media: {
+        media: `${url}/api/media`
     }
 }

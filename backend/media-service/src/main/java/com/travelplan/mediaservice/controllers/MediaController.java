@@ -44,6 +44,6 @@ public class MediaController {
             @AuthenticationPrincipal String currentUserId) {
 
         List<String> verifiedMedia = mediaService.verifyAndGetMedia(mediaIds, currentUserId);
-        return ResponseEntity.ok(verifiedMedia); 
+        return ResponseEntity.ok(verifiedMedia);
     }
 }
