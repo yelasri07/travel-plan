@@ -18,6 +18,10 @@ export const mainRoutes: Routes = [
         loadChildren: () => import('../../features/dashboard/dashboard.routes').then(r => r.dashboardRoutes)
     },
     {
+        path: "travel/:id/edit",
+        loadComponent: () => import('../../features/create-edit-travel/create-edit-travel.component').then(m => m.CreateEditTravelComponent)
+    },
+    {
         path: 'travel',
         canActivate: [adminGuard],
         loadComponent: () => import('../../features/create-edit-travel/create-edit-travel.component').then(m => m.CreateEditTravelComponent)

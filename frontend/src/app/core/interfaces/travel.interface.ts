@@ -1,0 +1,27 @@
+export interface Travel {
+    id: string,
+    title: string,
+    description: string,
+    start_date: Date,
+    end_date: Date,
+    transportation_details: string,
+    destinations: Destination[],
+    activities: Activity[],
+    user_id: string,
+    created_at: Date,
+    updated_at: Date,
+    media_url: string[]
+}
+
+export interface Destination {
+    id: string,
+    location: string,
+    description: string,
+    accommodation: string
+}
+
+export interface Activity {
+    id: string,
+    title: string,
+    description: string
+}

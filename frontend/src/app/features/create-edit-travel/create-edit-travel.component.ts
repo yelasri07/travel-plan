@@ -1,26 +1,33 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, HostListener, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormGroup, FormArray, FormControl, Validators, ReactiveFormsModule, AbstractControl, ValidationErrors } from '@angular/forms';
 import { ToastService } from '../../core/services/toast.service';
 import { MediaService } from '../../core/services/media.service';
 import { TravelService } from '../../core/services/travel.service';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import { finalize } from 'rxjs';
+import { Activity, Destination, Travel } from '../../core/interfaces/travel.interface';
+import { NotFoundComponent } from '../../shared/components/not-found/not-found.component';
 
 @Component({
   selector: 'app-create-edit-travel',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, NotFoundComponent],
   templateUrl: './create-edit-travel.component.html',
   styleUrl: './create-edit-travel.component.css',
 })
-export class CreateEditTravelComponent {
+export class CreateEditTravelComponent implements OnInit {
   private toast = inject(ToastService)
   private mediaService = inject(MediaService)
   private travelService = inject(TravelService)
   private router = inject(Router)
+  private route = inject(ActivatedRoute)
 
   isSubmitting = signal<boolean>(false);
   selectedImages = signal<{ url: string; file: File }[]>([]);
+  updatedTravelId = signal<string | null>(null);
+  travelNotFound = signal<string | null>(null)
+
   maxImages = 6;
   maxFileSize = 2 * 1024 * 1024; // 2MB in bytes
   allowedMimeTypes = ['image/jpeg', 'image/png', 'image/webp'];
@@ -31,10 +38,105 @@ export class CreateEditTravelComponent {
     start_date: new FormControl('', [Validators.required, this.futureDateValidator]),
     end_date: new FormControl('', [Validators.required, this.futureDateValidator]),
     transportation_details: new FormControl('', [Validators.maxLength(1000)]),
-    destinations: new FormArray([this.createDestinationGroup()], [Validators.required, Validators.maxLength(10)]),
+    destinations: new FormArray([], [Validators.required, Validators.maxLength(10)]),
     activities: new FormArray([], [Validators.maxLength(30)]),
     media_ids: new FormControl([])
   }, { validators: this.dateRangeValidator });
+
+  ngOnInit(): void {
+
+    const id = this.route.snapshot.paramMap.get('id');
+    if (!id) {
+      this.addDestination()
+      return;
+    };
+
+    this.updatedTravelId.set(id);
+    this.fetchTravel();
+  }
+
+  fetchTravel(): void {
+
+    const id = this.updatedTravelId();
+    if (!id) return;
+    this.isSubmitting.set(true);
+
+    this.travelService
+      .getTravel(id)
+      .pipe(
+        finalize(() => this.isSubmitting.set(false))
+      )
+      .subscribe({
+        next: (travel: Travel) => {
+          console.log(travel);
+          this.travelForm.patchValue({
+            title: travel.title,
+            description: travel.description,
+            start_date: this.formatDateTimeLocal(travel.start_date),
+            end_date: this.formatDateTimeLocal(travel.end_date),
+            transportation_details:
+              travel.transportation_details ?? ''
+          });
+
+          this.populateDestinations(travel.destinations ?? []);
+          this.populateActivities(travel.activities ?? []);
+
+          this.selectedImages.set(
+            (travel.media_url ?? []).map(url => ({
+              url,
+              file: null as unknown as File
+            }))
+          );
+        },
+        error: err => {
+          if (err.status == 404) {
+            this.travelNotFound.set(err.error.message)
+          }
+          throw err
+        }
+      });
+  }
+
+  private populateDestinations(
+    destinations: Destination[]
+  ): void {
+    const formArray = this.destinations;
+    formArray.clear();
+
+    if (destinations.length === 0) {
+      return;
+    }
+
+    destinations.forEach(destination => {
+      const group = this.createDestinationGroup();
+
+      group.patchValue({
+        location: destination.location,
+        description: destination.description ?? '',
+        accommodation: destination.accommodation ?? ''
+      });
+
+      formArray.push(group);
+    });
+  }
+
+  private populateActivities(
+    activities: Activity[]
+  ): void {
+    const formArray = this.activities;
+    formArray.clear();
+
+    activities.forEach(activity => {
+      const group = this.createActivityGroup();
+
+      group.patchValue({
+        title: activity.title,
+        description: activity.description ?? ''
+      });
+
+      formArray.push(group);
+    });
+  }
 
   get destinations(): FormArray {
     return this.travelForm.get('destinations') as FormArray;
@@ -110,8 +212,9 @@ export class CreateEditTravelComponent {
           travelPayload.media_ids = mediaResponse.map(media => media.id);
           this.submitToTravelService(travelPayload);
         },
-        error: () => {
+        error: (err) => {
           this.isSubmitting.set(false);
+          throw err
         }
       });
     } else {
@@ -120,14 +223,16 @@ export class CreateEditTravelComponent {
   }
 
   private submitToTravelService(payload: any): void {
-    this.travelService.submitTravel(payload).subscribe({
+    (!this.updatedTravelId() ? this.travelService.submitTravel(payload) : this.travelService.updateTravel(payload, this.updatedTravelId()!)).subscribe({
       next: (res) => {
-        this.toast.show('success', 'Travel plan created successfully!');
-        this.isSubmitting.set(false);
+        const message = !this.updatedTravelId() ? 'Travel plan created successfully!' : 'Travel plan updated successfully!'
+        this.toast.show('success', message);
         this.router.navigateByUrl("/dashboard/travels")
-      },
-      error: () => {
         this.isSubmitting.set(false);
+      },
+      error: (err) => {
+        this.isSubmitting.set(false);
+        throw err
       }
     });
   }
@@ -209,5 +314,25 @@ export class CreateEditTravelComponent {
       return startDate;
     }
     return this.getCurrentDateTime();
+  }
+
+  private formatDateTimeLocal(date: string | Date | null): string {
+    if (!date) return '';
+
+    const value = new Date(date);
+    if (Number.isNaN(value.getTime())) return '';
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}T${pad(value.getHours())}:${pad(value.getMinutes())}`;
+  }
+
+  // @HostListener('window:beforeunload', ['$event'])
+  // unloadNotification(event: BeforeUnloadEvent): void {
+  //   if (this.hasUnsavedChanges()) {
+  //     event.preventDefault()
+  //   }
+  // }
+
+  hasUnsavedChanges(): boolean {
+    return this.travelForm.dirty || this.selectedImages().length > 0;
   }
 }

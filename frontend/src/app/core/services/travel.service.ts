@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { APIS } from '../environments/APIs';
+import { Travel } from '../interfaces/travel.interface';
 
 @Service()
 export class TravelService {
@@ -8,6 +9,14 @@ export class TravelService {
 
     submitTravel(data: any) {
         return this.http.post(APIS.travel.travel, data)
+    }
+
+    updateTravel(data: any, travelId: string) {
+        return this.http.put(APIS.travel.travel + '/' + travelId, data)
+    }
+
+    getTravel(travelId: string) {
+        return this.http.get<Travel>(APIS.travel.travel + '/' + travelId)
     }
 
 }

@@ -1,9 +1,20 @@
-<div class="min-h-screen bg-page text-text p-6 md:p-10 font-sans">
+@if (travelNotFound()) {
+<app-not-found [message]="travelNotFound()!" />
+} @else {
+<div class="min-h-screen bg-page text-text p-6 md:p-2 font-sans">
     <div class="max-w-7xl mx-auto p-6 md:p-8">
 
         <div class="mb-8 border-b border-border-subtle pb-4">
-            <h1 class="text-2xl font-bold text-text">Create Travel Plan</h1>
-            <p class="text-sm text-dim mt-1">Please fill in the details for your upcoming trip.</p>
+            <h1 class="text-2xl font-bold text-text">
+                @if(updatedTravelId()) { Edit } @else { Create } Travel Plan
+            </h1>
+            <p class="text-sm text-dim mt-1">
+                @if(updatedTravelId()) {
+                Update the details of your existing travel plan.
+                } @else {
+                Please fill in the details for your upcoming trip.
+                }
+            </p>
         </div>
 
         <form [formGroup]="travelForm" class="space-y-10" (ngSubmit)="onSubmit()">
@@ -278,16 +289,19 @@
         <div>
             <button routerLink="/travel"
                 class="w-35 bg-accent text-center text-page rounded-lg cursor-pointer py-2 px-4 hover:bg-accent-hover high duration-100">
-                Create
+                @if(updatedTravelId()) { Edit } @else { Create }
             </button>
         </div>
 
         } @else {
-        <button
-            class="flex gap-1 items-center  bg-accent text-page rounded-lg cursor-pointer py-2 px-4 hover:bg-accent-hover high duration-100">Loading...</button>
+        <button type="button"
+            class="w-35 bg-accent text-center text-page rounded-lg cursor-pointer py-2 px-4 hover:bg-accent-hover high duration-100">
+            <div class="loader m-auto"></div>
+        </button>
         }
     </div>
 
     </form>
 </div>
 </div>
+}

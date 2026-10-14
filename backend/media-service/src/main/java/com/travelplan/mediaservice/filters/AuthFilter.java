@@ -31,12 +31,8 @@ public class AuthFilter extends OncePerRequestFilter {
         try {
             final String userId = request.getHeader("X-USER-ID");
 
-            System.out.println("11111111111111111111111111");
-            System.out.println(userId);
             final ObjectMapper mapper = new ObjectMapper();
-            System.out.println("22222222222222222222222222");
             final Set<String> authorities = mapper.readValue(request.getHeader("X-USER-AUTHORITIES"), Set.class);
-            System.out.println(authorities);
 
             if (userId != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 var authToken = new UsernamePasswordAuthenticationToken(
