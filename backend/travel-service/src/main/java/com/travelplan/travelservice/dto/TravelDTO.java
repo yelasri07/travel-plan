@@ -1,6 +1,7 @@
 package com.travelplan.travelservice.dto;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.travelplan.travelservice.validators.ValidTravelDates;
@@ -52,6 +53,7 @@ public class TravelDTO {
             title = title == null ? "" : title.trim();
             description = description == null ? "" : description.trim();
             transportation_details = transportation_details == null ? "" : transportation_details.trim();
+            media_ids = media_ids == null ? new ArrayList<>() : media_ids;
         }
     }
 

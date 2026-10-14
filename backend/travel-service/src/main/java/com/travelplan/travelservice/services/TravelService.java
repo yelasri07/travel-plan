@@ -1,5 +1,6 @@
 package com.travelplan.travelservice.services;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -68,13 +69,26 @@ public class TravelService {
     @Transactional
     public TravelOutput updateTravel(String travelId, TravelInput input) {
         Travel travel = getTravelById(travelId);
-        List<String> mediaUrl = verfiyMedia(input.media_ids());
+        final List<String> mediaIds = travel.getMediaUrl().size() > 0
+                ? input.media_ids().stream().filter(mediaId -> !travel.getMediaUrl().contains(mediaId)).toList()
+                : input.media_ids();
+
+        List<String> mediaUrl = mediaIds.size() > 0
+                ? verfiyMedia(mediaIds)
+                : new ArrayList<>();
 
         travel.setTitle(input.title());
         travel.setDescription(input.description());
         travel.setStartDate(input.start_date());
         travel.setEndDate(input.end_date());
         travel.setTransportationDetails(input.transportation_details());
+
+        input.media_ids().stream().forEach(media -> {
+            if (travel.getMediaUrl().contains(media)) {
+                mediaUrl.add(media);
+            }
+        });
+
         travel.setMediaUrl(mediaUrl);
 
         Travel updatedTravel = travelRepository.save(travel);

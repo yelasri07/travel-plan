@@ -68,7 +68,6 @@ export class CreateEditTravelComponent implements OnInit {
       )
       .subscribe({
         next: (travel: Travel) => {
-          console.log(travel);
           this.travelForm.patchValue({
             title: travel.title,
             description: travel.description,
@@ -193,12 +192,14 @@ export class CreateEditTravelComponent implements OnInit {
     this.isSubmitting.set(true);
 
     const formValue = this.travelForm.getRawValue();
-    const files = this.selectedImages().map(img => img.file);
+
+    const files = this.selectedImages().filter(img => img.file).map(img => img.file);
 
     const travelPayload: any = {
       ...formValue,
       start_date: formValue.start_date ? new Date(formValue.start_date).toISOString() : null,
       end_date: formValue.end_date ? new Date(formValue.end_date).toISOString() : null,
+      media_ids: this.selectedImages().filter(img => !img.file).map(img => img.url)
     };
 
     if (files.length > 0) {
@@ -209,7 +210,7 @@ export class CreateEditTravelComponent implements OnInit {
 
       this.mediaService.submitMedia(formData).subscribe({
         next: (mediaResponse) => {
-          travelPayload.media_ids = mediaResponse.map(media => media.id);
+          travelPayload.media_ids = [...travelPayload.media_ids, ...mediaResponse.map(media => media.id)]
           this.submitToTravelService(travelPayload);
         },
         error: (err) => {
@@ -252,6 +253,7 @@ export class CreateEditTravelComponent implements OnInit {
         if (currentImageCount >= this.maxImages) break;
 
         if (file.size > this.maxFileSize) {
+
           this.toast.show('error', `File '${file.name}' exceeds the 2MB limit.`)
           continue;
         }
