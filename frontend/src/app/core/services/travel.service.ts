@@ -8,11 +8,11 @@ export class TravelService {
     private http = inject(HttpClient)
 
     submitTravel(data: any) {
-        return this.http.post(APIS.travel.travel, data)
+        return this.http.post<Travel>(APIS.travel.travel, data)
     }
 
     updateTravel(data: any, travelId: string) {
-        return this.http.put(APIS.travel.travel + '/' + travelId, data)
+        return this.http.put<Travel>(APIS.travel.travel + '/' + travelId, data)
     }
 
     getTravel(travelId: string) {

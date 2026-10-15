@@ -1,0 +1,291 @@
+@if (notFoundTravel()) {
+<app-not-found [message]="notFoundTravel()!" />
+} @else {
+@if (travel(); as t) {
+<div class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+
+    <!-- Header Section -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-4 gap-4">
+        <h1 class="text-2xl md:text-3xl font-semibold text-text leading-tight max-w-3xl">
+            {{ t.title }}
+        </h1>
+        <div class="flex items-center text-text gap-3 font-medium text-sm md:text-base text-right max-w-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1 flex-shrink-0" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.243-4.243a8 8 0 1111.314 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span class="break-words text-left">{{ formattedLocations }}</span>
+        </div>
+    </div>
+
+    <!-- Image Gallery Grid -->
+    @if (t.media_url && t.media_url.length > 0) {
+    <div
+        class="grid grid-cols-1 md:grid-cols-4 md:grid-rows-2 gap-2 h-[300px] md:h-[450px] rounded-2xl overflow-hidden shadow-sm">
+
+        <!-- Image 1 (Large - spans 2 columns, 2 rows) -->
+        <div class="md:col-span-2 md:row-span-2 relative group cursor-pointer" (click)="openModal(0)">
+            <img [src]="t.media_url[0]" alt="Travel photo 1"
+                class="w-full h-full object-cover transition duration-300 group-hover:brightness-90">
+        </div>
+
+        <!-- Remaining Images (Up to 4 more) -->
+        @for (img of t.media_url | slice:1:5; track img; let i = $index) {
+        <div class="hidden md:block col-span-1 row-span-1 relative group cursor-pointer" (click)="openModal(i + 1)">
+            <img [src]="img" alt="Travel photo {{ i + 2 }}"
+                class="w-full h-full object-cover transition duration-300 group-hover:brightness-90">
+
+            <!-- +X Photos Overlay Button on the 5th image (index 4 in array, i=3 in loop) -->
+            @if (i === 3 && t.media_url.length > 5) {
+            <div
+                class="absolute inset-0 bg-black/40 flex items-end justify-end p-3 transition duration-300 group-hover:bg-black/50">
+                <button
+                    class="bg-[var(--color-surface)] text-[var(--color-text)] font-semibold py-2 px-4 rounded-lg shadow-md text-sm hover:bg-[var(--color-surface-high)] transition-colors">
+                    +{{ t.media_url.length - 5 }} PHOTOS
+                </button>
+            </div>
+            }
+        </div>
+        }
+    </div>
+    }
+
+    <!-- Modal / Lightbox -->
+    @if (isModalOpen()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm"
+        (click)="closeModal()">
+
+        <!-- Close Button -->
+        <button class="absolute cursor-pointer top-6 right-6 text-white hover:text-gray-300 p-2" (click)="closeModal()">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
+
+        <!-- Previous Arrow -->
+        <button
+            class="absolute cursor-pointer z-50 left-4 md:left-10 text-white hover:text-gray-300 p-2 bg-black/50 rounded-full"
+            (click)="prevImage($event)">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+        </button>
+
+        <!-- Main Image inside Modal -->
+        <div class="relative max-w-5xl max-h-[90vh] w-full px-12 md:px-0 flex justify-center"
+            (click)="$event.stopPropagation()">
+            <img [src]="t.media_url[currentImageIndex()]" alt="Expanded travel photo"
+                class="max-h-[85vh] w-auto object-contain rounded-lg shadow-2xl select-none">
+
+            <!-- Image Counter -->
+            <div class="absolute -bottom-8 left-1/2 transform -translate-x-1/2 text-white font-medium tracking-wide">
+                {{ currentImageIndex() + 1 }} / {{ t.media_url.length }}
+            </div>
+        </div>
+
+        <!-- Next Arrow -->
+        <button
+            class="absolute cursor-pointer right-4 md:right-10 text-white hover:text-gray-300 p-2 bg-black/50 rounded-full"
+            (click)="nextImage($event)">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+        </button>
+    </div>
+    }
+    <section class="my-10">
+
+        <!-- General Description -->
+        <div class="bg-surface-high shadow-sm p-5 rounded-xl mb-8 text-text">
+            <p>{{ t.description }}</p>
+        </div>
+
+        <div class="bg-surface border border-border-subtle rounded-xl p-4 sm:p-6 shadow-sm my-6">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+
+                <!-- Start Date -->
+                <div class="flex items-center gap-3 w-full sm:w-auto">
+                    <div class="p-3 bg-surface-high text-accent rounded-xl flex items-center justify-center">
+                        <!-- Calendar Start Icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-dim uppercase tracking-wider">Start Date</p>
+                        <p class="text-sm md:text-base font-semibold text-text">
+                            {{ t.start_date | date:'mediumDate' }}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Duration Connector -->
+                <div
+                    class="flex items-center justify-center gap-3 w-full sm:w-auto py-2 sm:py-0 border-y sm:border-y-0 border-border-subtle">
+                    <div class="hidden sm:block h-px w-8 bg-border"></div>
+
+                    <!-- Duration Badge -->
+                    <span
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-high border border-border-subtle text-accent text-xs font-semibold shadow-xs">
+                        <!-- Clock Icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span>{{ t.start_date | durationDays:t.end_date }} Days</span>
+                    </span>
+
+                    <div class="hidden sm:block h-px w-8 bg-border"></div>
+                </div>
+
+                <!-- End Date -->
+                <div class="flex items-center gap-3 w-full sm:w-auto justify-start sm:justify-end">
+                    <div class="p-3 bg-surface-high text-accent rounded-xl flex items-center justify-center">
+                        <!-- Calendar Check Icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-dim uppercase tracking-wider">End Date</p>
+                        <p class="text-sm md:text-base font-semibold text-text">
+                            {{ t.end_date | date:'mediumDate' }}
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Tab Navigation -->
+        <nav class="border-b border-border mb-6">
+            <ul class="flex gap-6 overflow-x-auto hide-scrollbar">
+                @for (tab of ['Destinations', 'Activities', 'Transportation Details']; track tab) {
+                @if (tab == 'Transportation Details') {
+                @if (t.transportation_details) {
+                <li (click)="setActiveTab(tab)"
+                    class="pb-3 px-1 cursor-pointer font-medium whitespace-nowrap transition-colors duration-200"
+                    [ngClass]="activeTab() === tab ? 'text-accent border-b-2 border-accent' : 'text-dim hover:text-text'">
+                    {{ tab }}
+                </li>
+                }
+                } @else {
+                <li (click)="setActiveTab(tab)"
+                    class="pb-3 px-1 cursor-pointer font-medium whitespace-nowrap transition-colors duration-200"
+                    [ngClass]="activeTab() === tab ? 'text-accent border-b-2 border-accent' : 'text-dim hover:text-text'">
+                    {{ tab }}
+                </li>
+                }
+                }
+            </ul>
+        </nav>
+
+        <!-- Tab Content Area -->
+        <div class="bg-page md:bg-surface-high md:p-8 rounded-2xl">
+
+            @if (activeTab() === 'Destinations') {
+            <h3 class="text-accent font-bold text-lg mb-8 px-2 md:px-0">Detailed destinations</h3>
+
+            <div class="relative">
+                <!-- Vertical Timeline Line -->
+                <div class="absolute left-2.75 top-4 bottom-4 w-1 bg-border-subtle hidden md:block">
+                </div>
+
+                <!-- Timeline Items -->
+                @for (dest of t.destinations; track dest.id; let i = $index) {
+                <div class="relative md:pl-10 mb-6">
+                    <!-- Timeline Circle -->
+                    <div
+                        class="absolute left-0 top-5 w-6 h-6 rounded-full bg-border-subtle border-4 border-surface-high hidden md:block">
+                    </div>
+
+                    <!-- Destination Card -->
+                    <div class="bg-surface p-5 md:p-6 rounded-xl shadow-sm border-l-4 border-accent-hover">
+
+                        <div class="flex flex-col md:flex-row items-start md:items-center justify-between mb-4 gap-3">
+                            <h4 class="font-bold text-text text-base md:text-lg">
+                                {{ dest.location }}
+                            </h4>
+
+                            @if (dest.accommodation) {
+                            <div
+                                class="flex items-center gap-2 text-dim text-sm font-medium bg-page px-3 py-1.5 rounded-lg border border-border-subtle">
+                                <!-- Bed Icon -->
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="w-5 h-5 text-accent">
+                                    <path d="M2 4v16"></path>
+                                    <path d="M2 8h18a2 2 0 0 1 2 2v10"></path>
+                                    <path d="M2 17h20"></path>
+                                    <path d="M6 8v9"></path>
+                                </svg>
+                                <span>{{ dest.accommodation }}</span>
+                            </div>
+                            }
+                        </div>
+
+                        <p class="text-dim leading-relaxed text-sm md:text-base">
+                            {{ dest.description || 'Discover the unique attractions, rich culture, and beautiful
+                            landscapes of this wonderful destination.' }}
+                        </p>
+
+                    </div>
+                </div>
+                }
+            </div>
+            }
+
+
+            @if (activeTab() === 'Activities') {
+            <h3 class="text-accent font-bold text-lg mb-8 px-2 md:px-0">Detailed activities</h3>
+
+            <div class="relative">
+                <!-- Vertical Timeline Line -->
+                <div class="absolute left-2.75 top-4 bottom-4 w-1 bg-border-subtle hidden md:block">
+                </div>
+
+                <!-- Timeline Items -->
+                @for (act of t.activities; track act.id; let i = $index) {
+                <div class="relative md:pl-10 mb-6">
+                    <!-- Timeline Circle -->
+                    <div
+                        class="absolute left-0 top-5 w-6 h-6 rounded-full bg-border-subtle border-4 border-surface-high hidden md:block">
+                    </div>
+
+                    <!-- Destination Card -->
+                    <div class="bg-surface p-5 md:p-6 rounded-xl shadow-sm border-l-4 border-accent-hover">
+
+                        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+                            <h4 class="font-semibold text-text text-base md:text-lg">
+                                {{ act.title }}
+                            </h4>
+                        </div>
+
+                        <p class="text-dim leading-relaxed text-sm md:text-base">
+                            {{ act.description }}
+                        </p>
+
+                    </div>
+                </div>
+                }
+            </div>
+            }
+
+            @if (activeTab() == 'Transportation Details') {
+            <p>{{ t.transportation_details }}</p>
+            }
+        </div>
+    </section>
+</div>
+}
+}

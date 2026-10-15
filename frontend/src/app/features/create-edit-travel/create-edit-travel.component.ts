@@ -8,6 +8,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { Activity, Destination, Travel } from '../../core/interfaces/travel.interface';
 import { NotFoundComponent } from '../../shared/components/not-found/not-found.component';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-create-edit-travel',
@@ -22,6 +23,7 @@ export class CreateEditTravelComponent implements OnInit {
   private travelService = inject(TravelService)
   private router = inject(Router)
   private route = inject(ActivatedRoute)
+  private authService = inject(AuthService)
 
   isSubmitting = signal<boolean>(false);
   selectedImages = signal<{ url: string; file: File }[]>([]);
@@ -68,6 +70,14 @@ export class CreateEditTravelComponent implements OnInit {
       )
       .subscribe({
         next: (travel: Travel) => {
+          console.log(travel.user_id);
+          console.log(this.authService.currentUser()?.id);
+          if (travel.user_id != this.authService.currentUser()?.id && this.authService.currentUser()?.role != 'ADMIN') {
+            this.toast.show('error', 'Access deniend');
+            this.router.navigateByUrl('/')
+            return;
+          }
+
           this.travelForm.patchValue({
             title: travel.title,
             description: travel.description,
@@ -228,7 +238,7 @@ export class CreateEditTravelComponent implements OnInit {
       next: (res) => {
         const message = !this.updatedTravelId() ? 'Travel plan created successfully!' : 'Travel plan updated successfully!'
         this.toast.show('success', message);
-        this.router.navigateByUrl("/dashboard/travels")
+        this.router.navigate(['/travel', res.id])
         this.isSubmitting.set(false);
       },
       error: (err) => {
@@ -327,12 +337,12 @@ export class CreateEditTravelComponent implements OnInit {
     return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}T${pad(value.getHours())}:${pad(value.getMinutes())}`;
   }
 
-  // @HostListener('window:beforeunload', ['$event'])
-  // unloadNotification(event: BeforeUnloadEvent): void {
-  //   if (this.hasUnsavedChanges()) {
-  //     event.preventDefault()
-  //   }
-  // }
+  @HostListener('window:beforeunload', ['$event'])
+  unloadNotification(event: BeforeUnloadEvent): void {
+    if (this.hasUnsavedChanges()) {
+      event.preventDefault()
+    }
+  }
 
   hasUnsavedChanges(): boolean {
     return this.travelForm.dirty || this.selectedImages().length > 0;

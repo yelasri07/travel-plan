@@ -19,7 +19,12 @@ export const mainRoutes: Routes = [
     },
     {
         path: "travel/:id/edit",
+        canActivate: [adminGuard],
         loadComponent: () => import('../../features/create-edit-travel/create-edit-travel.component').then(m => m.CreateEditTravelComponent)
+    },
+    {
+        path: "travel/:id",
+        loadComponent: () => import('../../features/travel/travel.component').then(m => m.TravelComponent)
     },
     {
         path: 'travel',
