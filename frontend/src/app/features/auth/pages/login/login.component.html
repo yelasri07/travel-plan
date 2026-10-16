@@ -16,7 +16,7 @@
 
             <form class="space-y-5" [formGroup]="loginForm" (ngSubmit)="handleOnSubmit()">
                 @if (errorMessage()) {
-                <div class="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400"
+                <div class="p-4 mb-4 text-sm bg-page text-danger"
                     role="alert">
                     {{ errorMessage() }}
                 </div>

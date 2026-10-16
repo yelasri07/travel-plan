@@ -7,6 +7,7 @@ import { CommonModule } from '@angular/common';
 import { DurationDaysPipe } from '../../shared/pipes/duration-days-pipe';
 import { ToastService } from '../../core/services/toast.service';
 import { Confirmable } from '../../shared/decorators/confirm.decorator';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   imports: [NotFoundComponent, CommonModule, DurationDaysPipe, RouterLink],
@@ -15,11 +16,13 @@ import { Confirmable } from '../../shared/decorators/confirm.decorator';
   templateUrl: './travel.component.html',
 })
 export class TravelComponent implements OnInit {
+  private authService = inject(AuthService)
   private travelService = inject(TravelService)
   private route = inject(ActivatedRoute)
   private router = inject(Router)
   private toast = inject(ToastService)
 
+  currentUser = this.authService.currentUser()
   travel = signal<Travel | null>(null)
   notFoundTravel = signal<string | null>(null)
   isModalOpen = signal<boolean>(false);

@@ -102,8 +102,12 @@ public class UserService implements UserDetailsService {
         return UserMapper.toUserOutput(updatedUser, null);
     }
 
-    public void deleteUser(final String userId) {
+    public void deleteUser(final String userId, final String currentUserId) {
         User user = getUserById(userId);
+        if (currentUserId.equals(user.getId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot delete your account.");
+        }
+
         redisTemplate.opsForValue().set("deleted-users:" + user.getId(), "true",
                 Duration.ofMillis(JwtService.EXPIRATION_TIME + (1000 * 60)));
         userRepository.delete(user);
