@@ -70,8 +70,6 @@ export class CreateEditTravelComponent implements OnInit {
       )
       .subscribe({
         next: (travel: Travel) => {
-          console.log(travel.user_id);
-          console.log(this.authService.currentUser()?.id);
           if (travel.user_id != this.authService.currentUser()?.id && this.authService.currentUser()?.role != 'ADMIN') {
             this.toast.show('error', 'Access deniend');
             this.router.navigateByUrl('/')

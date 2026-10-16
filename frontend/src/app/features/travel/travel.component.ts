@@ -1,13 +1,15 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, HostListener, inject, OnInit, signal } from '@angular/core';
 import { Travel } from '../../core/interfaces/travel.interface';
 import { TravelService } from '../../core/services/travel.service';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NotFoundComponent } from "../../shared/components/not-found/not-found.component";
 import { CommonModule } from '@angular/common';
 import { DurationDaysPipe } from '../../shared/pipes/duration-days-pipe';
+import { ToastService } from '../../core/services/toast.service';
+import { Confirmable } from '../../shared/decorators/confirm.decorator';
 
 @Component({
-  imports: [NotFoundComponent, CommonModule, DurationDaysPipe],
+  imports: [NotFoundComponent, CommonModule, DurationDaysPipe, RouterLink],
   selector: 'app-travel',
   styleUrl: './travel.component.css',
   templateUrl: './travel.component.html',
@@ -15,12 +17,15 @@ import { DurationDaysPipe } from '../../shared/pipes/duration-days-pipe';
 export class TravelComponent implements OnInit {
   private travelService = inject(TravelService)
   private route = inject(ActivatedRoute)
+  private router = inject(Router)
+  private toast = inject(ToastService)
 
   travel = signal<Travel | null>(null)
   notFoundTravel = signal<string | null>(null)
   isModalOpen = signal<boolean>(false);
   currentImageIndex = signal<number>(0);
   activeTab = signal<string>('Destinations');
+  isVisibleOptions = signal(false);
 
   ngOnInit(): void {
     this.route.paramMap.subscribe(params => {
@@ -37,7 +42,6 @@ export class TravelComponent implements OnInit {
   fetchTravel(travelId: string) {
     this.travelService.getTravel(travelId).subscribe({
       next: res => {
-        console.log(res);
         this.travel.set(res)
       },
       error: err => {
@@ -83,6 +87,24 @@ export class TravelComponent implements OnInit {
 
   setActiveTab(tab: string) {
     this.activeTab.set(tab);
+  }
+
+  showOptions(event: Event) {
+    event.stopPropagation()
+    this.isVisibleOptions.update(p => !p)
+  }
+
+  @Confirmable()
+  onDeleteTravel(travelId: string) {
+    this.travelService.deleteTravel(travelId).subscribe(res => {
+      this.toast.show('success', 'Travel deleted successfully.')
+      this.router.navigateByUrl('/')
+    })
+  }
+
+  @HostListener('document:click')
+  hideOptions() {
+    this.isVisibleOptions.set(false)
   }
 
 }

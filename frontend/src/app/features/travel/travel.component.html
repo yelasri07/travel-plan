@@ -2,7 +2,44 @@
 <app-not-found [message]="notFoundTravel()!" />
 } @else {
 @if (travel(); as t) {
-<div class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+<div class="relative max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+    <div class="options absolute right-3 top-3">
+        <button class="cursor-pointer" (click)="showOptions($event)">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 fill-text" viewBox="0 0 16 16">
+                <path
+                    d="M8 12C9.10457 12 10 12.8954 10 14C10 15.1046 9.10457 16 8 16C6.89543 16 6 15.1046 6 14C6 12.8954 6.89543 12 8 12Z" />
+                <path
+                    d="M8 6C9.10457 6 10 6.89543 10 8C10 9.10457 9.10457 10 8 10C6.89543 10 6 9.10457 6 8C6 6.89543 6.89543 6 8 6Z" />
+                <path
+                    d="M10 2C10 0.89543 9.10457 -4.82823e-08 8 0C6.89543 4.82823e-08 6 0.895431 6 2C6 3.10457 6.89543 4 8 4C9.10457 4 10 3.10457 10 2Z" />
+            </svg>
+        </button>
+    </div>
+
+    @if (isVisibleOptions()) {
+    <div
+        class="absolute right-3 top-10 mt-1 w-38 bg-surface shadow-lg rounded-lg border border-border-subtle z-50 overflow-hidden flex flex-col">
+        <button [routerLink]="['/travel', t.id, 'edit']"
+            class="w-full px-4 py-2.5 text-sm text-text hover:bg-surface-high transition-colors text-left flex items-center gap-2 cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+            </svg>
+            Edit
+        </button>
+        <div class="h-px w-full bg-border-subtle"></div>
+        <button (click)="onDeleteTravel(t.id)"
+            class="w-full px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors text-left flex items-center gap-2 cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            Delete
+        </button>
+    </div>
+    }
 
     <!-- Header Section -->
     <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-4 gap-4">
@@ -54,7 +91,7 @@
 
     <!-- Modal / Lightbox -->
     @if (isModalOpen()) {
-    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm"
+    <div class="fixed inset-0 z-70 flex items-center justify-center bg-black/90 backdrop-blur-sm"
         (click)="closeModal()">
 
         <!-- Close Button -->
@@ -179,7 +216,16 @@
                     {{ tab }}
                 </li>
                 }
-                } @else {
+                } @else if (tab == 'Activities') {
+                @if (t.activities != null && t.activities.length > 0) {
+                <li (click)="setActiveTab(tab)"
+                    class="pb-3 px-1 cursor-pointer font-medium whitespace-nowrap transition-colors duration-200"
+                    [ngClass]="activeTab() === tab ? 'text-accent border-b-2 border-accent' : 'text-dim hover:text-text'">
+                    {{ tab }}
+                </li>
+                }
+                }
+                @else {
                 <li (click)="setActiveTab(tab)"
                     class="pb-3 px-1 cursor-pointer font-medium whitespace-nowrap transition-colors duration-200"
                     [ngClass]="activeTab() === tab ? 'text-accent border-b-2 border-accent' : 'text-dim hover:text-text'">

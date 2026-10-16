@@ -3,6 +3,8 @@ package com.travelplan.travelservice.services;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.travelplan.travelservice.dto.TravelDTO.TravelInput;
@@ -46,6 +48,11 @@ public class TravelService {
         List<Activity> savedActivities = activityService.creatActivities(input.activities(), savedTravel);
 
         return TravelMapper.toTravelOutput(savedTravel, savedDestinations, savedActivities);
+    }
+
+    public Page<TravelOutput> getTravels(final Pageable pageable) {
+        return this.travelRepository.findAll(pageable)
+                .map(travel -> TravelMapper.toTravelOutput(travel, null, null));
     }
 
     public TravelOutput getTravel(final String travelId) {

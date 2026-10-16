@@ -1,9 +1,9 @@
 import { AfterViewInit, Component, HostListener, inject, input, OnDestroy, OnInit, output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { DashboardService } from '../../../features/dashboard/services/dashboard.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { Confirmable } from '../../decorators/confirm.decorator';
 import { User } from '../../../core/interfaces/user.interface';
+import { UserService } from '../../../core/services/user.service';
 
 @Component({
   imports: [ReactiveFormsModule],
@@ -12,7 +12,7 @@ import { User } from '../../../core/interfaces/user.interface';
   templateUrl: './create-edit.component.html',
 })
 export class CreateEditComponent implements AfterViewInit, OnDestroy, OnInit {
-  private dashboardService = inject(DashboardService)
+  private userService = inject(UserService)
   private toast = inject(ToastService)
 
   closeCreateUserDialog = output()
@@ -47,8 +47,8 @@ export class CreateEditComponent implements AfterViewInit, OnDestroy, OnInit {
     }
 
     (!this.user()
-      ? this.dashboardService.createUser(this.userForm.value)
-      : this.dashboardService.updateUser(this.userForm.value, this.user()!.id)).subscribe({
+      ? this.userService.createUser(this.userForm.value)
+      : this.userService.updateUser(this.userForm.value, this.user()!.id)).subscribe({
         next: () => {
           const message = !this.user() ? 'User created successfully.' : 'User updated successfully.'
           this.toast.show('success', message)

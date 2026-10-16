@@ -1,11 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
-import { APIS } from '../../../core/environments/APIs';
-import { User } from '../../../core/interfaces/user.interface';
-import { Pagination } from '../../../core/interfaces/pagination.interface';
+import { APIS } from '../environments/APIs';
+import { User } from '../interfaces/user.interface';
+import { Pagination } from '../interfaces/pagination.interface';
 
 @Service()
-export class DashboardService {
+export class UserService {
     private http = inject(HttpClient)
 
     createUser(data: any) {
