@@ -38,6 +38,7 @@ pipeline {
             }
 
             env.CHANGED_SERVICES = services.join(' ')
+            env.FRONTEND_CHANGED = 'frontend'
           }
         }
       }
@@ -55,7 +56,7 @@ pipeline {
       when { expression { return env.FRONTEND_CHANGED?.trim() } }
 
       steps {
-        echo "${env.FRONTEND_CHANGED}"
+        sh "./scripts/build_and_test_frontend.sh"
       }
     }
 
