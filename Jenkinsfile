@@ -38,10 +38,6 @@ pipeline {
             }
 
             env.CHANGED_SERVICES = services.join(' ')
-
-            echo "${env.CHANGED_SERVICES}"
-            echo "${env.FRONTEND_CHANGED}"
-
           }
         }
       }
@@ -52,6 +48,14 @@ pipeline {
 
       steps {
         sh "./scripts/build_and_test_backend_services.sh ${CHANGED_SERVICES}"
+      }
+    }
+
+    stage('Build and test frontend') {
+      when { expression { return env.FRONTEND_CHANGED?.trim() } }
+
+      steps {
+        echo "${env.FRONTEND_CHANGED}"
       }
     }
 
