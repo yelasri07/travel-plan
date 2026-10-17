@@ -13,7 +13,9 @@ pipeline {
               'payment-service',
               'travel-service',
               'user-service'
-          ].join(' ')
+            ].join(' ')
+
+            env.FRONTEND_CHANGED = 'frontend'
         } else {
             def changedFiles = sh(
             script: "git diff --name-only ${env.GIT_PREVIOUS_COMMIT} ${env.GIT_COMMIT}",
@@ -21,6 +23,7 @@ pipeline {
             ).trim()
 
             def services = [] as Set
+            env.FRONTEND_CHANGED = ''
 
             changedFiles.split('\n').each { file ->
               def backendSvc = file =~ /^backend\/([a-z0-9-]+)\//
@@ -28,9 +31,17 @@ pipeline {
               if (backendSvc) {
                 services << backendSvc[0][1]
               }
+
+              if (file.startsWith('frontend/')) {
+                env.FRONTEND_CHANGED = 'frontend'
+              }
             }
 
             env.CHANGED_SERVICES = services.join(' ')
+
+            echo "${env.CHANGED_SERVICES}"
+            echo "${env.FRONTEND_CHANGED}"
+
           }
         }
       }
@@ -117,11 +128,5 @@ pipeline {
         echo "Deployed: ${env.CHANGED_SERVICES}"
       }
     }
-
-    stage('Skip Deployment') {
-      when { expression { return !env.CHANGED_SERVICES?.trim() } }
-      steps { echo 'No service changes detected — nothing to deploy.' }
-    }
   }
 }
-
