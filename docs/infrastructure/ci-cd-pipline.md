@@ -11,6 +11,12 @@
    * **File:** Upload the `.env` file.
    * **ID:** `TRAVEL-ENV`
 
+### Jenkins — Install NodeJs plugin
+1. Go to **Jenkins → Manage Jenkins → Plugins**.
+2. Search for and install the **NodeJS** plugin.
+
+### Jenkins — A
+
 ### SonarQube — Generate an Authentication Token
 
 1. Go to **SonarQube → My Account → Security**.
