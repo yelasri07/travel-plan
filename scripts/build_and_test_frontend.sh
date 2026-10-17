@@ -13,7 +13,7 @@ npm ci
 
 # Build for production
 echo ""
-echo ">>> Building frontend for production..."
+echo ">>> Building frontend..."
 npm run build
 
 # Run tests
