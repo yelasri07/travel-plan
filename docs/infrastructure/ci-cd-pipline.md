@@ -15,7 +15,11 @@
 1. Go to **Jenkins → Manage Jenkins → Plugins**.
 2. Search for and install the **NodeJS** plugin.
 
-### Jenkins — A
+### Jenkins — Add NodeJS tool
+1. Go to **Jenkins → Manage Jenkins → Global Tool Configuration**.
+2. **Scroll to the NodeJS section and click `Add NodeJS`**.
+3. **Provide a name `NodeJS` and select the desired version**.
+4. **Check `Install automatically`**.
 
 ### SonarQube — Generate an Authentication Token
 
