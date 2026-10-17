@@ -1,6 +1,11 @@
 pipeline {
   agent any
 
+  environment {
+    NODE_HOME = tool 'NodeJS'
+    PATH = "${NODE_HOME}/bin:${env.PATH}"
+  }
+
   stages {
     stage('Detect Changes') {
       steps {
@@ -56,7 +61,7 @@ pipeline {
       when { expression { return env.FRONTEND_CHANGED?.trim() } }
 
       steps {
-        sh "./scripts/build_and_test_frontend.sh"
+        sh './scripts/build_and_test_frontend.sh'
       }
     }
 
