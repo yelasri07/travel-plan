@@ -31,9 +31,6 @@ public class PaymentMethods extends Auditable {
     @Column(nullable = false, unique = true)
     private PaymentProvider provider;
 
-    @Column(nullable = false, name = "display_name")
-    private String displayName;
-
     private String description;
 
 }

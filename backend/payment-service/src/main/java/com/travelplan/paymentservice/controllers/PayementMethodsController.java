@@ -1,8 +1,15 @@
 package com.travelplan.paymentservice.controllers;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,29 +29,33 @@ public class PayementMethodsController {
     private final PaymentMethodsService paymentMethodsService;
 
     @PostMapping
-    public ResponseEntity<PaymentMethodsOutput> createPayment(@Valid @RequestBody PaymentMethodsInput input) {
-        PaymentMethodsOutput response = paymentMethodsService.createPayment(input);
+    @PreAuthorize("hasAuthority('PAYMENT_PROVIDER_CREATE')")
+    public ResponseEntity<PaymentMethodsOutput> createPaymentMethod(@Valid @RequestBody PaymentMethodsInput input) {
+        PaymentMethodsOutput response = paymentMethodsService.createPaymentMethod(input);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    // @GetMapping
-    // public ResponseEntity<List<PaymentResponse>> getAllPayments() {
-    // List<PaymentResponse> response = paymentMethodsService.getAllPayments();
-    // return ResponseEntity.ok(response);
-    // }
+    @GetMapping
+    @PreAuthorize("hasAuthority('PAYMENT_PROVIDER_READ')")
+    public ResponseEntity<List<PaymentMethodsOutput>> getAllPaymentMethods() {
+        List<PaymentMethodsOutput> response = paymentMethodsService.getAllPaymentMethods();
+        return ResponseEntity.ok(response);
+    }
 
-    // @PutMapping("/{id}")
-    // public ResponseEntity<PaymentResponse> updatePayment(
-    // @PathVariable Long id,
-    // @Valid @RequestBody PaymentInput input) {
-    // PaymentResponse response = paymentMethodsService.updatePayment(id, input);
-    // return ResponseEntity.ok(response);
-    // }
+    @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('PAYMENT_PROVIDER_UPDATE')")
+    public ResponseEntity<PaymentMethodsOutput> updatePaymentMethod(
+            @PathVariable String id,
+            @Valid @RequestBody PaymentMethodsInput input) {
+        PaymentMethodsOutput response = paymentMethodsService.updatePaymentMethod(id, input);
+        return ResponseEntity.ok(response);
+    }
 
-    // @DeleteMapping("/{id}")
-    // public ResponseEntity<Void> deletePayment(@PathVariable Long id) {
-    // paymentMethodsService.deletePayment(id);
-    // return ResponseEntity.noContent().build();
-    // }
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('PAYMENT_PROVIDER_DELETE')")
+    public ResponseEntity<Void> deletePaymentMethod(@PathVariable String id) {
+        paymentMethodsService.deletePaymentMethod(id);
+        return ResponseEntity.noContent().build();
+    }
 
 }

@@ -2,6 +2,8 @@ package com.travelplan.paymentservice.dto;
 
 import java.time.Instant;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.travelplan.paymentservice.models.enums.PaymentProvider;
 
 import jakarta.validation.constraints.Size;
@@ -16,7 +18,8 @@ public class PaymentMethodsDTO {
     ) {
     }
     
-    @Builder 
+    @Builder
+    @JsonInclude(Include.NON_NULL)
     public record PaymentMethodsOutput(
         String id,
         PaymentProvider provider,
