@@ -113,12 +113,10 @@ pipeline {
       }
     }
 
-    stage('Deploy') {
+    stage('Deploy - backend') {
       when {
         allOf {
-            expression {
-                return env.CHANGED_SERVICES?.trim() || env.FRONTEND_CHANGED?.trim()
-            }
+            expression { return env.CHANGED_SERVICES?.trim() }
             not {
                 changeRequest()
             }
@@ -136,7 +134,7 @@ pipeline {
           script {
             try {
               sh '''
-                ./scripts/deploy.sh ${CHANGED_SERVICES} ${FRONTEND_CHANGED}
+                ./scripts/deploy.sh ${CHANGED_SERVICES}
               '''
             } catch (err) {
               if (!env.GIT_PREVIOUS_SUCCESSFUL_COMMIT) {
@@ -147,9 +145,8 @@ pipeline {
 
               sh '''
                 git checkout ${GIT_PREVIOUS_SUCCESSFUL_COMMIT}
-                ./scripts/build_and_test_backend_services.sh ${CHANGED_SERVICES}
                 ./scripts/build_and_test_frontend.sh
-                ./scripts/deploy.sh ${CHANGED_SERVICES} ${FRONTEND_CHANGED}
+                ./scripts/deploy.sh ${CHANGED_SERVICES}
               '''
 
               error "Deployment failed, rolled back to previous successful commit ${env.GIT_PREVIOUS_SUCCESSFUL_COMMIT}"
@@ -157,6 +154,46 @@ pipeline {
           }
         }
         echo "Deployed: ${env.CHANGED_SERVICES}"
+      }
+    }
+
+    stage('Deploy - frontend') {
+      when {
+        allOf {
+            expression { return env.FRONTEND_CHANGED?.trim() }
+            not {
+                changeRequest()
+            }
+        }
+      }
+
+      steps {
+        withCredentials([
+          file(credentialsId: 'TRAVEL-ENV', variable: 'env_file'),
+        ]) {
+          script {
+            try {
+              sh '''
+                ./scripts/deploy.sh ${FRONTEND_CHANGED}
+              '''
+            } catch (err) {
+              if (!env.GIT_PREVIOUS_SUCCESSFUL_COMMIT) {
+                error 'Deploy failed and no previous successful commit exists to roll back to. Manual intervention required.'
+              }
+
+              echo "Deploy failed — rolling back to ${env.GIT_PREVIOUS_SUCCESSFUL_COMMIT}"
+
+              sh '''
+                git checkout ${GIT_PREVIOUS_SUCCESSFUL_COMMIT}
+                ./scripts/build_and_test_backend_services.sh ${FRONTEND_CHANGED}
+                ./scripts/deploy.sh ${FRONTEND_CHANGED}
+              '''
+
+              error "Deployment failed, rolled back to previous successful commit ${env.GIT_PREVIOUS_SUCCESSFUL_COMMIT}"
+            }
+          }
+        }
+        echo "Deployed: ${env.FRONTEND_CHANGED}"
       }
     }
   }
