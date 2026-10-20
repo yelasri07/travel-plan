@@ -93,6 +93,26 @@ pipeline {
       }
     }
 
+    stage('SonarQube Analysis & Quality Gate - backend') {
+      when { expression { return env.FRONTEND_CHANGED?.trim() } }
+
+      steps {
+        withCredentials([string(credentialsId: 'sonarqube-token', variable: 'SONAR_TOKEN')]) {
+          script {
+            dir('frontend') {
+              def scannerHome = tool 'sonarscan'
+                withSonarQubeEnv('sonar-server') {
+                sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=frontend -Dsonar.projectName=frontend"
+              }
+              timeout(time: 5, unit: 'MINUTES') {
+                waitForQualityGate abortPipeline: true
+              }
+            }
+          }
+        }
+      }
+    }
+
     stage('Deploy') {
       when {
         allOf {
