@@ -43,7 +43,6 @@ pipeline {
             }
 
             env.CHANGED_SERVICES = services.join(' ')
-            env.FRONTEND_CHANGED = 'frontend'
           }
         }
       }

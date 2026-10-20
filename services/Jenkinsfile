@@ -3,9 +3,10 @@ pipeline {
 
     stages {
         stage('Run app') {
-            sh '../scripts/deploy.sh'
+            steps {
+                sh '../scripts/deploy.sh'
+            }
         }
     }
-
 
 }
