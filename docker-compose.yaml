@@ -29,9 +29,9 @@ services:
       timeout: 30s
       retries: 5
       start_period: 10s
-    # depends_on:
-    #   api-gateway:
-    #     condition: service_healthy
+    depends_on:
+      api-gateway:
+        condition: service_healthy
     networks:
       - travel-shared-network
 
