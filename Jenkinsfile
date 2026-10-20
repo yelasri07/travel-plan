@@ -1,6 +1,11 @@
 pipeline {
   agent any
 
+  environment {
+    NODE_HOME = tool 'NodeJS'
+    PATH = "${NODE_HOME}/bin:${env.PATH}"
+  }
+
   stages {
     stage('Detect Changes') {
       steps {
@@ -13,7 +18,9 @@ pipeline {
               'payment-service',
               'travel-service',
               'user-service'
-          ].join(' ')
+            ].join(' ')
+
+            env.FRONTEND_CHANGED = 'frontend'
         } else {
             def changedFiles = sh(
             script: "git diff --name-only ${env.GIT_PREVIOUS_COMMIT} ${env.GIT_COMMIT}",
@@ -21,12 +28,17 @@ pipeline {
             ).trim()
 
             def services = [] as Set
+            env.FRONTEND_CHANGED = ''
 
             changedFiles.split('\n').each { file ->
               def backendSvc = file =~ /^backend\/([a-z0-9-]+)\//
 
               if (backendSvc) {
                 services << backendSvc[0][1]
+              }
+
+              if (file.startsWith('frontend/')) {
+                env.FRONTEND_CHANGED = 'frontend'
               }
             }
 
@@ -41,6 +53,14 @@ pipeline {
 
       steps {
         sh "./scripts/build_and_test_backend_services.sh ${CHANGED_SERVICES}"
+      }
+    }
+
+    stage('Build and test frontend') {
+      when { expression { return env.FRONTEND_CHANGED?.trim() } }
+
+      steps {
+        sh './scripts/build_and_test_frontend.sh'
       }
     }
 
@@ -72,12 +92,30 @@ pipeline {
       }
     }
 
-    stage('Deploy') {
+    stage('SonarQube Analysis & Quality Gate - frontend') {
+      when { expression { return env.FRONTEND_CHANGED?.trim() } }
+
+      steps {
+        withCredentials([string(credentialsId: 'sonarqube-token', variable: 'SONAR_TOKEN')]) {
+          script {
+            dir('frontend') {
+              def scannerHome = tool 'sonarscan'
+                withSonarQubeEnv('sonar-server') {
+                sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=frontend -Dsonar.projectName=frontend"
+              }
+              timeout(time: 5, unit: 'MINUTES') {
+                waitForQualityGate abortPipeline: true
+              }
+            }
+          }
+        }
+      }
+    }
+
+    stage('Deploy - backend') {
       when {
         allOf {
-            expression {
-                return env.CHANGED_SERVICES?.trim()
-            }
+            expression { return env.CHANGED_SERVICES?.trim() }
             not {
                 changeRequest()
             }
@@ -118,10 +156,44 @@ pipeline {
       }
     }
 
-    stage('Skip Deployment') {
-      when { expression { return !env.CHANGED_SERVICES?.trim() } }
-      steps { echo 'No service changes detected — nothing to deploy.' }
+    stage('Deploy - frontend') {
+      when {
+        allOf {
+            expression { return env.FRONTEND_CHANGED?.trim() }
+            not {
+                changeRequest()
+            }
+        }
+      }
+
+      steps {
+        withCredentials([
+          file(credentialsId: 'TRAVEL-ENV', variable: 'env_file'),
+        ]) {
+          script {
+            try {
+              sh '''
+                ./scripts/deploy.sh ${FRONTEND_CHANGED}
+              '''
+            } catch (err) {
+              if (!env.GIT_PREVIOUS_SUCCESSFUL_COMMIT) {
+                error 'Deploy failed and no previous successful commit exists to roll back to. Manual intervention required.'
+              }
+
+              echo "Deploy failed — rolling back to ${env.GIT_PREVIOUS_SUCCESSFUL_COMMIT}"
+
+              sh '''
+                git checkout ${GIT_PREVIOUS_SUCCESSFUL_COMMIT}
+                ./scripts/build_and_test_frontend.sh
+                ./scripts/deploy.sh ${FRONTEND_CHANGED}
+              '''
+
+              error "Deployment failed, rolled back to previous successful commit ${env.GIT_PREVIOUS_SUCCESSFUL_COMMIT}"
+            }
+          }
+        }
+        echo "Deployed: ${env.FRONTEND_CHANGED}"
+      }
     }
   }
 }
-

@@ -8,4 +8,6 @@ Vagrant.configure("2") do |config|
     vb.cpus = 6
   end
 
+  config.vm.disk :disk, size: "100GB", primary: true
+
 end
