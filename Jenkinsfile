@@ -136,7 +136,7 @@ pipeline {
           script {
             try {
               sh '''
-                ./scripts/deploy.sh ${CHANGED_SERVICES}
+                ./scripts/deploy.sh ${CHANGED_SERVICES} ${FRONTEND_CHANGED}
               '''
             } catch (err) {
               if (!env.GIT_PREVIOUS_SUCCESSFUL_COMMIT) {
@@ -148,7 +148,8 @@ pipeline {
               sh '''
                 git checkout ${GIT_PREVIOUS_SUCCESSFUL_COMMIT}
                 ./scripts/build_and_test_backend_services.sh ${CHANGED_SERVICES}
-                ./scripts/deploy.sh ${CHANGED_SERVICES}
+                ./scripts/build_and_test_frontend.sh
+                ./scripts/deploy.sh ${CHANGED_SERVICES} ${FRONTEND_CHANGED}
               '''
 
               error "Deployment failed, rolled back to previous successful commit ${env.GIT_PREVIOUS_SUCCESSFUL_COMMIT}"
