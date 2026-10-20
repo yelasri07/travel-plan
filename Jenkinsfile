@@ -93,7 +93,7 @@ pipeline {
       }
     }
 
-    stage('SonarQube Analysis & Quality Gate - backend') {
+    stage('SonarQube Analysis & Quality Gate - frontend') {
       when { expression { return env.FRONTEND_CHANGED?.trim() } }
 
       steps {
