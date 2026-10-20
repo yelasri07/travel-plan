@@ -16,6 +16,25 @@ services:
       retries: 5
       start_period: 10s
 
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    expose:
+      - 80
+    ports:
+      - "4200:80"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80/"]
+      interval: 10s
+      timeout: 30s
+      retries: 5
+      start_period: 10s
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    networks:
+      - travel-shared-network
+
   api-gateway:
     build: ./backend/api-gateway
     container_name: api_gateway
@@ -29,6 +48,12 @@ services:
     environment:
       - EUREKA_URL=http://discovery-service:8761/eureka/
       - JWT_SECRET=${JWT_SECRET}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 30s
+      retries: 5
+      start_period: 10s
 
   user-service:
     build: ./backend/user-service
