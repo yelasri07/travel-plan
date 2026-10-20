@@ -117,7 +117,7 @@ pipeline {
       when {
         allOf {
             expression {
-                return env.CHANGED_SERVICES?.trim()
+                return env.CHANGED_SERVICES?.trim() || env.FRONTEND_CHANGED?.trim()
             }
             not {
                 changeRequest()

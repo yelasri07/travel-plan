@@ -52,6 +52,12 @@
 1. Go to **Jenkins → Manage Jenkins → Plugins**.
 2. Search for and install the **SonarQube Scanner for Jenkins** plugin.
 
+### Jenkins — Add sonarscanner tool
+1. Go to **Jenkins → Manage Jenkins → Tools**.
+2. **Scroll to the SonarQube Scanner section and click `Add SonarQube Scanner`**.
+3. **Provide a name `sonarscan` and select the desired version**.
+4. **Check `Install automatically`**.
+
 ### Jenkins — Configure the SonarQube Server
 
 1. Go to **Jenkins → Manage Jenkins → System**.
