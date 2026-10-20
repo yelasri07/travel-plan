@@ -15,6 +15,8 @@ COPY nginx.conf /etc/nginx/nginx.conf
 # Copy static files from build stage to Nginx html directory
 COPY --chown=nginx:nginx --from=build /app/dist/frontend/browser /usr/share/nginx/html
 
+USER nginx
+
 # Start Nginx directly with custom config
 ENTRYPOINT ["nginx", "-c", "/etc/nginx/nginx.conf"]
 CMD ["-g", "daemon off;"]
