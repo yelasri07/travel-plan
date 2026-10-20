@@ -145,7 +145,7 @@ pipeline {
 
               sh '''
                 git checkout ${GIT_PREVIOUS_SUCCESSFUL_COMMIT}
-                ./scripts/build_and_test_frontend.sh
+                ./scripts/build_and_test_backend_services.sh ${CHANGED_SERVICES}
                 ./scripts/deploy.sh ${CHANGED_SERVICES}
               '''
 
@@ -185,7 +185,7 @@ pipeline {
 
               sh '''
                 git checkout ${GIT_PREVIOUS_SUCCESSFUL_COMMIT}
-                ./scripts/build_and_test_backend_services.sh ${FRONTEND_CHANGED}
+                ./scripts/build_and_test_frontend.sh
                 ./scripts/deploy.sh ${FRONTEND_CHANGED}
               '''
 
