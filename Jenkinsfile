@@ -52,7 +52,7 @@ pipeline {
               'payment-service',
               'travel-service',
               'user-service'
-            ].join(' ')
+            ].join(' ') 
 
             env.FRONTEND_CHANGED = 'frontend'
         }
