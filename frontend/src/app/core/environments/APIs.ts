@@ -1,4 +1,5 @@
-const url = "http://localhost:8080"
+// const url = "http://localhost:8080"
+const url = ""
 export const APIS = {
     auth: {
         login: `${url}/api/auth/login`
