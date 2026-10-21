@@ -26,12 +26,14 @@ public class Travel extends Auditable {
     @GeneratedValue(strategy = GenerationType.UUID)
     private String id;
     private String title;
+
+    @Column(length = 2000)
     private String description;
     @Column(name = "start_date")
     private Instant startDate;
     @Column(name = "end_date")
     private Instant endDate;
-    @Column(name = "transportation_details")
+    @Column(name = "transportation_details", length = 1000)
     private String transportationDetails;
     @Column(name = "user_id")
     private String userId;
