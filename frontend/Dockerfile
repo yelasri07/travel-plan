@@ -13,7 +13,7 @@ FROM nginx:1.25-alpine
 COPY nginx.conf /etc/nginx/nginx.conf
 
 # Copy static files from build stage to Nginx html directory
-COPY --chown=root:root --chmod=644 --from=build /app/dist/frontend/browser /usr/share/nginx/html
+COPY --chown=nginx:nginx --from=build /app/dist/frontend/browser /usr/share/nginx/html
 
 USER nginx
 
