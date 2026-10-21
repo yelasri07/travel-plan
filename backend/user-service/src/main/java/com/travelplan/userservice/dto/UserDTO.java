@@ -1,5 +1,8 @@
 package com.travelplan.userservice.dto;
 
+import java.time.Instant;
+import java.util.Set;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 
@@ -36,6 +39,23 @@ public class UserDTO {
         }
     }
 
+    public static record UserInput(
+
+            @NotBlank(message = "Username cannot be blank")
+            @Size(min = 3, max = 30, message = "Username must be between 3 and 30 characters")
+            @Pattern(regexp = "^[a-zA-Z0-9._-]+$", message = "Username can only contain letters, numbers, dots, underscores, or hyphens")
+            String username,
+
+            @NotBlank(message = "Email cannot be blank")
+            @Email(message = "Invalid email format")
+            String email
+    ) {
+        public UserInput {
+            username = username == null ? "" : username.trim();
+            email = email == null ? "" : email.trim();
+        }
+    }
+
     public static record LoginInput (
             String username,
             String password
@@ -47,7 +67,11 @@ public class UserDTO {
             String id,
             String username,
             String email,
-            String token
+            String token,
+            String role,
+            Set<String> authorities,
+            Instant created_at,
+            Instant updated_at            
     ) {}
 
 }

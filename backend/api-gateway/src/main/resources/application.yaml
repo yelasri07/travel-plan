@@ -10,6 +10,11 @@ spring:
   application:
     name: api-gateway
 
+  data:
+    redis:
+      host: ${REDIS_URL:localhost}
+      port: 6379
+
   cloud:
     gateway:
       server:
@@ -41,3 +46,21 @@ spring:
               uri: lb://media-service
               predicates:
                 - Path=/api/media/**
+
+          globalcors:
+            add-to-simple-url-handler-mapping: true
+            cors-configurations:
+              "[/**]":
+                allowedOrigins:
+                  # - "https://localhost:8443"
+                  - "http://localhost:4200"
+                  - "http://127.0.0.1:4200"
+                allowedHeaders:
+                  - "*"
+                allowedMethods:
+                  - GET
+                  - POST
+                  - PUT
+                  - DELETE
+                  - OPTIONS
+                allowCredentials: true

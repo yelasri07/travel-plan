@@ -48,6 +48,7 @@ services:
     environment:
       - EUREKA_URL=http://discovery-service:8761/eureka/
       - JWT_SECRET=${JWT_SECRET}
+      - REDIS_URL=redis
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
       interval: 10s
@@ -68,6 +69,7 @@ services:
       - JWT_SECRET=${JWT_SECRET}
       - ADMIN_EMAIL=${ADMIN_EMAIL}
       - ADMIN_PASSWORD=${ADMIN_PASSWORD}
+      - REDIS_URL=redis
     networks:
       - user-net
       - travel-shared-network
@@ -137,6 +139,7 @@ services:
       - MEDIA_DB_URL=jdbc:postgresql://media-db:5432/media_db
       - DB_USERNAME=${DB_USER}
       - DB_PASSWORD=${DB_PASSWORD}
+      - CLOUDINARY_URL=${CLOUDINARY_URL}
     networks:
       - media-net
       - travel-shared-network

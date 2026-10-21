@@ -1,6 +1,7 @@
 package com.travelplan.travelservice.dto;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.travelplan.travelservice.validators.ValidTravelDates;
@@ -37,16 +38,22 @@ public class TravelDTO {
         String transportation_details,
 
         @NotEmpty(message = "At least one destination is required") 
+        @Size(max = 10, message = "Cannot exceed 10 destinations per travel plan")
         @Valid List<DestinationInput> 
         destinations, 
 
+        @Size(max = 30, message = "Cannot exceed 30 activities per travel plan")
         @Valid List<ActivityInput>
-        activities
+        activities,
+
+        @Size(max = 6, message = "Cannot exceed 6 media per travel plan")
+        List<String> media_ids
     ) {
         public TravelInput {
             title = title == null ? "" : title.trim();
             description = description == null ? "" : description.trim();
             transportation_details = transportation_details == null ? "" : transportation_details.trim();
+            media_ids = media_ids == null ? new ArrayList<>() : media_ids;
         }
     }
 
@@ -94,7 +101,8 @@ public class TravelDTO {
         List<ActivityOutput> activities,
         String user_id,
         Instant created_at,
-        Instant updated_at
+        Instant updated_at,
+        List<String> media_url
     ) {}
 
     @Builder 

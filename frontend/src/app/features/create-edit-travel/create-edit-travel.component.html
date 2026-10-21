@@ -1,0 +1,307 @@
+@if (travelNotFound()) {
+<app-not-found [message]="travelNotFound()!" />
+} @else {
+<div class="min-h-screen bg-page text-text p-6 md:p-2 font-sans">
+    <div class="max-w-7xl mx-auto p-6 md:p-8">
+
+        <div class="mb-8 border-b border-border-subtle pb-4">
+            <h1 class="text-2xl font-bold text-text">
+                @if(updatedTravelId()) { Edit } @else { Create } Travel Plan
+            </h1>
+            <p class="text-sm text-dim mt-1">
+                @if(updatedTravelId()) {
+                Update the details of your existing travel plan.
+                } @else {
+                Please fill in the details for your upcoming trip.
+                }
+            </p>
+        </div>
+
+        <form [formGroup]="travelForm" class="space-y-10" (ngSubmit)="onSubmit()">
+
+            <!-- Section 1: General Details -->
+            <section>
+                <h2 class="text-lg font-semibold text-text mb-4">General Details</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                    <!-- Title -->
+                    <div class="col-span-1 md:col-span-2">
+                        <label class="block text-sm font-medium text-dim mb-1">Travel Title<span
+                                class="text-danger">*</span></label>
+                        <input type="text" formControlName="title" placeholder="e.g. Summer in Kyoto"
+                            class="w-full px-4 py-2 border border-border rounded-sm focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-colors">
+
+                        @if (travelForm.get('title')?.touched && travelForm.get('title')?.invalid) {
+                        <div class="text-danger text-xs mt-1">
+                            @if (travelForm.get('title')?.errors?.['required']) { <span>Title is required.</span> }
+                            @if (travelForm.get('title')?.errors?.['maxlength']) { <span>Must not exceed 150
+                                characters.</span> }
+                        </div>
+                        }
+                    </div>
+
+                    <!-- Start Date -->
+                    <div>
+                        <label class="block text-sm font-medium text-dim mb-1">Start Date<span
+                                class="text-danger">*</span></label>
+                        <input type="datetime-local" formControlName="start_date" [min]="getCurrentDateTime()"
+                            class="w-full px-4 py-2 border border-border rounded-sm focus:outline-none focus:ring-1 focus:ring-accent transition-colors">
+
+                        @if (travelForm.get('start_date')?.touched && travelForm.get('start_date')?.invalid) {
+                        <div class="text-danger text-xs mt-1">
+                            @if (travelForm.get('start_date')?.errors?.['required']) { <span>Start date is
+                                required.</span> }
+                            @if (travelForm.get('start_date')?.errors?.['pastDate']) { <span>Start date must be in the
+                                future.</span> }
+                        </div>
+                        }
+                    </div>
+
+                    <!-- End Date -->
+                    <div>
+                        <label class="block text-sm font-medium text-dim mb-1">End Date<span
+                                class="text-danger">*</span></label>
+                        <input type="datetime-local" formControlName="end_date" [min]="getMinEndDate()"
+                            class="w-full px-4 py-2 border border-border rounded-sm focus:outline-none focus:ring-1 focus:ring-accent transition-colors">
+
+                        @if (travelForm.get('end_date')?.touched && travelForm.get('end_date')?.invalid) {
+                        <div class="text-danger text-xs mt-1">
+                            @if (travelForm.get('end_date')?.errors?.['required']) { <span>End date is required.</span>
+                            }
+                            @if (travelForm.get('end_date')?.errors?.['pastDate']) { <span>End date must be in the
+                                future.</span> }
+                        </div>
+                        }
+                        @if (travelForm.errors?.['dateRangeInvalid'] && travelForm.get('end_date')?.touched) {
+                        <div class="text-danger text-xs mt-1">
+                            End date must be after start date.
+                        </div>
+                        }
+                    </div>
+
+                    <!-- Description -->
+                    <div class="col-span-1 md:col-span-2">
+                        <label class="block text-sm font-medium text-dim mb-1">Description<span
+                                class="text-danger">*</span></label>
+                        <textarea formControlName="description" rows="3" placeholder="Brief description of your trip..."
+                            class="w-full px-4 py-2 border resize-none border-border rounded-sm focus:outline-none focus:ring-1 focus:ring-accent transition-colors"></textarea>
+
+                        @if (travelForm.get('description')?.touched && travelForm.get('description')?.invalid) {
+                        <div class="text-danger text-xs mt-1">
+                            @if (travelForm.get('description')?.errors?.['required']) { <span>Description is
+                                required.</span> }
+                            @if (travelForm.get('description')?.errors?.['maxlength']) { <span>Must not exceed 2000
+                                characters.</span> }
+                        </div>
+                        }
+                    </div>
+
+                    <!-- Transportation -->
+                    <div class="col-span-1 md:col-span-2">
+                        <label class="block text-sm font-medium text-dim mb-1">Transportation Details</label>
+                        <textarea formControlName="transportation_details" rows="2"
+                            placeholder="Flight details, train tickets, etc."
+                            class="w-full px-4 py-2 border resize-none border-border rounded-sm focus:outline-none focus:ring-1 focus:ring-accent transition-colors"></textarea>
+
+                        @if (travelForm.get('transportation_details')?.touched &&
+                        travelForm.get('transportation_details')?.errors?.['maxlength']) {
+                        <div class="text-danger text-xs mt-1">
+                            Must not exceed 1000 characters.
+                        </div>
+                        }
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 2: Destinations -->
+            <section>
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-lg font-semibold text-text">Destinations</h2>
+                    <button type="button" (click)="addDestination()" [disabled]="destinations.length >= 10"
+                        class="text-sm cursor-pointer bg-surface-high text-accent hover:bg-border-subtle px-3 py-1.5 rounded-md border border-border transition-colors disabled:opacity-50">
+                        + Add Destination
+                    </button>
+                </div>
+
+                <div formArrayName="destinations" class="space-y-4">
+
+                    @for (dest of destinations.controls; track dest; let i = $index) {
+                    <div [formGroupName]="i"
+                        class="p-4 bg-page border border-border-subtle bg-surface rounded-lg relative pl-10 shadow-sm">
+
+                        @if (destinations.length > 1) {
+                        <button type="button" (click)="removeDestination(i)"
+                            class="absolute cursor-pointer top-4 right-4 text-muted hover:text-danger transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20"
+                                fill="currentColor">
+                                <path fill-rule="evenodd"
+                                    d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                        }
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-dim mb-1">Location<span
+                                        class="text-danger">*</span></label>
+                                <input placeholder="e.g. Paris, France" type="text" formControlName="location"
+                                    class="w-full px-3 py-1.5  border border-border rounded focus:ring-1 focus:ring-accent outline-none">
+
+                                @if (dest.get('location')?.touched && dest.get('location')?.invalid) {
+                                <div class="text-danger text-xs mt-1">
+                                    Required (Max 50 chars).
+                                </div>
+                                }
+                            </div>
+
+                            <div class="pr-6">
+                                <label class="block text-xs font-medium text-dim mb-1">Accommodation</label>
+                                <input placeholder="e.g. Hotel, Airbnb, Hostel" type="text"
+                                    formControlName="accommodation"
+                                    class="w-full px-3 py-1.5  border border-border rounded focus:ring-1 focus:ring-accent outline-none">
+                            </div>
+                            <div class="col-span-1 md:col-span-2 pr-6">
+                                <label class="block text-xs font-medium text-dim mb-1">Description</label>
+                                <textarea formControlName="description" rows="2"
+                                    class="w-full px-3 resize-none py-1.5  border border-border rounded focus:ring-1 focus:ring-accent outline-none"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    }
+                </div>
+            </section>
+
+            <!-- Section 3: Activities -->
+            <section>
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-lg font-semibold text-text">Activities</h2>
+                    <button type="button" (click)="addActivity()" [disabled]="activities.length >= 30"
+                        class="text-sm cursor-pointer bg-surface-high text-accent hover:bg-border-subtle px-3 py-1.5 rounded-md border border-border transition-colors disabled:opacity-50">
+                        + Add Activity
+                    </button>
+                </div>
+
+                @if (activities.length === 0) {
+                <div class="text-center py-6 border border-dashed border-border rounded-lg bg-page">
+                    <p class="text-sm text-muted">No activities added yet.</p>
+                </div>
+                }
+
+                <div formArrayName="activities" class="space-y-4">
+
+                    @for (act of activities.controls; track act; let i = $index) {
+                    <div [formGroupName]="i"
+                        class="p-4 bg-page border border-border-subtle rounded-lg relative pl-10 shadow-sm bg-surface">
+
+                        <button type="button" (click)="removeActivity(i)"
+                            class="absolute cursor-pointer top-4 right-4 text-muted hover:text-danger transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20"
+                                fill="currentColor">
+                                <path fill-rule="evenodd"
+                                    d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                        </button>
+
+                        <div class="grid grid-cols-1 gap-4 pr-10">
+                            <div>
+                                <label class="block text-xs font-medium text-dim mb-1">Activity Title<span
+                                        class="text-danger">*</span></label>
+                                <input placeholder="e.g. Visit the Eiffel Tower" type="text" formControlName="title"
+                                    class="w-full px-3 py-1.5 bg-surface border border-border rounded focus:ring-1 focus:ring-accent outline-none">
+
+                                @if (act.get('title')?.touched && act.get('title')?.invalid) {
+                                <div class="text-danger text-xs mt-1">
+                                    Required (Max 150 chars).
+                                </div>
+                                }
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-medium text-dim mb-1">Description</label>
+                                <textarea formControlName="description" rows="2"
+                                    class="w-full px-3 resize-none py-1.5 bg-surface border border-border rounded focus:ring-1 focus:ring-accent outline-none"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    }
+                </div>
+            </section>
+
+            <!-- Section 4: Media/Images (Temporary Browser Storage) -->
+            <section>
+                <div class="mb-4">
+                    <h2 class="text-lg font-semibold text-text">Photos & Media</h2>
+                    <p class="text-xs text-dim">Upload up to {{maxImages}} images.
+                        ({{selectedImages().length}}/{{maxImages}})</p>
+                </div>
+
+                <!-- Image Dropzone / Input -->
+                @if (selectedImages().length < maxImages) { <div class="flex items-center justify-center w-full mb-4">
+                    <label
+                        class="flex flex-col items-center justify-center w-full h-32 border-2 border-border border-dashed rounded-lg cursor-pointer bg-surface-high hover:bg-border-subtle transition-colors">
+                        <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                            <svg class="w-8 h-8 mb-3 text-muted" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
+                                fill="none" viewBox="0 0 20 16">
+                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="M13 13h3a3 3 0 0 0 0-6h-.025A5.56 5.56 0 0 0 16 6.5 5.5 5.5 0 0 0 5.207 5.021C5.137 5.017 5.071 5 5 5a4 4 0 0 0 0 8h2.167M10 15V6m0 0L8 8m2-2 2 2" />
+                            </svg>
+                            <p class="mb-2 text-sm text-dim"><span>Click to upload</span></p>
+                            <p class="text-xs text-muted">PNG, JPEG or WEBP</p>
+                        </div>
+                        <input type="file" class="hidden" multiple accept="image/*" (change)="onFileSelected($event)" />
+                    </label>
+    </div>
+    }
+
+    <!-- Preview Grid -->
+    @if (selectedImages().length > 0) {
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+
+        @for (img of selectedImages(); track img; let i = $index) {
+        <div class="relative group aspect-square rounded-lg overflow-hidden border border-border shadow-sm">
+            <img [src]="img.url" class="w-full h-full object-cover" alt="Preview">
+
+            <!-- Overlay and delete button -->
+            <div
+                class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                <button type="button" (click)="removeImage(i)"
+                    class="bg-danger cursor-pointer text-white p-1.5 rounded-full hover:bg-red-700 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+        }
+
+    </div>
+    }
+
+    </section>
+
+    <div class="">
+        @if (!isSubmitting()) {
+        <div>
+            <button routerLink="/travel"
+                class="w-35 bg-accent text-center text-page rounded-lg cursor-pointer py-2 px-4 hover:bg-accent-hover high duration-100">
+                @if(updatedTravelId()) { Edit } @else { Create }
+            </button>
+        </div>
+
+        } @else {
+        <button type="button"
+            class="w-35 bg-accent text-center text-page rounded-lg cursor-pointer py-2 px-4 hover:bg-accent-hover high duration-100">
+            <div class="loader m-auto"></div>
+        </button>
+        }
+    </div>
+
+    </form>
+</div>
+</div>
+}

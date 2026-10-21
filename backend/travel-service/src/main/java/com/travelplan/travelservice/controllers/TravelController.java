@@ -1,5 +1,8 @@
 package com.travelplan.travelservice.controllers;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -30,6 +33,12 @@ public class TravelController {
         return ResponseEntity.status(HttpStatus.CREATED).body(createdTravel);
     }
 
+    @GetMapping
+    @PreAuthorize("hasAuthority('TRAVEL_READ')")
+    public ResponseEntity<Page<TravelOutput>> getTravels(@PageableDefault(page = 0, size = 10) Pageable pageable) {
+        return ResponseEntity.ok(this.travelService.getTravels(pageable));
+    }
+
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('TRAVEL_READ')")
     public ResponseEntity<TravelOutput> getById(@PathVariable String id) {
@@ -39,7 +48,7 @@ public class TravelController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('TRAVEL_UPDATE') and (@travelService.getTravelById(#id).getUserId().equals(principal) or hasRole('ADMIN'))")
+    @PreAuthorize("hasAuthority('TRAVEL_UPDATE') or @travelService.getTravelById(#id).getUserId().equals(principal)")
     public ResponseEntity<TravelOutput> update(
             @PathVariable String id,
             @Valid @RequestBody TravelInput travelReqData) {
@@ -49,7 +58,7 @@ public class TravelController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('TRAVEL_DELETE') and (@travelService.getTravelById(#id).getUserId().equals(principal) or hasRole('ADMIN'))")
+    @PreAuthorize("@travelService.getTravelById(#id).getUserId().equals(principal) or hasAuthority('TRAVEL_DELETE')")
     public ResponseEntity<Void> delete(@PathVariable String id) {
 
         travelService.deleteTravel(id);

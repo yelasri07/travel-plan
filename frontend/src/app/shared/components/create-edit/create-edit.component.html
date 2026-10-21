@@ -1,0 +1,114 @@
+<!-- Full screen gray overlay for the modal background -->
+<section class="fixed inset-0 z-50 flex overflow-auto bg-gray-900/60 w-full h-full p-4">
+
+    <!-- Form container in the middle -->
+    <div class="m-auto bg-page w-full max-w-md p-8 rounded-xl shadow-xl border border-border-subtle"
+        (click)="$event.stopPropagation()">
+
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-semibold text-text">@if (user()) {
+                Edit
+                }@else {Create} user</h2>
+            <!-- Close button (Add your close logic here) -->
+            <button (click)="closeCreateUserDialog.emit()"
+                class="text-muted cursor-pointer hover:text-text transition-colors p-1 rounded-md">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                    </path>
+                </svg>
+            </button>
+        </div>
+
+        <form [formGroup]="userForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-5">
+
+            <!-- Username Input -->
+            <div>
+                <label for="username" class="block text-sm font-medium text-text mb-1">Username</label>
+                <input type="text" id="username" formControlName="username"
+                    class="w-full px-4 py-2.5 bg-surface border border-border-subtle rounded-xl text-text focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors placeholder-muted"
+                    placeholder="Enter username">
+                <!-- Username Validation -->
+                @if (username?.invalid && (username?.dirty || username?.touched)) {
+                <div class="mt-1 text-xs text-danger flex flex-col gap-1">
+                    @if (username?.errors?.['required']) {
+                    <span>Username is required.</span>
+                    }
+                    @if (username?.errors?.['minlength']) {
+                    <span>Username must be at least 3 characters.</span>
+                    }
+                    @if (username?.errors?.['maxlength']) {
+                    <span>Username must be less than 30 characters.</span>
+                    }
+                    @if (username?.errors?.['serverError']) {
+                    <span>{{ username?.errors?.['serverError'] }}</span>
+                    }
+                </div>
+                }
+            </div>
+
+            <!-- Email Input -->
+            <div>
+                <label for="email" class="block text-sm font-medium text-text mb-1">Email Address</label>
+                <input type="email" id="email" formControlName="email"
+                    class="w-full px-4 py-2.5 bg-surface border border-border-subtle rounded-xl text-text focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors placeholder-muted"
+                    placeholder="name@example.com">
+                <!-- Email Validation -->
+                @if (email?.invalid && (email?.dirty || email?.touched)) {
+                <div class="mt-1 text-xs text-danger flex flex-col gap-1">
+                    @if (email?.errors?.['required']) {
+                    <span>Email is required.</span>
+                    }
+                    @if (email?.errors?.['email']) {
+                    <span>Please enter a valid email address.</span>
+                    }
+                    @if (email?.errors?.['serverError']) {
+                    <span>{{ email?.errors?.['serverError'] }}</span>
+                    }
+                </div>
+                }
+            </div>
+
+            <!-- Password Input -->
+            @if (!user()) {
+            <div>
+                <label for="password" class="block text-sm font-medium text-text mb-1">Password</label>
+                <input type="password" id="password" formControlName="password"
+                    class="w-full px-4 py-2.5 bg-surface border border-border-subtle rounded-xl text-text focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors placeholder-muted"
+                    placeholder="••••••••">
+                <!-- Password Validation -->
+                @if (password?.invalid && (password?.dirty || password?.touched)) {
+                <div class="mt-1 text-xs text-danger flex flex-col gap-1">
+                    @if (password?.errors?.['required']) {
+                    <span>Password is required.</span>
+                    }
+                    @if (password?.errors?.['minlength']) {
+                    <span>Password must be at least 8 characters.</span>
+                    }
+                    @if (password?.errors?.['maxlength']) {
+                    <span>Password must be less than 128 characters.</span>
+                    }
+                    @if (password?.errors?.['serverError']) {
+                    <span>{{ password?.errors?.['serverError'] }}</span>
+                    }
+                </div>
+                }
+            </div>
+            }
+
+            <!-- Action Buttons -->
+            <div class="flex justify-end gap-3 mt-4 pt-4 border-t border-border-subtle">
+                <button type="button" (click)="onCloseCreateUserDialog()"
+                    class="px-5 py-2.5 cursor-pointer text-sm font-medium text-text bg-surface hover:bg-surface-high border border-border rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-accent">
+                    Cancel
+                </button>
+                <button type="submit" [disabled]="userForm.invalid"
+                    class="px-5 py-2.5 text-sm cursor-pointer font-medium text-white bg-accent hover:bg-accent-hover rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2">
+                    @if(user()) {
+                    Edit
+                    } @else {Save} User
+                </button>
+            </div>
+
+        </form>
+    </div>
+</section>

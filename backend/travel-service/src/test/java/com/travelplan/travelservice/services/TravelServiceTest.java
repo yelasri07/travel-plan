@@ -27,6 +27,7 @@ import com.travelplan.travelservice.models.Activity;
 import com.travelplan.travelservice.models.Destination;
 import com.travelplan.travelservice.models.Travel;
 import com.travelplan.travelservice.repository.TravelRepository;
+import com.travelplan.travelservice.restApi.MediaClient;
 
 @ExtendWith(MockitoExtension.class)
 class TravelServiceTest {
@@ -39,6 +40,9 @@ class TravelServiceTest {
 
     @Mock
     private ActivityService activityService;
+
+    @Mock
+    private MediaClient mediaClient;
 
     @InjectMocks
     private TravelService travelService;
@@ -59,7 +63,8 @@ class TravelServiceTest {
                 endDate,
                 "Bullet Train",
                 List.of(destinationInput),
-                List.of(activityInput));
+                List.of(activityInput),
+                List.of());
 
         String userId = "user-123";
 
@@ -132,6 +137,7 @@ class TravelServiceTest {
                 startDate,
                 endDate,
                 "Bus",
+                null,
                 null,
                 null);
 
@@ -290,6 +296,7 @@ class TravelServiceTest {
                 .endDate(Instant.now().plusSeconds(5000))
                 .transportationDetails("Old Details")
                 .userId("user-1")
+                .mediaUrl(List.of())
                 .build();
 
         Instant updatedStart = Instant.now().plusSeconds(86400);
@@ -303,7 +310,8 @@ class TravelServiceTest {
                 updatedEnd,
                 "Flight AZ100",
                 List.of(newDestInput),
-                List.of(newActInput));
+                List.of(newActInput),
+                null);
 
         Destination updatedDest = Destination.builder()
                 .id("dest-new")
@@ -362,7 +370,8 @@ class TravelServiceTest {
         String travelId = "missing-travel";
         Instant startDate = Instant.now().plusSeconds(86400);
         Instant endDate = Instant.now().plusSeconds(172800);
-        TravelInput updateInput = new TravelInput("Title", "Desc", startDate, endDate, "Train", null, null);
+        TravelInput updateInput = new TravelInput("Title", "Desc", startDate, endDate, "Train", null, null,
+                null);
 
         when(travelRepository.findById(travelId)).thenReturn(Optional.empty());
 

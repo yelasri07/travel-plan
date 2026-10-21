@@ -1,0 +1,17 @@
+<section class="dashboard px-10 py-5">
+    <nav>
+        <div class="flex gap-8 text-dim max-w-[1400px] mx-auto">
+            <a routerLink="/dashboard/users" [routerLinkActive]="['border-b-2', 'border-accent', 'text-accent']"
+                class="text-sm font-medium hover:text-accent transition-colors">Users</a>
+            <a routerLink="/dashboard/travels" [routerLinkActive]="['border-b-2', 'border-accent', 'text-accent']"
+                class="text-sm font-medium hover:text-accent transition-colors">Travels</a>
+            <a routerLink="/dashboard/payments"
+                [routerLinkActive]="['border-b-2', 'border-accent', 'text-accent']"
+                class="text-sm font-medium hover:text-accent transition-colors">Payments</a>
+        </div>
+    </nav>
+
+    <main class="max-w-[1400px] mx-auto pt-8">
+        <router-outlet />
+    </main>
+</section>

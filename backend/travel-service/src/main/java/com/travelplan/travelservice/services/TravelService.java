@@ -1,7 +1,10 @@
 package com.travelplan.travelservice.services;
 
+import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.travelplan.travelservice.dto.TravelDTO.TravelInput;
@@ -12,6 +15,7 @@ import com.travelplan.travelservice.models.Activity;
 import com.travelplan.travelservice.models.Destination;
 import com.travelplan.travelservice.models.Travel;
 import com.travelplan.travelservice.repository.TravelRepository;
+import com.travelplan.travelservice.restApi.MediaClient;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -23,9 +27,12 @@ public class TravelService {
     private final TravelRepository travelRepository;
     private final DestinationService destinationService;
     private final ActivityService activityService;
+    private final MediaClient mediaClient;
 
     @Transactional
     public TravelOutput createTravel(TravelInput input, String userId) {
+        List<String> mediaUrl = verfiyMedia(input.media_ids());
+
         Travel travel = Travel.builder()
                 .title(input.title())
                 .description(input.description())
@@ -33,6 +40,7 @@ public class TravelService {
                 .endDate(input.end_date())
                 .transportationDetails(input.transportation_details())
                 .userId(userId)
+                .mediaUrl(mediaUrl)
                 .build();
 
         Travel savedTravel = travelRepository.save(travel);
@@ -40,6 +48,11 @@ public class TravelService {
         List<Activity> savedActivities = activityService.creatActivities(input.activities(), savedTravel);
 
         return TravelMapper.toTravelOutput(savedTravel, savedDestinations, savedActivities);
+    }
+
+    public Page<TravelOutput> getTravels(final Pageable pageable) {
+        return this.travelRepository.findAll(pageable)
+                .map(travel -> TravelMapper.toTravelOutput(travel, null, null));
     }
 
     public TravelOutput getTravel(final String travelId) {
@@ -63,12 +76,27 @@ public class TravelService {
     @Transactional
     public TravelOutput updateTravel(String travelId, TravelInput input) {
         Travel travel = getTravelById(travelId);
+        final List<String> mediaIds = travel.getMediaUrl().size() > 0
+                ? input.media_ids().stream().filter(mediaId -> !travel.getMediaUrl().contains(mediaId)).toList()
+                : input.media_ids();
+
+        List<String> mediaUrl = mediaIds.size() > 0
+                ? verfiyMedia(mediaIds)
+                : new ArrayList<>();
 
         travel.setTitle(input.title());
         travel.setDescription(input.description());
         travel.setStartDate(input.start_date());
         travel.setEndDate(input.end_date());
         travel.setTransportationDetails(input.transportation_details());
+
+        input.media_ids().stream().forEach(media -> {
+            if (travel.getMediaUrl().contains(media)) {
+                mediaUrl.add(media);
+            }
+        });
+
+        travel.setMediaUrl(mediaUrl);
 
         Travel updatedTravel = travelRepository.save(travel);
 
@@ -80,6 +108,11 @@ public class TravelService {
         List<Activity> savedActivities = activityService.creatActivities(input.activities(), updatedTravel);
 
         return TravelMapper.toTravelOutput(updatedTravel, savedDestinations, savedActivities);
+    }
+
+    // send a request to media service to verify is valid media
+    private List<String> verfiyMedia(List<String> mediaIds) {
+        return mediaClient.verifyMediaOwnership(mediaIds);
     }
 
 }

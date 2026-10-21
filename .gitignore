@@ -2,3 +2,4 @@
 .vscode
 .vagrant
 ansible/vault-pass.txt
+logs

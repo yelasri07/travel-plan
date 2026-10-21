@@ -1,12 +1,28 @@
 package com.travelplan.userservice.services;
 
+import java.time.Duration;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
+import com.travelplan.userservice.dto.UserDTO.RegisterInput;
+import com.travelplan.userservice.dto.UserDTO.UserInput;
+import com.travelplan.userservice.dto.UserDTO.UserOutput;
+import com.travelplan.userservice.exception.BadRequestException;
 import com.travelplan.userservice.exception.NotFoundException;
+import com.travelplan.userservice.mapper.UserMapper;
+import com.travelplan.userservice.models.Role;
 import com.travelplan.userservice.models.User;
+import com.travelplan.userservice.models.enums.RoleName;
+import com.travelplan.userservice.repository.RoleRepository;
 import com.travelplan.userservice.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -16,6 +32,9 @@ import lombok.RequiredArgsConstructor;
 public class UserService implements UserDetailsService {
 
     private final UserRepository userRepository;
+    private final RoleRepository roleRepository;
+    private final PasswordEncoder encoder;
+    private final StringRedisTemplate redisTemplate;
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
@@ -25,4 +44,72 @@ public class UserService implements UserDetailsService {
         return user;
     }
 
+    public UserOutput getUser(final String userId) {
+        User user = getUserById(userId);
+        return UserMapper.toUserOutput(user, null);
+    }
+
+    public Page<UserOutput> getPaginatedUsers(final Pageable pageable) {
+        Page<User> userPage = userRepository.findAll(pageable);
+        return userPage.map((user) -> UserMapper.toUserOutput(user, null));
+    }
+
+    public User getUserById(final String userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("Whoops! user not found."));
+
+        return user;
+    }
+
+    public UserOutput createUser(RegisterInput input) {
+        if (userRepository.existsByUsername(input.username())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Username is already taken");
+        }
+        if (userRepository.existsByEmail(input.email())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is already registered");
+        }
+
+        Role role = roleRepository.findByName(RoleName.USER)
+                .orElseThrow(() -> new BadRequestException("Default role 'USER' not found in database"));
+
+        User user = User.builder()
+                .username(input.username())
+                .email(input.email())
+                .password(encoder.encode(input.password()))
+                .role(role)
+                .build();
+
+        User savedUser = userRepository.save(user);
+        return UserMapper.toUserOutput(savedUser, null);
+    }
+
+    public UserOutput updateUser(final String id, UserInput updateInput) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+        if (!updateInput.username().equals(user.getUsername())
+                && userRepository.existsByUsername(updateInput.username())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Username is already taken");
+        }
+        if (!updateInput.email().equals(user.getEmail()) && userRepository.existsByEmail(updateInput.email())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is already registered");
+        }
+
+        user.setUsername(updateInput.username());
+        user.setEmail(updateInput.email());
+
+        User updatedUser = userRepository.save(user);
+        return UserMapper.toUserOutput(updatedUser, null);
+    }
+
+    public void deleteUser(final String userId, final String currentUserId) {
+        User user = getUserById(userId);
+        if (currentUserId.equals(user.getId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot delete your account.");
+        }
+
+        redisTemplate.opsForValue().set("deleted-users:" + user.getId(), "true",
+                Duration.ofMillis(JwtService.EXPIRATION_TIME + (1000 * 60)));
+        userRepository.delete(user);
+    }
 }
