@@ -147,11 +147,6 @@ pipeline {
                 ./scripts/deploy.sh ${CHANGED_SERVICES}
               '''
             } catch (err) {
-              echo '--------------------------------------'
-              echo "${err}"
-              echo "$err"
-              echo '--------------------------------------'
-
               if (!env.GIT_PREVIOUS_SUCCESSFUL_COMMIT) {
                 error 'Deploy failed and no previous successful commit exists to roll back to. Manual intervention required.'
               }
