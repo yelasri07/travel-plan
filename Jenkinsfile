@@ -112,7 +112,7 @@ pipeline {
             dir('frontend') {
               def scannerHome = tool 'sonarscan'
                 withSonarQubeEnv('sonar-server') {
-                sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=frontend -Dsonar.projectName=frontend"
+                sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=frontend -Dsonar.projectName=frontend -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info"
                 }
               timeout(time: 5, unit: 'MINUTES') {
                 waitForQualityGate abortPipeline: true
