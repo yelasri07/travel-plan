@@ -10,40 +10,40 @@ pipeline {
     stage('Detect Changes') {
       steps {
         script {
-        //   if (!env.GIT_PREVIOUS_COMMIT) {
-        //     env.CHANGED_SERVICES = [
-        //       'api-gateway',
-        //       'booking-service',
-        //       'media-service',
-        //       'payment-service',
-        //       'travel-service',
-        //       'user-service'
-        //     ].join(' ')
+          if (!env.GIT_PREVIOUS_COMMIT) {
+            env.CHANGED_SERVICES = [
+              'api-gateway',
+              'booking-service',
+              'media-service',
+              'payment-service',
+              'travel-service',
+              'user-service'
+            ].join(' ')
 
-        //     env.FRONTEND_CHANGED = 'frontend'
-        // } else {
-        //     def changedFiles = sh(
-        //     script: "git diff --name-only ${env.GIT_PREVIOUS_COMMIT} ${env.GIT_COMMIT}",
-        //     returnStdout: true
-        //     ).trim()
+            env.FRONTEND_CHANGED = 'frontend'
+        } else {
+            def changedFiles = sh(
+            script: "git diff --name-only ${env.GIT_PREVIOUS_COMMIT} ${env.GIT_COMMIT}",
+            returnStdout: true
+            ).trim()
 
-        //     def services = [] as Set
-        //     env.FRONTEND_CHANGED = ''
+            def services = [] as Set
+            env.FRONTEND_CHANGED = ''
 
-        //     changedFiles.split('\n').each { file ->
-        //       def backendSvc = file =~ /^backend\/([a-z0-9-]+)\//
+            changedFiles.split('\n').each { file ->
+              def backendSvc = file =~ /^backend\/([a-z0-9-]+)\//
 
-        //       if (backendSvc) {
-        //         services << backendSvc[0][1]
-        //       }
+              if (backendSvc) {
+                services << backendSvc[0][1]
+              }
 
-        //       if (file.startsWith('frontend/')) {
-        //         env.FRONTEND_CHANGED = 'frontend'
-        //       }
-        //     }
+              if (file.startsWith('frontend/')) {
+                env.FRONTEND_CHANGED = 'frontend'
+              }
+            }
 
-        //     env.CHANGED_SERVICES = services.join(' ')
-        //   }
+            env.CHANGED_SERVICES = services.join(' ')
+          }
 
           env.CHANGED_SERVICES = [
               'api-gateway',
@@ -59,13 +59,13 @@ pipeline {
       }
     }
 
-    // stage('Build and test backend services') {
-    //   when { expression { return env.CHANGED_SERVICES?.trim() } }
+    stage('Build and test backend services') {
+      when { expression { return env.CHANGED_SERVICES?.trim() } }
 
-    //   steps {
-    //     sh "./scripts/build_and_test_backend_services.sh ${CHANGED_SERVICES}"
-    //   }
-    // }
+      steps {
+        sh "./scripts/build_and_test_backend_services.sh ${CHANGED_SERVICES}"
+      }
+    }
 
     stage('Build and test frontend') {
       when { expression { return env.FRONTEND_CHANGED?.trim() } }
@@ -75,33 +75,33 @@ pipeline {
       }
     }
 
-    // stage('SonarQube Analysis & Quality Gate - backend') {
-    //   when { expression { return env.CHANGED_SERVICES?.trim() } }
+    stage('SonarQube Analysis & Quality Gate - backend') {
+      when { expression { return env.CHANGED_SERVICES?.trim() } }
 
-    //   steps {
-    //     withCredentials([string(credentialsId: 'sonarqube-token', variable: 'SONAR_TOKEN')]) {
-    //       script {
-    //         def services = env.CHANGED_SERVICES.split(' ')
-    //         for (svc in services) {
-    //           dir('backend/' + svc) {
-    //             withSonarQubeEnv('sonar-server') {
-    //               sh """
-    //                 ./mvnw org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
-    //                     -Dsonar.projectKey=${svc} \
-    //                     -Dsonar.projectName=${svc} \
-    //                     -Dsonar.host.url=http://sonarqube:9000 \
-    //                     -Dsonar.token=\$SONAR_TOKEN
-    //                 """
-    //             }
-    //             timeout(time: 5, unit: 'MINUTES') {
-    //               waitForQualityGate abortPipeline: true
-    //             }
-    //           }
-    //         }
-    //       }
-    //     }
-    //   }
-    // }
+      steps {
+        withCredentials([string(credentialsId: 'sonarqube-token', variable: 'SONAR_TOKEN')]) {
+          script {
+            def services = env.CHANGED_SERVICES.split(' ')
+            for (svc in services) {
+              dir('backend/' + svc) {
+                withSonarQubeEnv('sonar-server') {
+                  sh """
+                    ./mvnw org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+                        -Dsonar.projectKey=${svc} \
+                        -Dsonar.projectName=${svc} \
+                        -Dsonar.host.url=http://sonarqube:9000 \
+                        -Dsonar.token=\$SONAR_TOKEN
+                    """
+                }
+                timeout(time: 5, unit: 'MINUTES') {
+                  waitForQualityGate abortPipeline: true
+                }
+              }
+            }
+          }
+        }
+      }
+    }
 
     stage('SonarQube Analysis & Quality Gate - frontend') {
       when { expression { return env.FRONTEND_CHANGED?.trim() } }
