@@ -14,6 +14,8 @@ COPY nginx.conf /etc/nginx/nginx.conf
 
 # Copy static files from build stage to Nginx html directory
 COPY --chown=nginx:nginx --from=build /app/dist/frontend/browser /usr/share/nginx/html
+COPY --chown=nginx:nginx certs/server.crt /etc/nginx
+COPY --chown=nginx:nginx certs/server.key /etc/nginx
 
 USER nginx
 

@@ -20,9 +20,9 @@ services:
     build: ./frontend
     container_name: frontend
     expose:
-      - 80
+      - 443
     ports:
-      - "8080:80"
+      - "8080:443"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:80/"]
       interval: 10s
