@@ -1,0 +1,56 @@
+
+- name: Check whether the swap file exists
+  ansible.builtin.stat:
+    path: "{{ swap_file }}"
+  register: swap_file_stat
+
+- name: Create the swap file
+  ansible.builtin.command:
+    cmd: "fallocate -l {{ swap_size }} {{ swap_file }}"
+  when: not swap_file_stat.stat.exists
+
+- name: Set secure permissions on the swap file
+  ansible.builtin.file:
+    path: "{{ swap_file }}"
+    owner: root
+    group: root
+    mode: '0600'
+
+- name: Check the swap file signature
+  ansible.builtin.command:
+    cmd: "blkid -p -s TYPE -o value {{ swap_file }}"
+  register: swap_signature
+  changed_when: false
+  failed_when: false
+
+- name: Initialize the swap file if necessary
+  ansible.builtin.command:
+    cmd: "mkswap {{ swap_file }}"
+  when: swap_signature.stdout | trim != "swap"
+
+- name: Check active swap spaces
+  ansible.builtin.command:
+    cmd: swapon --show=NAME --noheadings
+  register: active_swap
+  changed_when: false
+
+- name: Enable the swap file
+  ansible.builtin.command:
+    cmd: "swapon {{ swap_file }}"
+  when: swap_file not in active_swap.stdout_lines
+
+- name: Persist swap configuration across reboots
+  ansible.builtin.lineinfile:
+    path: /etc/fstab
+    line: "{{ swap_file }} none swap sw 0 0"
+    state: present
+
+- name: Display memory and swap information
+  ansible.builtin.command:
+    cmd: free -h
+  register: memory_info
+  changed_when: false
+
+- name: Show memory and swap information
+  ansible.builtin.debug:
+    var: memory_info.stdout_lines

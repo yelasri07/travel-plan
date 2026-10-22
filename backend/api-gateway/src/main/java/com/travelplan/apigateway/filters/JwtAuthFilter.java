@@ -43,8 +43,7 @@ public class JwtAuthFilter implements GlobalFilter {
         try {
             final String token = authHeader.substring(7);
             final String userId = jwtService.extractUserId(token);
-            final boolean isAccountDeleted = redisTemplate.opsForValue().get("deleted-users:" + userId) != null ? true
-                    : false;
+            final boolean isAccountDeleted = redisTemplate.opsForValue().get("deleted-users:" + userId) != null;
 
             if (isAccountDeleted) {
                 return unauthorized(exchange);

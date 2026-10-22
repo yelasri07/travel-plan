@@ -2,6 +2,7 @@
   hosts: travel_plan_machines
   become: true
   roles:
+    - swap
     - system-packages
     - java
     - docker

@@ -15,6 +15,13 @@
     owner: '{{ machine_user }}'
     group: '{{ machine_user }}'
 
+- name: Copy redis Dockerfile and config file
+  ansible.builtin.copy:
+    src: redis
+    dest: "{{ databases_path }}"
+    owner: '{{ machine_user }}'
+    group: '{{ machine_user }}'
+
 - name: Create and start database services
   community.docker.docker_compose_v2:
     project_src: "{{ databases_path }}"
