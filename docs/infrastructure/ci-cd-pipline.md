@@ -5,11 +5,21 @@
 ### Jenkins — Configure Credentials
 
 1. Go to **Jenkins → Manage Jenkins → Credentials**.
-2. Add a new credential:
+2. Add a new credential for .env file:
 
    * **Kind:** Secret file
    * **File:** Upload the `.env` file.
    * **ID:** `TRAVEL-ENV`
+
+2. Add a new credential for certs:
+
+   * **Kind:** Secret file
+   * **File:** Upload the `server.crt` file.
+   * **ID:** `SERVER-CERT`
+
+   * **Kind:** Secret file
+   * **File:** Upload the `server.key` file.
+   * **ID:** `SERVER-KEY`
 
 ### Jenkins — Install NodeJs plugin
 1. Go to **Jenkins → Manage Jenkins → Plugins**.

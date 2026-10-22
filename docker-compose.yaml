@@ -24,7 +24,7 @@ services:
     ports:
       - "8080:443"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:80/"]
+      test: ["CMD", "curl", "-f", "https://localhost:443/"]
       interval: 10s
       timeout: 30s
       retries: 5

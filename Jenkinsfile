@@ -179,8 +179,15 @@ pipeline {
 
       steps {
         withCredentials([
-          file(credentialsId: 'TRAVEL-ENV', variable: 'env_file'),
+          file(credentialsId: 'SERVER-CERT', variable: 'ssl_cert'),
+          file(credentialsId: 'SERVER-KEY', variable: 'ssl_key'),
         ]) {
+          sh '''
+            rm -rf frontend/certs
+            cp "$ssl_cert" frontend/certs/server.crt
+            cp "$ssl_key" frontend/certs/server.key
+          '''
+
           script {
             try {
               sh '''
