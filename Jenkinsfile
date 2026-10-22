@@ -67,13 +67,13 @@ pipeline {
     //   }
     // }
 
-    // stage('Build and test frontend') {
-    //   when { expression { return env.FRONTEND_CHANGED?.trim() } }
+    stage('Build and test frontend') {
+      when { expression { return env.FRONTEND_CHANGED?.trim() } }
 
-    //   steps {
-    //     sh './scripts/build_and_test_frontend.sh'
-    //   }
-    // }
+      steps {
+        sh './scripts/build_and_test_frontend.sh'
+      }
+    }
 
     // stage('SonarQube Analysis & Quality Gate - backend') {
     //   when { expression { return env.CHANGED_SERVICES?.trim() } }

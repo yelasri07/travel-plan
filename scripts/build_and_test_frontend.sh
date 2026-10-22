@@ -19,7 +19,7 @@ npm run build
 # Run tests
 echo ""
 echo ">>> Running frontend tests..."
-npm run test -- --watch=false
+npm run test -- --watch=false --coverage
 
 echo ""
 echo "========================================"
