@@ -17,5 +17,11 @@ public enum PrivilegeName {
     MEDIA_CREATE,
     MEDIA_READ,
     MEDIA_UPDATE,
-    MEDIA_DELETE
+    MEDIA_DELETE,
+
+    // Payment Provider Privileges
+    PAYMENT_PROVIDER_CREATE,
+    PAYMENT_PROVIDER_READ,
+    PAYMENT_PROVIDER_UPDATE,
+    PAYMENT_PROVIDER_DELETE
 }

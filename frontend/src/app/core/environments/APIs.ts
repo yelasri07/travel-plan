@@ -13,5 +13,8 @@ export const APIS = {
     },
     media: {
         media: `${url}/api/media`
+    },
+    payment: {
+        methods: `${url}/api/payments/methods`
     }
 }
