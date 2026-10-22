@@ -45,16 +45,16 @@ pipeline {
         //     env.CHANGED_SERVICES = services.join(' ')
         //   }
 
-          // env.CHANGED_SERVICES = [
-          //     'api-gateway',
-          //     'booking-service',
-          //     'media-service',
-          //     'payment-service',
-          //     'travel-service',
-          //     'user-service'
-          //   ].join(' ')
+          env.CHANGED_SERVICES = [
+              'api-gateway',
+              'booking-service',
+              'media-service',
+              'payment-service',
+              'travel-service',
+              'user-service'
+            ].join(' ')
 
-          env.CHANGED_SERVICES = ''
+          // env.CHANGED_SERVICES = ''
           env.FRONTEND_CHANGED = 'frontend'
         }
       }
@@ -104,25 +104,25 @@ pipeline {
       }
     }
 
-    // stage('SonarQube Analysis & Quality Gate - frontend') {
-    //   when { expression { return env.FRONTEND_CHANGED?.trim() } }
+    stage('SonarQube Analysis & Quality Gate - frontend') {
+      when { expression { return env.FRONTEND_CHANGED?.trim() } }
 
-    //   steps {
-    //     withCredentials([string(credentialsId: 'sonarqube-token', variable: 'SONAR_TOKEN')]) {
-    //       script {
-    //         dir('frontend') {
-    //           def scannerHome = tool 'sonarscan'
-    //             withSonarQubeEnv('sonar-server') {
-    //             sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=frontend -Dsonar.projectName=frontend -Dsonar.javascript.lcov.reportPaths=coverage/frontend/lcov.info"
-    //             }
-    //           timeout(time: 5, unit: 'MINUTES') {
-    //             waitForQualityGate abortPipeline: true
-    //           }
-    //         }
-    //       }
-    //     }
-    //   }
-    // }
+      steps {
+        withCredentials([string(credentialsId: 'sonarqube-token', variable: 'SONAR_TOKEN')]) {
+          script {
+            dir('frontend') {
+              def scannerHome = tool 'sonarscan'
+                withSonarQubeEnv('sonar-server') {
+                sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=frontend -Dsonar.projectName=frontend -Dsonar.javascript.lcov.reportPaths=coverage/frontend/lcov.info"
+                }
+              timeout(time: 5, unit: 'MINUTES') {
+                waitForQualityGate abortPipeline: true
+              }
+            }
+          }
+        }
+      }
+    }
 
     stage('Deploy - backend') {
       when {
