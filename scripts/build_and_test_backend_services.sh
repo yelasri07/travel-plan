@@ -5,7 +5,6 @@ set -e
 
 SERVICES=(
     "api-gateway"
-    "booking-service"
     "media-service"
     "payment-service"
     "travel-service"

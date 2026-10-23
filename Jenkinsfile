@@ -13,7 +13,6 @@ pipeline {
         //   if (!env.GIT_PREVIOUS_COMMIT) {
         //     env.CHANGED_SERVICES = [
         //       'api-gateway',
-        //       'booking-service',
         //       'media-service',
         //       'payment-service',
         //       'travel-service',
@@ -47,7 +46,6 @@ pipeline {
 
           env.CHANGED_SERVICES = [
               'api-gateway',
-              'booking-service',
               'media-service',
               'payment-service',
               'travel-service',

@@ -32,11 +32,6 @@ spring:
               predicates:
                 - Path=/api/travels/**
 
-            - id: booking-service
-              uri: lb://booking-service
-              predicates:
-                - Path=/api/bookings/**
-
             - id: payment-service
               uri: lb://payment-service
               predicates:
@@ -67,3 +62,13 @@ spring:
                   - DELETE
                   - OPTIONS
                 allowCredentials: true
+
+management:
+  endpoint:
+    health:
+      show-details: always
+
+  endpoints:
+    web:
+      exposure:
+        include: prometheus, health
