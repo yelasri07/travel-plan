@@ -6,17 +6,23 @@ import com.travelplan.userservice.services.AuthService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/auth")
+@Slf4j 
 @RequiredArgsConstructor
 public class AuthController {
 
     private final AuthService authService;
 
     @PostMapping("/login")
-    public UserOutput login(@Valid @RequestBody UserDTO.LoginInput request) {
+    public UserOutput login(@Valid @RequestBody UserDTO.LoginInput request,
+            @RequestHeader("X-Request-ID") String requestId) {
+
+        log.info("requestId={} Sign-in user started", requestId);
         return authService.login(request);
     }
 

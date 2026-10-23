@@ -15,10 +15,12 @@ import com.travelplan.travelservice.services.TravelService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @RestController
 @RequestMapping("/travels")
 @RequiredArgsConstructor
+@Slf4j
 public class TravelController {
 
     private final TravelService travelService;
@@ -27,22 +29,29 @@ public class TravelController {
     @PreAuthorize("hasAuthority('TRAVEL_CREATE')")
     public ResponseEntity<TravelOutput> create(
             @Valid @RequestBody TravelInput travelReqData,
-            @AuthenticationPrincipal String currentUserId) {
+            @AuthenticationPrincipal String currentUserId,
+            @RequestHeader("X-Request-ID") String requestId) {
 
+        log.info("requestId={} Create travel started", requestId);
         TravelOutput createdTravel = travelService.createTravel(travelReqData, currentUserId);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdTravel);
     }
 
     @GetMapping
     @PreAuthorize("hasAuthority('TRAVEL_READ')")
-    public ResponseEntity<Page<TravelOutput>> getTravels(@PageableDefault(page = 0, size = 10) Pageable pageable) {
+    public ResponseEntity<Page<TravelOutput>> getTravels(@PageableDefault(page = 0, size = 10) Pageable pageable,
+            @RequestHeader("X-Request-ID") String requestId) {
+
+        log.info("requestId={} Read travels started", requestId);
         return ResponseEntity.ok(this.travelService.getTravels(pageable));
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('TRAVEL_READ')")
-    public ResponseEntity<TravelOutput> getById(@PathVariable String id) {
+    public ResponseEntity<TravelOutput> getById(@PathVariable String id,
+            @RequestHeader("X-Request-ID") String requestId) {
 
+        log.info("requestId={} Read travel started", requestId);
         TravelOutput travel = travelService.getTravel(id);
         return ResponseEntity.ok(travel);
     }
@@ -51,16 +60,20 @@ public class TravelController {
     @PreAuthorize("hasAuthority('TRAVEL_UPDATE') or @travelService.getTravelById(#id).getUserId().equals(principal)")
     public ResponseEntity<TravelOutput> update(
             @PathVariable String id,
-            @Valid @RequestBody TravelInput travelReqData) {
+            @Valid @RequestBody TravelInput travelReqData,
+            @RequestHeader("X-Request-ID") String requestId) {
 
+        log.info("requestId={} Update travel started", requestId);
         TravelOutput updatedTravel = travelService.updateTravel(id, travelReqData);
         return ResponseEntity.ok(updatedTravel);
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("@travelService.getTravelById(#id).getUserId().equals(principal) or hasAuthority('TRAVEL_DELETE')")
-    public ResponseEntity<Void> delete(@PathVariable String id) {
+    public ResponseEntity<Void> delete(@PathVariable String id,
+            @RequestHeader("X-Request-ID") String requestId) {
 
+        log.info("requestId={} Delete travel started", requestId);
         travelService.deleteTravel(id);
         return ResponseEntity.noContent().build();
     }

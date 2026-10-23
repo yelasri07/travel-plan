@@ -8,13 +8,13 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-
 @Component
 public class AuthTokenInterceptor implements RequestInterceptor {
 
     private static final String AUTH_HEADER = "Authorization";
     private static final String USER_ID_HEADER = "X-USER-ID";
     private static final String AUTHORITIES_HEADER = "X-USER-AUTHORITIES";
+    private static final String REQUEST_ID_HEADER = "X-Request-ID";
 
     @Override
     public void apply(RequestTemplate template) {
@@ -27,22 +27,21 @@ public class AuthTokenInterceptor implements RequestInterceptor {
 
         HttpServletRequest request = attributes.getRequest();
 
-        String authToken = request.getHeader(AUTH_HEADER);
+        copyHeader(request, template, AUTH_HEADER);
+        copyHeader(request, template, USER_ID_HEADER);
+        copyHeader(request, template, AUTHORITIES_HEADER);
+        copyHeader(request, template, REQUEST_ID_HEADER);
+    }
 
-        if (authToken != null && !authToken.isBlank()) {
-            template.header(AUTH_HEADER, authToken);
-        }
+    private void copyHeader(
+            HttpServletRequest request,
+            RequestTemplate template,
+            String headerName) {
 
-        String userId = request.getHeader(USER_ID_HEADER);
+        String value = request.getHeader(headerName);
 
-        if (userId != null && !userId.isBlank()) {
-            template.header(USER_ID_HEADER, userId);
-        }
-
-        String authorities = request.getHeader(AUTHORITIES_HEADER);
-
-        if (authorities != null && !authorities.isBlank()) {
-            template.header(AUTHORITIES_HEADER, authorities);
+        if (value != null && !value.isBlank()) {
+            template.header(headerName, value);
         }
     }
 }

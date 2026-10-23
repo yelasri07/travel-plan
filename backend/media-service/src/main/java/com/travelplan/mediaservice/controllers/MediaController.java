@@ -10,6 +10,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -19,10 +20,12 @@ import com.travelplan.mediaservice.services.MediaService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @RestController
 @RequestMapping("/media")
 @RequiredArgsConstructor
+@Slf4j
 public class MediaController {
 
     private final MediaService mediaService;
@@ -31,8 +34,10 @@ public class MediaController {
     @PreAuthorize("hasAuthority('MEDIA_CREATE') and hasAuthority('TRAVEL_CREATE')")
     public ResponseEntity<List<MediaOutput>> uploadMedia(
             @Valid @ModelAttribute MediaDTO.MediaInput input,
-            @AuthenticationPrincipal String currentUserId) {
+            @AuthenticationPrincipal String currentUserId,
+            @RequestHeader("X-Request-ID") String requestId) {
 
+        log.info("requestId={} Create media started", requestId);
         List<MediaOutput> savedMedia = mediaService.uploadAndSaveMedia(input.media_files(), currentUserId);
         return ResponseEntity.status(HttpStatus.CREATED).body(savedMedia);
     }
@@ -41,8 +46,10 @@ public class MediaController {
     @PreAuthorize("hasAuthority('MEDIA_READ')")
     public ResponseEntity<List<String>> verifyMediaOwnership(
             @RequestBody List<String> mediaIds,
-            @AuthenticationPrincipal String currentUserId) {
+            @AuthenticationPrincipal String currentUserId,
+            @RequestHeader("X-Request-ID") String requestId) {
 
+        log.info("requestId={} Verify media ownership started", requestId);
         List<String> verifiedMedia = mediaService.verifyAndGetMedia(mediaIds, currentUserId);
         return ResponseEntity.ok(verifiedMedia);
     }

@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -23,9 +24,11 @@ import com.travelplan.userservice.services.UserService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @RestController
 @RequestMapping("/users")
+@Slf4j
 @RequiredArgsConstructor
 public class UserController {
 
@@ -33,21 +36,29 @@ public class UserController {
 
     @PostMapping
     @PreAuthorize("hasAuthority('USER_CREATE')")
-    public ResponseEntity<UserOutput> post(@Valid @RequestBody RegisterInput userInput) {
+    public ResponseEntity<UserOutput> post(@Valid @RequestBody RegisterInput userInput,
+            @RequestHeader("X-Request-ID") String requestId) {
+
+        log.info("requestId={} Creating user", requestId);
         UserOutput createdUser = userService.createUser(userInput);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdUser);
     }
 
     @GetMapping("/me")
-    public UserOutput me(@AuthenticationPrincipal String currentUserId) {
+    public UserOutput me(@AuthenticationPrincipal String currentUserId,
+            @RequestHeader("X-Request-ID") String requestId) {
+
+        log.info("requestId={} Fetching user infos", requestId);
         return userService.getUser(currentUserId);
     }
 
     @GetMapping
     @PreAuthorize("hasAuthority('USER_READ')")
     public ResponseEntity<Page<UserOutput>> getUsers(
-            @PageableDefault(page = 0, size = 10) Pageable pageable) {
+            @PageableDefault(page = 0, size = 10) Pageable pageable,
+            @RequestHeader("X-Request-ID") String requestId) {
 
+        log.info("requestId={} Reading users", requestId);
         Page<UserOutput> users = userService.getPaginatedUsers(pageable);
         return ResponseEntity.ok(users);
     }
@@ -56,15 +67,20 @@ public class UserController {
     @PreAuthorize("hasAuthority('USER_UPDATE')")
     public ResponseEntity<UserOutput> updateUser(
             @PathVariable String id,
-            @Valid @RequestBody UserInput updateInput) {
+            @Valid @RequestBody UserInput updateInput,
+            @RequestHeader("X-Request-ID") String requestId) {
 
+        log.info("requestId={} Update user started", requestId);
         UserOutput updatedUser = userService.updateUser(id, updateInput);
         return ResponseEntity.ok(updatedUser);
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('USER_DELETE')")
-    public ResponseEntity<Void> deleteUser(@PathVariable String id, @AuthenticationPrincipal String currentUserId) {
+    public ResponseEntity<Void> deleteUser(@PathVariable String id, @AuthenticationPrincipal String currentUserId,
+            @RequestHeader("X-Request-ID") String requestId) {
+
+        log.info("requestId={} Delete user started", requestId);
         userService.deleteUser(id, currentUserId);
         return ResponseEntity.noContent().build();
     }
