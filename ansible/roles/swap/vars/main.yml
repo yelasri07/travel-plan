@@ -2,4 +2,4 @@
 ---
 # vars file for swap
 swap_file: /swapfile
-swap_size: 25G
+swap_size: 10G

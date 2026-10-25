@@ -44,13 +44,3 @@
     path: /etc/fstab
     line: "{{ swap_file }} none swap sw 0 0"
     state: present
-
-- name: Display memory and swap information
-  ansible.builtin.command:
-    cmd: free -h
-  register: memory_info
-  changed_when: false
-
-- name: Show memory and swap information
-  ansible.builtin.debug:
-    var: memory_info.stdout_lines
