@@ -86,7 +86,6 @@ services:
 
   travel-service:
     build: ./backend/travel-service
-    container_name: travel_service
     expose:
       - 8084
     environment:
