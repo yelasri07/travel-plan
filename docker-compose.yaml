@@ -58,7 +58,6 @@ services:
 
   user-service:
     build: ./backend/user-service
-    container_name: user_service
     expose:
       - 8085
     environment:
@@ -82,6 +81,8 @@ services:
       timeout: 30s
       retries: 5
       start_period: 10s
+    deploy:
+      replicas: 2
 
   travel-service:
     build: ./backend/travel-service
@@ -105,6 +106,8 @@ services:
       timeout: 30s
       retries: 5
       start_period: 10s
+    deploy:
+      replicas: 2
 
   payment-service:
     build: ./backend/payment-service

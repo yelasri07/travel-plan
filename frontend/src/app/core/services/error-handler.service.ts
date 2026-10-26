@@ -7,8 +7,6 @@ export class ErrorHandlerService implements ErrorHandler {
     private toast = inject(ToastService);
 
     handleError(error: HttpErrorResponse): string {
-        console.error(error)
-
         const message = this.getBackendMessage(error)
             ?? this.getDefaultMessage(error);
 
