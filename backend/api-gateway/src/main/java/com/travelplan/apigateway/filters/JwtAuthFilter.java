@@ -30,20 +30,34 @@ public class JwtAuthFilter implements GlobalFilter {
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         final String path = exchange.getRequest().getURI().getPath();
 
+        System.out.println("111111111111111111111111111");
+
         if (path.startsWith("/auth")) {
             return chain.filter(exchange);
         }
 
+        System.out.println("22222222222222222222222222222222");
+
+
         final String authHeader = exchange.getRequest().getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
+
+        System.out.println("33333333333333333333333333333333");
+
 
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             return unauthorized(exchange);
         }
 
+        System.out.println("44444444444444444444444444444444444");
+
+
         try {
             final String token = authHeader.substring(7);
             final String userId = jwtService.extractUserId(token);
             final boolean isAccountDeleted = redisTemplate.opsForValue().get("deleted-users:" + userId) != null;
+
+        System.out.println("5555555555555555555555555555555");
+
 
             if (isAccountDeleted) {
                 return unauthorized(exchange);
