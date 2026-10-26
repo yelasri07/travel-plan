@@ -28,18 +28,10 @@ public class AuthFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
 
-        System.out.println("111111111111111111111111111");
-
         try {
             final String userId = request.getHeader("X-USER-ID");
 
-        System.out.println("222222222222222222222222222222");
-
-
             final ObjectMapper mapper = new ObjectMapper();
-        System.out.println("3333333333333333333333333333333333333");
-
-
             final Set<String> authorities = mapper.readValue(request.getHeader("X-USER-AUTHORITIES"), Set.class);
 
 
@@ -50,7 +42,6 @@ public class AuthFilter extends OncePerRequestFilter {
                 SecurityContextHolder.getContext().setAuthentication(authToken);
             }
         } catch (Exception e) {
-            System.out.println(e);
             log.error(e.getMessage());
         }
 
