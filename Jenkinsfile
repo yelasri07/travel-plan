@@ -191,6 +191,7 @@ pipeline {
           script {
             try {
               sh '''
+                docker compose down ${FRONTEND_CHANGED}
                 ./scripts/deploy.sh ${FRONTEND_CHANGED}
               '''
             } catch (err) {
