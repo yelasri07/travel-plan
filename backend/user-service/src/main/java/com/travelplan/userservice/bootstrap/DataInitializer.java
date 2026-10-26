@@ -44,10 +44,14 @@ public class DataInitializer implements CommandLineRunner {
     public void run(String... args) {
         log.info("Starting database initialization for privileges and roles...");
 
-        Map<PrivilegeName, Privilege> privileges = initPrivileges();
-        Map<RoleName, Role> roles = initRoles();
-        assignPrivilegesToRoles(roles, privileges);
-        createAdminAccount(roles.get(RoleName.ADMIN));
+        try {
+            Map<PrivilegeName, Privilege> privileges = initPrivileges();
+            Map<RoleName, Role> roles = initRoles();
+            assignPrivilegesToRoles(roles, privileges);
+            createAdminAccount(roles.get(RoleName.ADMIN));
+        } catch (Exception e) {
+            log.error(e.getMessage());
+        }
 
         log.info("Database initialization completed successfully.");
     }

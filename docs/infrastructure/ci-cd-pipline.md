@@ -47,7 +47,7 @@
 
    * **Kind:** Secret text
    * **Secret:** Paste the SonarQube global analysis token.
-   * **ID:** Use a descriptive ID, for example `SONAR-TOKEN`.
+   * **ID:** Use a descriptive ID, for example `sonarqube-token`.
    
 ### SonarQube — Configure the Jenkins Webhook
 
