@@ -41,7 +41,6 @@ public class AuthFilter extends OncePerRequestFilter {
 
 
             final Set<String> authorities = mapper.readValue(request.getHeader("X-USER-AUTHORITIES"), Set.class);
-        System.out.println("444444444444444444444444444444444444444444");
 
 
             if (userId != null && SecurityContextHolder.getContext().getAuthentication() == null) {
