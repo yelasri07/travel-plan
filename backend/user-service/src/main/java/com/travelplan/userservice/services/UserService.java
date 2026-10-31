@@ -69,7 +69,7 @@ public class UserService implements UserDetailsService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is already registered");
         }
 
-        Role role = roleRepository.findByName(RoleName.USER)
+        Role role = roleRepository.findByName(RoleName.TRAVELER)
                 .orElseThrow(() -> new BadRequestException("Default role 'USER' not found in database"));
 
         User user = User.builder()

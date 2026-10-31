@@ -1,6 +1,7 @@
 package com.travelplan.userservice.models.enums;
 
 public enum RoleName {
-    USER,
+    TRAVELER,
+    TRAVEL_MANAGER,
     ADMIN
 }
