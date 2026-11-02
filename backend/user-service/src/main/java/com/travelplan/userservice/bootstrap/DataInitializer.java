@@ -87,16 +87,21 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void assignPrivilegesToRoles(Map<RoleName, Role> roles, Map<PrivilegeName, Privilege> privileges) {
+
         Role adminRole = roles.get(RoleName.ADMIN);
-        Role userRole = roles.get(RoleName.USER);
+        Role travelerRole = roles.get(RoleName.TRAVELER);
+        Role travelManagerRole = roles.get(RoleName.TRAVEL_MANAGER);
 
         boolean adminUpdated = false;
-        boolean userUpdated = false;
+        boolean travelerUpdated = false;
+        boolean travelManagerUpdated = false;
 
         if (adminRole.getPrivileges() == null)
             adminRole.setPrivileges(new ArrayList<>());
-        if (userRole.getPrivileges() == null)
-            userRole.setPrivileges(new ArrayList<>());
+        if (travelerRole.getPrivileges() == null)
+            travelerRole.setPrivileges(new ArrayList<>());
+        if (travelManagerRole.getPrivileges() == null)
+            travelManagerRole.setPrivileges(new ArrayList<>());
 
         // Admin has all privileges
         for (Privilege privilege : privileges.values()) {
@@ -106,24 +111,44 @@ public class DataInitializer implements CommandLineRunner {
             }
         }
 
-        // User privileges
-        List<PrivilegeName> userPrivilegeNames = List.of(
+        // Traveler privileges
+        List<PrivilegeName> travelerPrivilegeNames = List.of(
                 PrivilegeName.TRAVEL_READ,
                 PrivilegeName.MEDIA_READ);
 
-        for (PrivilegeName privilegeName : userPrivilegeNames) {
+        for (PrivilegeName privilegeName : travelerPrivilegeNames) {
             Privilege privilege = privileges.get(privilegeName);
-            if (privilege != null && !userRole.getPrivileges().contains(privilege)) {
-                userRole.getPrivileges().add(privilege);
-                userUpdated = true;
+            if (privilege != null && !travelerRole.getPrivileges().contains(privilege)) {
+                travelerRole.getPrivileges().add(privilege);
+                travelerUpdated = true;
+            }
+        }
+
+        // Travel Manager privileges
+        List<PrivilegeName> travelManagerPrivilegeNames = List.of(
+                PrivilegeName.TRAVEL_CREATE,
+                PrivilegeName.TRAVEL_READ,
+                PrivilegeName.MEDIA_READ,
+                PrivilegeName.MEDIA_CREATE);
+
+        for (PrivilegeName privilegeName : travelManagerPrivilegeNames) {
+            Privilege privilege = privileges.get(privilegeName);
+            if (privilege != null && !travelManagerRole.getPrivileges().contains(privilege)) {
+                travelManagerRole.getPrivileges().add(privilege);
+                travelManagerUpdated = true;
             }
         }
 
         if (adminUpdated) {
             roleRepository.save(adminRole);
         }
-        if (userUpdated) {
-            roleRepository.save(userRole);
+        if (travelerUpdated) {
+            roleRepository.save(travelerRole);
+        }
+
+        System.out.println(travelManagerUpdated);
+        if (travelManagerUpdated) {
+            roleRepository.save(travelManagerRole);
         }
     }
 

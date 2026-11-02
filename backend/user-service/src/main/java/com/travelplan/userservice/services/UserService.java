@@ -21,7 +21,6 @@ import com.travelplan.userservice.exception.NotFoundException;
 import com.travelplan.userservice.mapper.UserMapper;
 import com.travelplan.userservice.models.Role;
 import com.travelplan.userservice.models.User;
-import com.travelplan.userservice.models.enums.RoleName;
 import com.travelplan.userservice.repository.RoleRepository;
 import com.travelplan.userservice.repository.UserRepository;
 
@@ -61,7 +60,7 @@ public class UserService implements UserDetailsService {
         return user;
     }
 
-    public UserOutput createUser(RegisterInput input) {
+    public User createUser(RegisterInput input) {
         if (userRepository.existsByUsername(input.username())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Username is already taken");
         }
@@ -69,8 +68,8 @@ public class UserService implements UserDetailsService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is already registered");
         }
 
-        Role role = roleRepository.findByName(RoleName.TRAVELER)
-                .orElseThrow(() -> new BadRequestException("Default role 'USER' not found in database"));
+        Role role = roleRepository.findByName(input.role())
+                .orElseThrow(() -> new BadRequestException("Role not found in database"));
 
         User user = User.builder()
                 .username(input.username())
@@ -80,7 +79,7 @@ public class UserService implements UserDetailsService {
                 .build();
 
         User savedUser = userRepository.save(user);
-        return UserMapper.toUserOutput(savedUser, null);
+        return savedUser;
     }
 
     public UserOutput updateUser(final String id, UserInput updateInput) {

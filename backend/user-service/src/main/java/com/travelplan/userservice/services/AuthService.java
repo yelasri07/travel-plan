@@ -8,6 +8,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.stereotype.Service;
 
 import com.travelplan.userservice.dto.UserDTO.LoginInput;
+import com.travelplan.userservice.dto.UserDTO.RegisterInput;
 import com.travelplan.userservice.dto.UserDTO.UserOutput;
 import com.travelplan.userservice.exception.BadRequestException;
 import com.travelplan.userservice.mapper.UserMapper;
@@ -23,6 +24,7 @@ public class AuthService {
 
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final UserService userService;
 
     public UserOutput login(final LoginInput userData) {
         try {
@@ -35,6 +37,11 @@ public class AuthService {
             log.error(e.getMessage());
             throw new BadRequestException("Invalid credentails.");
         }
+    }
+
+    public UserOutput register(RegisterInput input) {
+        User user = this.userService.createUser(input);
+        return userConnection(user);
     }
 
     private UserOutput userConnection(final User user) {

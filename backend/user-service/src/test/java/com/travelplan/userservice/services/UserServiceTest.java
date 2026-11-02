@@ -38,6 +38,7 @@ import com.travelplan.userservice.dto.UserDTO.UserInput;
 import com.travelplan.userservice.dto.UserDTO.UserOutput;
 import com.travelplan.userservice.exception.BadRequestException;
 import com.travelplan.userservice.exception.NotFoundException;
+import com.travelplan.userservice.mapper.UserMapper;
 import com.travelplan.userservice.models.Role;
 import com.travelplan.userservice.models.User;
 import com.travelplan.userservice.models.enums.RoleName;
@@ -72,7 +73,7 @@ class UserServiceTest {
     void setUp() {
         defaultRole = Role.builder()
                 .id("role-1")
-                .name(RoleName.USER)
+                .name(RoleName.TRAVELER)
                 .privileges(List.of())
                 .build();
 
@@ -183,7 +184,7 @@ class UserServiceTest {
             assertThat(result.id()).isEqualTo(userId);
             assertThat(result.username()).isEqualTo("john_doe");
             assertThat(result.email()).isEqualTo("john@example.com");
-            assertThat(result.role()).isEqualTo(RoleName.USER.toString());
+            assertThat(result.role()).isEqualTo(RoleName.TRAVELER.toString());
             verify(userRepository).findById(userId);
         }
 
@@ -263,15 +264,15 @@ class UserServiceTest {
         @DisplayName("Should encode password, save user, and return UserOutput on valid input")
         void createUser_whenValidInput_shouldEncodePasswordAndSaveUser() {
             // Arrange
-            RegisterInput input = new RegisterInput("john_doe", "john@example.com", "Password123!");
+            RegisterInput input = new RegisterInput("john_doe", "john@example.com", "Password123!", RoleName.TRAVELER);
             when(userRepository.existsByUsername("john_doe")).thenReturn(false);
             when(userRepository.existsByEmail("john@example.com")).thenReturn(false);
-            when(roleRepository.findByName(RoleName.USER)).thenReturn(Optional.of(defaultRole));
+            when(roleRepository.findByName(RoleName.TRAVELER)).thenReturn(Optional.of(defaultRole));
             when(encoder.encode("Password123!")).thenReturn("encoded_secret_password");
             when(userRepository.save(any(User.class))).thenReturn(testUser);
 
             // Act
-            UserOutput result = userService.createUser(input);
+            UserOutput result = UserMapper.toUserOutput(userService.createUser(input), null);
 
             // Assert
             assertThat(result).isNotNull();
@@ -281,7 +282,7 @@ class UserServiceTest {
             assertThat(result.role()).isEqualTo("USER");
             verify(userRepository).existsByUsername("john_doe");
             verify(userRepository).existsByEmail("john@example.com");
-            verify(roleRepository).findByName(RoleName.USER);
+            verify(roleRepository).findByName(RoleName.TRAVELER);
             verify(encoder).encode("Password123!");
             verify(userRepository).save(any(User.class));
         }
@@ -290,7 +291,7 @@ class UserServiceTest {
         @DisplayName("Should throw Conflict ResponseStatusException when username is already taken")
         void createUser_whenUsernameAlreadyTaken_shouldThrowConflictException() {
             // Arrange
-            RegisterInput input = new RegisterInput("john_doe", "john@example.com", "Password123!");
+            RegisterInput input = new RegisterInput("john_doe", "john@example.com", "Password123!", RoleName.TRAVELER);
             when(userRepository.existsByUsername("john_doe")).thenReturn(true);
 
             // Act
@@ -315,7 +316,7 @@ class UserServiceTest {
         @DisplayName("Should throw Conflict ResponseStatusException when email is already registered")
         void createUser_whenEmailAlreadyRegistered_shouldThrowConflictException() {
             // Arrange
-            RegisterInput input = new RegisterInput("john_doe", "john@example.com", "Password123!");
+            RegisterInput input = new RegisterInput("john_doe", "john@example.com", "Password123!", RoleName.TRAVELER);
             when(userRepository.existsByUsername("john_doe")).thenReturn(false);
             when(userRepository.existsByEmail("john@example.com")).thenReturn(true);
 
@@ -341,10 +342,10 @@ class UserServiceTest {
         @DisplayName("Should throw BadRequestException when default USER role is not found")
         void createUser_whenDefaultRoleNotFound_shouldThrowBadRequestException() {
             // Arrange
-            RegisterInput input = new RegisterInput("john_doe", "john@example.com", "Password123!");
+            RegisterInput input = new RegisterInput("john_doe", "john@example.com", "Password123!", RoleName.TRAVELER);
             when(userRepository.existsByUsername("john_doe")).thenReturn(false);
             when(userRepository.existsByEmail("john@example.com")).thenReturn(false);
-            when(roleRepository.findByName(RoleName.USER)).thenReturn(Optional.empty());
+            when(roleRepository.findByName(RoleName.TRAVELER)).thenReturn(Optional.empty());
 
             // Act
             ThrowingCallable act = () -> userService.createUser(input);
@@ -355,7 +356,7 @@ class UserServiceTest {
                     .hasMessage("Default role 'USER' not found in database");
             verify(userRepository).existsByUsername("john_doe");
             verify(userRepository).existsByEmail("john@example.com");
-            verify(roleRepository).findByName(RoleName.USER);
+            verify(roleRepository).findByName(RoleName.TRAVELER);
             verifyNoInteractions(encoder);
             verify(userRepository, never()).save(any());
         }

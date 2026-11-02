@@ -5,9 +5,11 @@ import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import com.travelplan.userservice.models.enums.RoleName;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Builder;
@@ -31,7 +33,9 @@ public class UserDTO {
                     regexp = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=!]).*$",
                     message = "Password must contain at least one digit, one lowercase, one uppercase, and one special character"
             )
-            String password
+            String password,
+            @NotNull(message = "Role cannot be empty")
+            RoleName role
     ) {
         public RegisterInput {
             username = username == null ? "" : username.trim();

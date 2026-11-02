@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.travelplan.userservice.dto.UserDTO.RegisterInput;
 import com.travelplan.userservice.dto.UserDTO.UserInput;
 import com.travelplan.userservice.dto.UserDTO.UserOutput;
+import com.travelplan.userservice.mapper.UserMapper;
 import com.travelplan.userservice.services.UserService;
 
 import jakarta.validation.Valid;
@@ -40,7 +41,8 @@ public class UserController {
             @RequestHeader("X-Request-ID") String requestId) {
 
         log.info("requestId={} Creating user", requestId);
-        UserOutput createdUser = userService.createUser(userInput);
+
+        UserOutput createdUser = UserMapper.toUserOutput(userService.createUser(userInput), null);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdUser);
     }
 
