@@ -31,7 +31,9 @@ public class TravelService {
 
     @Transactional
     public TravelOutput createTravel(TravelInput input, String userId) {
-        List<String> mediaUrl = verfiyMedia(input.media_ids());
+        List<String> mediaUrl = input.media_ids() != null && !input.media_ids().isEmpty()
+                ? verfiyMedia(input.media_ids())
+                : List.of();
 
         Travel travel = Travel.builder()
                 .title(input.title())
@@ -39,6 +41,8 @@ public class TravelService {
                 .startDate(input.start_date())
                 .endDate(input.end_date())
                 .transportationDetails(input.transportation_details())
+                .price(input.price())
+                .seats(input.seats())
                 .userId(userId)
                 .mediaUrl(mediaUrl)
                 .build();
@@ -89,6 +93,8 @@ public class TravelService {
         travel.setStartDate(input.start_date());
         travel.setEndDate(input.end_date());
         travel.setTransportationDetails(input.transportation_details());
+        travel.setPrice(input.price());
+        travel.setSeats(input.seats());
 
         input.media_ids().stream().forEach(media -> {
             if (travel.getMediaUrl().contains(media)) {
