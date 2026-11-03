@@ -155,6 +155,29 @@ services:
       retries: 5
       start_period: 10s
 
+  booking-service:
+    build: ./backend/booking-service
+    container_name: booking_service
+    expose:
+      - 8086
+    environment:
+      - EUREKA_URL=http://discovery-service:8761/eureka/
+      - BOOKING_DB_URL=jdbc:postgresql://booking-db:5432/booking_db
+      - DB_USERNAME=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+    networks:
+      - booking-net
+      - travel-shared-network
+    depends_on:
+      discovery-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8086/actuator/health"]
+      interval: 10s
+      timeout: 30s
+      retries: 5
+      start_period: 10s
+
 networks:
   user-net:
     driver: bridge

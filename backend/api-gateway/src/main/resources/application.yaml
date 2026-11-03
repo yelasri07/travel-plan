@@ -42,6 +42,11 @@ spring:
               predicates:
                 - Path=/api/media/**
 
+            - id: booking-service
+              uri: lb://booking-service
+              predicates:
+                - Path=/api/booking/**
+
           globalcors:
             add-to-simple-url-handler-mapping: true
             cors-configurations:
