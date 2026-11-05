@@ -1,11 +1,16 @@
 package com.travelplan.travelservice.services;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.travelplan.travelservice.dto.TravelDTO.TravelInput;
 import com.travelplan.travelservice.dto.TravelDTO.TravelOutput;
@@ -114,6 +119,30 @@ public class TravelService {
         List<Activity> savedActivities = activityService.creatActivities(input.activities(), updatedTravel);
 
         return TravelMapper.toTravelOutput(updatedTravel, savedDestinations, savedActivities);
+    }
+
+    @Transactional 
+    public Map<String, String> verifyAndReserveTravel(final String travelId) {
+        Travel travel = getTravelById(travelId);
+
+        Instant reservationDeadline = travel.getStartDate().minus(1, ChronoUnit.DAYS);
+
+        if (!Instant.now().isBefore(reservationDeadline)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Reservations are closed 24 hours before departure");
+        }
+
+        int updatedRows = travelRepository.reserveSeat(travelId);
+        if (updatedRows == 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "No available seats for this travel");
+        }
+
+        return Map.of(
+                "message", "Travel seat reserved successfully",
+                "travel_id", travel.getId(),
+                "travel_price", travel.getPrice().toString());
     }
 
     // send a request to media service to verify is valid media

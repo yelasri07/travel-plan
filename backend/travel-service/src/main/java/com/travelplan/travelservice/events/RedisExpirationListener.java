@@ -1,5 +1,6 @@
 package com.travelplan.travelservice.events;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
 import org.springframework.data.redis.connection.Message;
@@ -12,30 +13,23 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor 
 public class RedisExpirationListener implements MessageListener {
 
-    // private final TravelClient travelClient;
-
     @Override
     public void onMessage(Message message, byte[] pattern) {
 
-        System.out.println("-------------------------------------------");
-        System.out.println(message);
-        System.out.println(Arrays.toString(pattern));
-        System.out.println("-------------------------------------------");
+        String expiredKey = new String(
+            message.getBody(),
+            StandardCharsets.UTF_8
+        );
 
-        // String expiredKey = new String(
-        //     message.getBody(),
-        //     StandardCharsets.UTF_8
-        // );
+        if (!expiredKey.startsWith("seat:")) {
+            return;
+        }
 
-        // if (!expiredKey.startsWith("reservation:")) {
-        //     return;
-        // }
+        String[] parts = expiredKey.split(":");
 
-        // String[] parts = expiredKey.split(":");
+        String travelId = parts[1];
 
-        // String travelId = parts[1];
-        // String bookingId = parts[2];
-
-        // travelClient.releaseSeat(travelId, bookingId);
+        System.out.println("--------------------------------------");
+        System.out.println(travelId);
     }
 }

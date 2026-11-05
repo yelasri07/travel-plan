@@ -70,6 +70,7 @@ services:
       - ADMIN_EMAIL=${ADMIN_EMAIL}
       - ADMIN_PASSWORD=${ADMIN_PASSWORD}
       - REDIS_URL=redis
+      - INTERNAL_AUTH_SECRET=${INTERNAL_AUTH_SECRET}
     networks:
       - user-net
       - travel-shared-network
@@ -93,6 +94,7 @@ services:
       - TRAVEL_DB_URL=jdbc:postgresql://travel-db:5432/travel_db
       - DB_USERNAME=${DB_USER}
       - DB_PASSWORD=${DB_PASSWORD}
+      - INTERNAL_AUTH_SECRET=${INTERNAL_AUTH_SECRET}
     networks:
       - travel-net
       - travel-shared-network
@@ -116,6 +118,7 @@ services:
       - PAYMENT_DB_URL=jdbc:postgresql://payment-db:5432/payment_db
       - DB_USERNAME=${DB_USER}
       - DB_PASSWORD=${DB_PASSWORD}
+      - INTERNAL_AUTH_SECRET=${INTERNAL_AUTH_SECRET}
     networks:
       - payment-net
       - travel-shared-network
@@ -140,6 +143,7 @@ services:
       - DB_USERNAME=${DB_USER}
       - DB_PASSWORD=${DB_PASSWORD}
       - CLOUDINARY_URL=${CLOUDINARY_URL}
+      - INTERNAL_AUTH_SECRET=${INTERNAL_AUTH_SECRET}
     networks:
       - media-net
       - travel-shared-network
@@ -163,6 +167,7 @@ services:
       - BOOKING_DB_URL=jdbc:postgresql://booking-db:5432/booking_db
       - DB_USERNAME=${DB_USER}
       - DB_PASSWORD=${DB_PASSWORD}
+      - INTERNAL_AUTH_SECRET=${INTERNAL_AUTH_SECRET}
     networks:
       - booking-net
       - travel-shared-network
