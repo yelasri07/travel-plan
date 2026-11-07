@@ -1,7 +1,6 @@
 package com.travelplan.travelservice.events;
 
 import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
 
 import org.springframework.data.redis.connection.Message;
 import org.springframework.data.redis.connection.MessageListener;

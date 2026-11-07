@@ -147,7 +147,6 @@ public class DataInitializer implements CommandLineRunner {
             roleRepository.save(travelerRole);
         }
 
-        System.out.println(travelManagerUpdated);
         if (travelManagerUpdated) {
             roleRepository.save(travelManagerRole);
         }
