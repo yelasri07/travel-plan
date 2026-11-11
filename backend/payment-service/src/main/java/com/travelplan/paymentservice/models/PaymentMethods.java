@@ -1,5 +1,6 @@
 package com.travelplan.paymentservice.models;
 
+import com.travelplan.paymentservice.models.enums.PaymentMethodStatus;
 import com.travelplan.paymentservice.models.enums.PaymentProvider;
 
 import jakarta.persistence.Column;
@@ -15,15 +16,15 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-@Entity (name = "payment_methods")
-@Getter 
-@Setter 
-@Builder 
+@Entity(name = "payment_methods")
+@Getter
+@Setter
+@Builder
 @NoArgsConstructor
-@AllArgsConstructor 
+@AllArgsConstructor
 public class PaymentMethods extends Auditable {
-    
-    @Id 
+
+    @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private String id;
 
@@ -31,7 +32,8 @@ public class PaymentMethods extends Auditable {
     @Column(nullable = false, unique = true)
     private PaymentProvider provider;
 
-    @Column(length = 500)
-    private String description;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private PaymentMethodStatus status;
 
 }

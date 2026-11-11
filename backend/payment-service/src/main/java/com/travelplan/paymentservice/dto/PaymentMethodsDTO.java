@@ -4,6 +4,7 @@ import java.time.Instant;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import com.travelplan.paymentservice.models.enums.PaymentMethodStatus;
 import com.travelplan.paymentservice.models.enums.PaymentProvider;
 
 import jakarta.validation.constraints.Size;
@@ -23,7 +24,7 @@ public class PaymentMethodsDTO {
     public record PaymentMethodsOutput(
         String id,
         PaymentProvider provider,
-        String description,
+        PaymentMethodStatus status,
         Instant created_at,
         Instant updated_at
     ) {

@@ -9,7 +9,7 @@ public class PaymentMethodsMapper {
         return PaymentMethodsOutput.builder()
                 .id(paymentMethods.getId())
                 .provider(paymentMethods.getProvider())
-                .description(paymentMethods.getDescription())
+                .status(paymentMethods.getStatus())
                 .created_at(paymentMethods.getCreatedAt())
                 .updated_at(paymentMethods.getUpdatedAt())
                 .build();

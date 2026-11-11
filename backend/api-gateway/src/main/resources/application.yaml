@@ -65,6 +65,7 @@ spring:
                   - POST
                   - PUT
                   - DELETE
+                  - PATCH
                   - OPTIONS
                 allowCredentials: true
 

@@ -121,7 +121,7 @@ public class TravelService {
         return TravelMapper.toTravelOutput(updatedTravel, savedDestinations, savedActivities);
     }
 
-    @Transactional 
+    @Transactional
     public Map<String, String> verifyAndReserveTravel(final String travelId) {
         Travel travel = getTravelById(travelId);
 
@@ -143,6 +143,16 @@ public class TravelService {
                 "message", "Travel seat reserved successfully",
                 "travel_id", travel.getId(),
                 "travel_price", travel.getPrice().toString());
+    }
+
+    @Transactional
+    public void incrementTravelSeats(final String travelId) {
+        int updatedRows = travelRepository.incrementSeats(travelId);
+        if (updatedRows == 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Travel not found: " + travelId);
+        }
     }
 
     // send a request to media service to verify is valid media

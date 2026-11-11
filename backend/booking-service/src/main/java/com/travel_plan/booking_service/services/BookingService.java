@@ -48,7 +48,7 @@ public class BookingService {
         }
 
         redisTemplate.opsForValue().set(keyFormat, travelRes.get("travel_price"),
-                Duration.ofMinutes(1));
+                Duration.ofMinutes(15));
 
         return Map.of(
                 "message", "User booked successfully.",

@@ -79,7 +79,7 @@ public class TravelController {
 
         log.info("requestId={} Delete travel started", requestId);
         travelService.deleteTravel(id);
-        return ResponseEntity.noContent().build();  
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{id}/reserve")

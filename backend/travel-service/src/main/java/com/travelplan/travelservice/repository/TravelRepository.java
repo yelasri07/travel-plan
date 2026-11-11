@@ -17,4 +17,12 @@ public interface TravelRepository extends JpaRepository<Travel, String> {
             """)
     int reserveSeat(String travelId);
 
+    @Modifying
+    @Query("""
+                UPDATE Travel t
+                SET t.seats = t.seats + 1
+                WHERE t.id = :travelId
+            """)
+    int incrementSeats(String travelId);
+
 }
