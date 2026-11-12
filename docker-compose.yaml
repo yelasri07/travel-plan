@@ -119,6 +119,8 @@ services:
       - DB_USERNAME=${DB_USER}
       - DB_PASSWORD=${DB_PASSWORD}
       - INTERNAL_AUTH_SECRET=${INTERNAL_AUTH_SECRET}
+      - PAYPAL_CLIENT_ID=${PAYPAL_CLIENT_ID}
+      - PAYPAL_CLIENT_SECRET=${PAYPAL_CLIENT_SECRET}
     networks:
       - payment-net
       - travel-shared-network
