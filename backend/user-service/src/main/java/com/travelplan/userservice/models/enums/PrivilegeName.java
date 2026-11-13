@@ -25,6 +25,9 @@ public enum PrivilegeName {
     PAYMENT_PROVIDER_UPDATE,
     PAYMENT_PROVIDER_DELETE,
 
+    // Payment order Privileges
+    PAYMENT_ORDER_CREATE,
+
     // Booking Privileges
     BOOKING_CREATE,
     BOOKING_READ,
