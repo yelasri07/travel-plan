@@ -5,7 +5,7 @@ import { PaypalCheckoutComponent } from "./shared/components/paypal-checkout/pay
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, ToastContainerComponent, PaypalCheckoutComponent],
+  imports: [RouterOutlet, ToastContainerComponent],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
