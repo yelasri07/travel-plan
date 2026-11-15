@@ -53,4 +53,7 @@ public class Booking {
     @Column(name = "user_id", nullable = false)
     private String userId;
 
+    @Column(name = "payment_id")
+    private String paymentId;
+
 }

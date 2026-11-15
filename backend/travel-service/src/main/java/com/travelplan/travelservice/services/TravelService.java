@@ -47,7 +47,6 @@ public class TravelService {
                 .endDate(input.end_date())
                 .transportationDetails(input.transportation_details())
                 .price(input.price())
-                .seats(input.seats())
                 .userId(userId)
                 .mediaUrl(mediaUrl)
                 .build();
@@ -99,7 +98,6 @@ public class TravelService {
         travel.setEndDate(input.end_date());
         travel.setTransportationDetails(input.transportation_details());
         travel.setPrice(input.price());
-        travel.setSeats(input.seats());
 
         input.media_ids().stream().forEach(media -> {
             if (travel.getMediaUrl().contains(media)) {
@@ -121,7 +119,6 @@ public class TravelService {
         return TravelMapper.toTravelOutput(updatedTravel, savedDestinations, savedActivities);
     }
 
-    @Transactional
     public Map<String, String> verifyAndReserveTravel(final String travelId) {
         Travel travel = getTravelById(travelId);
 
@@ -132,27 +129,10 @@ public class TravelService {
                     "Reservations are closed 24 hours before departure");
         }
 
-        int updatedRows = travelRepository.reserveSeat(travelId);
-        if (updatedRows == 0) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "No available seats for this travel");
-        }
-
         return Map.of(
                 "message", "Travel seat reserved successfully",
                 "travel_id", travel.getId(),
                 "travel_price", travel.getPrice().toString());
-    }
-
-    @Transactional
-    public void incrementTravelSeats(final String travelId) {
-        int updatedRows = travelRepository.incrementSeats(travelId);
-        if (updatedRows == 0) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Travel not found: " + travelId);
-        }
     }
 
     // send a request to media service to verify is valid media

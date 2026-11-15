@@ -8,9 +8,10 @@ import { DurationDaysPipe } from '../../shared/pipes/duration-days-pipe';
 import { ToastService } from '../../core/services/toast.service';
 import { Confirmable } from '../../shared/decorators/confirm.decorator';
 import { AuthService } from '../../core/services/auth.service';
+import { BookingTravelComponent } from "../../shared/components/booking-travel/booking-travel.component";
 
 @Component({
-  imports: [NotFoundComponent, CommonModule, DurationDaysPipe, RouterLink],
+  imports: [NotFoundComponent, CommonModule, DurationDaysPipe, RouterLink, BookingTravelComponent],
   selector: 'app-travel',
   styleUrl: './travel.component.css',
   templateUrl: './travel.component.html',

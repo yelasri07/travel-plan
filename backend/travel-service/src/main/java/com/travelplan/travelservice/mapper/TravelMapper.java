@@ -42,7 +42,6 @@ public class TravelMapper {
                 .end_date(travel.getEndDate())
                 .transportation_details(travel.getTransportationDetails())
                 .price(travel.getPrice())
-                .seats(travel.getSeats())
                 .user_id(travel.getUserId())
                 .destinations(destinationOutputs)
                 .activities(activityOutputs)

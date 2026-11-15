@@ -14,7 +14,6 @@ import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import lombok.Builder;
 
@@ -45,10 +44,6 @@ public class TravelDTO {
         @DecimalMin(value = "0.00", message = "Price cannot be negative")
         @Digits(integer = 8, fraction = 2)
         BigDecimal price,
-
-        @NotNull(message = "Seats are required")
-        @Positive(message = "Seats must be greater than zero")
-        Long seats,
 
         @NotEmpty(message = "At least one destination is required") 
         @Size(max = 10, message = "Cannot exceed 10 destinations per travel plan")
@@ -111,7 +106,6 @@ public class TravelDTO {
         Instant end_date,
         String transportation_details,
         BigDecimal price,
-        Long seats,
         List<DestinationOutput> destinations,
         List<ActivityOutput> activities,
         String user_id,

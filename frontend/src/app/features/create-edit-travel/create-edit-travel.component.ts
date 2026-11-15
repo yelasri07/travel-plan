@@ -39,6 +39,7 @@ export class CreateEditTravelComponent implements OnInit {
     description: new FormControl('', [Validators.required, Validators.maxLength(2000)]),
     start_date: new FormControl('', [Validators.required, this.futureDateValidator]),
     end_date: new FormControl('', [Validators.required, this.futureDateValidator]),
+    price: new FormControl('20.20'),
     transportation_details: new FormControl('', [Validators.maxLength(1000)]),
     destinations: new FormArray([], [Validators.required, Validators.maxLength(10)]),
     activities: new FormArray([], [Validators.maxLength(30)]),

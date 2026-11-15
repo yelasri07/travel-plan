@@ -38,7 +38,6 @@ public class Travel extends Auditable {
     private String transportationDetails;
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
-    private Long seats;
     @Column(name = "user_id")
     private String userId;
 

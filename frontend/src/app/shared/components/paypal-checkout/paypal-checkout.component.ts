@@ -3,6 +3,7 @@ import { PaymentService } from '../../../core/services/payment.service';
 import { loadScript } from '@paypal/paypal-js';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../core/environments/environment';
+import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
   imports: [],
@@ -15,10 +16,9 @@ export class PaypalCheckoutComponent implements AfterViewInit {
   paypalButtonContainer!: ElementRef<HTMLDivElement>;
 
   private paymentService = inject(PaymentService)
+  private toastService = inject(ToastService)
 
-  bookingId = input.required<string>()
-
-  paymentMessage = '';
+  travelId = input.required<string>()
 
   async ngAfterViewInit() {
     try {
@@ -37,38 +37,36 @@ export class PaypalCheckoutComponent implements AfterViewInit {
 
         createOrder: async () => {
           const order = await firstValueFrom(
-            this.paymentService.createOrder(this.bookingId())
+            this.paymentService.createOrder(this.travelId())
           );
 
           return order.id;
         },
 
         onApprove: async (data) => {
-          this.paymentMessage = 'Processing payment...';
-
           const result = await firstValueFrom(
             this.paymentService.captureOrder(data.orderID)
           );
 
           if (result.status === 'COMPLETED') {
-            this.paymentMessage = 'Payment completed successfully!';
+            this.toastService.show('success', 'Payment completed successfully!')
           } else {
-            this.paymentMessage = 'Payment is not completed yet.';
+            this.toastService.show('error', 'Payment is not completed yet.')
           }
         },
 
         onCancel: () => {
-          this.paymentMessage = 'Payment cancelled.';
+          this.toastService.show('warning', 'Payment cancelled.')
         },
 
         onError: (error) => {
-          this.paymentMessage = 'Something went wrong with PayPal.';
+          this.toastService.show('error', 'Something went wrong with PayPal.')
         }
 
       }).render(this.paypalButtonContainer.nativeElement);
 
     } catch (error) {
-      this.paymentMessage = 'Unable to initialize PayPal checkout.';
+      this.toastService.show('error', 'Unable to initialize PayPal checkout.')
     }
 
   }

@@ -23,8 +23,8 @@ export class PaymentService {
         return this.http.delete(`${APIS.payment.methods}/${id}`)
     }
 
-    createOrder(bookingId: string) {
-        return this.http.post<{ id: string }>(APIS.payment.orders, {});
+    createOrder(travelId: string) {
+        return this.http.post<{ id: string }>(`${APIS.payment.orders}/travels/${travelId}`, {});
     }
 
     captureOrder(orderId: string) {

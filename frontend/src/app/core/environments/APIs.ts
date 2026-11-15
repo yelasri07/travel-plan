@@ -18,5 +18,8 @@ export const APIS = {
     payment: {
         methods: `${url}/api/payments/methods`,
         orders: `${url}/api/payments/orders`,
+    },
+    booking: {
+        book: `${url}/api/booking`
     }
 }

@@ -25,7 +25,7 @@ public class PaypalService {
 
     private final PaypalServerSdkClient client;
 
-    public Order createOrder(String cart) throws IOException, ApiException {
+    public Order createOrder(final String price) throws IOException, ApiException {
 
         CreateOrderInput createOrderInput = new CreateOrderInput.Builder(
                 null,
@@ -35,7 +35,7 @@ public class PaypalService {
                                 new PurchaseUnitRequest.Builder(
                                         new AmountWithBreakdown.Builder(
                                                 "USD",
-                                                "100.00")
+                                                price)
                                                 .build())
                                         .build()))
                         .build())
@@ -46,9 +46,10 @@ public class PaypalService {
         ApiResponse<Order> apiResponse = ordersController.createOrder(createOrderInput);
 
         return apiResponse.getResult();
+
     }
 
-    public Order captureOrders(String orderID) throws IOException, ApiException {
+    public Order captureOrders(final String orderID) throws IOException, ApiException {
         CaptureOrderInput ordersCaptureInput = new CaptureOrderInput.Builder(
                 orderID,
                 null)
