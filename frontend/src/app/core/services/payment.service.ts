@@ -27,8 +27,8 @@ export class PaymentService {
         return this.http.post<{ id: string }>(`${APIS.payment.orders}/travels/${travelId}`, {});
     }
 
-    captureOrder(orderId: string) {
-        return this.http.post<any>(`${APIS.payment.orders}/${orderId}/capture`, {});
+    captureOrder(orderId: string, travelId: string) {
+        return this.http.post<any>(`${APIS.payment.orders}/${orderId}/capture`, { travel_id: travelId });
     }
 
 }

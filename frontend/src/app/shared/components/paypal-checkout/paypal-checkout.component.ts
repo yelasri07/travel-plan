@@ -45,7 +45,7 @@ export class PaypalCheckoutComponent implements AfterViewInit {
 
         onApprove: async (data) => {
           const result = await firstValueFrom(
-            this.paymentService.captureOrder(data.orderID)
+            this.paymentService.captureOrder(data.orderID, this.travelId()!)
           );
 
           if (result.status === 'COMPLETED') {

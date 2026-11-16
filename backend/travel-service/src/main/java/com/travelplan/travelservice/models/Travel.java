@@ -4,8 +4,12 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 
+import com.travelplan.travelservice.models.enums.TravelStatus;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -30,6 +34,9 @@ public class Travel extends Auditable {
 
     @Column(length = 2000)
     private String description;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private TravelStatus status;
     @Column(name = "start_date")
     private Instant startDate;
     @Column(name = "end_date")

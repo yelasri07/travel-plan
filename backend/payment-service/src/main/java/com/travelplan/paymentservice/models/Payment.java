@@ -2,12 +2,8 @@ package com.travelplan.paymentservice.models;
 
 import java.math.BigDecimal;
 
-import com.travelplan.paymentservice.models.enums.PaymentStatus;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -31,10 +27,6 @@ public class Payment extends Auditable {
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private PaymentStatus status;
 
     @Column(name = "order_id", unique = true)
     private String orderId;

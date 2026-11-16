@@ -35,8 +35,9 @@ public class PaymentController {
 
     @PostMapping("/{orderID}/capture")
     @PreAuthorize("hasAuthority('PAYMENT_ORDER_CREATE')")
-    public ResponseEntity<Order> captureOrder(@PathVariable String orderID) throws Exception {
-        Order response = paymentService.capturePaymentAndReserveSeat(orderID);
+    public ResponseEntity<Order> captureOrder(@PathVariable String orderID, @RequestBody Map<String, String> request,
+            @AuthenticationPrincipal String userId) throws Exception {
+        Order response = paymentService.capturePaymentAndReserveSeat(orderID, request.get("travel_id"), userId);
         return new ResponseEntity<Order>(response, HttpStatus.OK);
     }
 

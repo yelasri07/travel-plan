@@ -22,12 +22,7 @@ public class BookingService {
     private final TravelClient travelClient;
 
     public Map<String, String> createBooking(final String travelId, final String userId) {
-        String keyFormat = "seat:" + travelId + ":" + userId;
-
-        if (bookingRepository.existsByTravelIdAndUserId(travelId, userId)
-                || redisTemplate.opsForValue().get(keyFormat) != null) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "You have already booked this travel");
-        }
+        String keyFormat = checkUserBooking(travelId, userId);
 
         Map<String, String> travelRes;
         try {
@@ -53,6 +48,17 @@ public class BookingService {
         return Map.of(
                 "message", "User booked successfully.",
                 "travel_id", travelRes.get("travel_id"));
+    }
+
+    public String checkUserBooking(final String travelId, final String userId) {
+        String keyFormat = "seat:" + travelId + ":" + userId;
+
+        if (bookingRepository.existsByTravelIdAndUserId(travelId, userId)
+                || redisTemplate.opsForValue().get(keyFormat) != null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "You have already booked this travel");
+        }
+
+        return keyFormat;
     }
 
 }

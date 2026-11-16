@@ -16,10 +16,9 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 
-
 @RestController
 @RequestMapping("/booking")
-@RequiredArgsConstructor 
+@RequiredArgsConstructor
 public class BookingController {
 
     private final BookingService bookingService;
@@ -33,6 +32,12 @@ public class BookingController {
         Map<String, String> createdBooking = bookingService.createBooking(travelId, userId);
         return new ResponseEntity<>(createdBooking, HttpStatus.CREATED);
     }
-    
-    
+
+    @PostMapping("/travels/{id}/check")
+    public void checkUserBooking(@PathVariable("id") String travelId,
+            @AuthenticationPrincipal String userId) {
+
+        bookingService.checkUserBooking(travelId, userId);
+    }
+
 }

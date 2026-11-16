@@ -19,6 +19,7 @@ import com.travelplan.travelservice.mapper.TravelMapper;
 import com.travelplan.travelservice.models.Activity;
 import com.travelplan.travelservice.models.Destination;
 import com.travelplan.travelservice.models.Travel;
+import com.travelplan.travelservice.models.enums.TravelStatus;
 import com.travelplan.travelservice.repository.TravelRepository;
 import com.travelplan.travelservice.restApi.MediaClient;
 
@@ -47,6 +48,7 @@ public class TravelService {
                 .endDate(input.end_date())
                 .transportationDetails(input.transportation_details())
                 .price(input.price())
+                .status(TravelStatus.ACTIVE)
                 .userId(userId)
                 .mediaUrl(mediaUrl)
                 .build();
