@@ -1,5 +1,6 @@
 package com.travel_plan.booking_service.services;
 
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.Map;
 
@@ -8,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.travel_plan.booking_service.models.Booking;
 import com.travel_plan.booking_service.repository.BookingRepository;
 import com.travel_plan.booking_service.restApi.TravelClient;
 
@@ -21,7 +23,7 @@ public class BookingService {
     private final StringRedisTemplate redisTemplate;
     private final TravelClient travelClient;
 
-    public Map<String, String> createBooking(final String travelId, final String userId) {
+    public Map<String, String> createTempBooking(final String travelId, final String userId) {
         String keyFormat = checkUserBooking(travelId, userId);
 
         Map<String, String> travelRes;
@@ -59,6 +61,17 @@ public class BookingService {
         }
 
         return keyFormat;
+    }
+
+    public void createCompletedBooking(Map<String, String> input) {
+        Booking book = Booking.builder()
+                .price(new BigDecimal(input.get("price")))
+                .travelId(input.get("travel_id"))
+                .userId(input.get("user_id"))
+                .paymentId(input.get("payment_id"))
+                .build();
+
+        bookingRepository.save(book);
     }
 
 }

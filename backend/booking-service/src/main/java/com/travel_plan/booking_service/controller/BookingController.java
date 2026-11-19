@@ -25,11 +25,11 @@ public class BookingController {
 
     @PostMapping("/travels/{id}")
     @PreAuthorize("hasAuthority('BOOKING_CREATE')")
-    public ResponseEntity<Map<String, String>> createBooking(
+    public ResponseEntity<Map<String, String>> createTempBooking(
             @PathVariable("id") String travelId,
             @AuthenticationPrincipal String userId) {
 
-        Map<String, String> createdBooking = bookingService.createBooking(travelId, userId);
+        Map<String, String> createdBooking = bookingService.createTempBooking(travelId, userId);
         return new ResponseEntity<>(createdBooking, HttpStatus.CREATED);
     }
 

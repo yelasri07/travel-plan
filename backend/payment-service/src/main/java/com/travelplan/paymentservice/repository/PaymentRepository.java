@@ -6,4 +6,6 @@ import com.travelplan.paymentservice.models.Payment;
 
 public interface PaymentRepository extends JpaRepository<Payment, String> {
     
+    boolean existsByTravelIdAndUserId(String travelId, String userId);
+
 }

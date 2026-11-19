@@ -8,6 +8,9 @@ import java.util.Map;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.redis.core.Cursor;
+import org.springframework.data.redis.core.ScanOptions;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -19,7 +22,6 @@ import com.travelplan.travelservice.mapper.TravelMapper;
 import com.travelplan.travelservice.models.Activity;
 import com.travelplan.travelservice.models.Destination;
 import com.travelplan.travelservice.models.Travel;
-import com.travelplan.travelservice.models.enums.TravelStatus;
 import com.travelplan.travelservice.repository.TravelRepository;
 import com.travelplan.travelservice.restApi.MediaClient;
 
@@ -34,6 +36,7 @@ public class TravelService {
     private final DestinationService destinationService;
     private final ActivityService activityService;
     private final MediaClient mediaClient;
+    private final StringRedisTemplate redisTemplate;
 
     @Transactional
     public TravelOutput createTravel(TravelInput input, String userId) {
@@ -48,7 +51,6 @@ public class TravelService {
                 .endDate(input.end_date())
                 .transportationDetails(input.transportation_details())
                 .price(input.price())
-                .status(TravelStatus.ACTIVE)
                 .userId(userId)
                 .mediaUrl(mediaUrl)
                 .build();
@@ -80,6 +82,12 @@ public class TravelService {
     }
 
     public void deleteTravel(final String travelId) {
+        if (hasPendingPayments(travelId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Cannot delete this travel because it has pending payments.");
+        }
+
         travelRepository.deleteById(travelId);
     }
 
@@ -140,6 +148,21 @@ public class TravelService {
     // send a request to media service to verify is valid media
     private List<String> verfiyMedia(List<String> mediaIds) {
         return mediaClient.verifyMediaOwnership(mediaIds);
+    }
+
+    private boolean hasPendingPayments(String travelId) {
+        String pattern = "payment:" + travelId + ":*";
+
+        ScanOptions options = ScanOptions.scanOptions()
+                .match(pattern)
+                .count(100)
+                .build();
+
+        try (Cursor<String> cursor = redisTemplate
+                .scan(options)) {
+
+            return cursor.hasNext();
+        }
     }
 
 }

@@ -71,6 +71,7 @@ services:
       - ADMIN_PASSWORD=${ADMIN_PASSWORD}
       - REDIS_URL=redis
       - INTERNAL_AUTH_SECRET=${INTERNAL_AUTH_SECRET}
+      - KAFKA_URL=kafka:9092
     networks:
       - user-net
       - travel-shared-network
@@ -95,6 +96,7 @@ services:
       - DB_USERNAME=${DB_USER}
       - DB_PASSWORD=${DB_PASSWORD}
       - INTERNAL_AUTH_SECRET=${INTERNAL_AUTH_SECRET}
+      - KAFKA_URL=kafka:9092
     networks:
       - travel-net
       - travel-shared-network
@@ -121,6 +123,7 @@ services:
       - INTERNAL_AUTH_SECRET=${INTERNAL_AUTH_SECRET}
       - PAYPAL_CLIENT_ID=${PAYPAL_CLIENT_ID}
       - PAYPAL_CLIENT_SECRET=${PAYPAL_CLIENT_SECRET}
+      - KAFKA_URL=kafka:9092
     networks:
       - payment-net
       - travel-shared-network
@@ -146,6 +149,7 @@ services:
       - DB_PASSWORD=${DB_PASSWORD}
       - CLOUDINARY_URL=${CLOUDINARY_URL}
       - INTERNAL_AUTH_SECRET=${INTERNAL_AUTH_SECRET}
+      - KAFKA_URL=kafka:9092
     networks:
       - media-net
       - travel-shared-network
@@ -170,6 +174,7 @@ services:
       - DB_USERNAME=${DB_USER}
       - DB_PASSWORD=${DB_PASSWORD}
       - INTERNAL_AUTH_SECRET=${INTERNAL_AUTH_SECRET}
+      - KAFKA_URL=kafka:9092
     networks:
       - booking-net
       - travel-shared-network
