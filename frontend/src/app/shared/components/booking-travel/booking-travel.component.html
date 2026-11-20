@@ -1,9 +1,11 @@
-@if (!isBooked()) {
+@if (bookingStatus() == 'COMPLETED') {
+<p>You already booked this trip.</p>
+} @else if (bookingStatus() == 'PENDING') {
+<app-paypal-checkout (complete)="onComplete()" [travelId]="travelId()!" />
+} @else {
 <div class="mt-7">
     <button (click)="onBooking()" class="py-2 px-6 bg-accent text-page rounded-sm cursor-pointer">
         Book
     </button>
 </div>
-} @else {
-    <app-paypal-checkout [travelId]="travelId()!" />
 }

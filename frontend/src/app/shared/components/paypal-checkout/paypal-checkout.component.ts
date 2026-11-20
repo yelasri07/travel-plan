@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, inject, input, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, inject, input, output, ViewChild } from '@angular/core';
 import { PaymentService } from '../../../core/services/payment.service';
 import { loadScript } from '@paypal/paypal-js';
 import { firstValueFrom } from 'rxjs';
@@ -17,6 +17,8 @@ export class PaypalCheckoutComponent implements AfterViewInit {
 
   private paymentService = inject(PaymentService)
   private toastService = inject(ToastService)
+
+  complete = output();
 
   travelId = input.required<string>()
 
@@ -50,6 +52,7 @@ export class PaypalCheckoutComponent implements AfterViewInit {
 
           if (result.status === 'COMPLETED') {
             this.toastService.show('success', 'Payment completed successfully!')
+            this.complete.emit()
           } else {
             this.toastService.show('error', 'Payment is not completed yet.')
           }

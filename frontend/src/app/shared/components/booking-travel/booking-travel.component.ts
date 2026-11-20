@@ -1,6 +1,6 @@
 import { Component, inject, input, OnInit, signal } from '@angular/core';
 import { PaypalCheckoutComponent } from "../paypal-checkout/paypal-checkout.component";
-import { BookingService } from '../../../core/services/booking.service';
+import { BookingService, bookingStatus } from '../../../core/services/booking.service';
 import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
@@ -14,12 +14,12 @@ export class BookingTravelComponent implements OnInit {
   private toast = inject(ToastService)
 
   travelId = input.required<string>()
-  isBooked = signal(false)
+  bookingStatus = signal<bookingStatus>("");
 
   ngOnInit(): void {
     this.bookingService.checkBooking(this.travelId()).subscribe({
-      error: () => {
-        this.isBooked.set(true)
+      next: res => {
+        this.bookingStatus.set(res.status)
       }
     })
   }
@@ -27,8 +27,12 @@ export class BookingTravelComponent implements OnInit {
   onBooking() {
     this.bookingService.submitBooking(this.travelId()!).subscribe(res => {
       this.toast.show('success', res.message)
-      this.isBooked.set(true)
+      this.bookingStatus.set('PENDING')
     })
+  }
+
+  onComplete() {
+    this.bookingStatus.set('COMPLETED')
   }
 
 }

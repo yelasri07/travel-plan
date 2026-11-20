@@ -34,10 +34,10 @@ public class BookingController {
     }
 
     @PostMapping("/travels/{id}/check")
-    public void checkUserBooking(@PathVariable("id") String travelId,
+    public Map<String, String> checkUserBooking(@PathVariable("id") String travelId,
             @AuthenticationPrincipal String userId) {
 
-        bookingService.checkUserBooking(travelId, userId);
+        return bookingService.checkUserBooking(travelId, userId);
     }
 
 }

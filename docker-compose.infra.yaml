@@ -156,7 +156,6 @@ services:
       - neo4j_data:/data
     networks:
       - recommendation-net
-
   
   kafka:
     image: apache/kafka:4.0.0

@@ -24,7 +24,10 @@ public class BookingService {
     private final TravelClient travelClient;
 
     public Map<String, String> createTempBooking(final String travelId, final String userId) {
-        String keyFormat = checkUserBooking(travelId, userId);
+        String bookingStatus = checkUserBooking(travelId, userId).get("status");
+        if (!bookingStatus.equals("")) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "You are already booked this trip.");
+        }
 
         Map<String, String> travelRes;
         try {
@@ -44,6 +47,7 @@ public class BookingService {
             throw e;
         }
 
+        String keyFormat = "seat:" + travelId + ":" + userId;
         redisTemplate.opsForValue().set(keyFormat, travelRes.get("travel_price"),
                 Duration.ofMinutes(15));
 
@@ -52,15 +56,18 @@ public class BookingService {
                 "travel_id", travelRes.get("travel_id"));
     }
 
-    public String checkUserBooking(final String travelId, final String userId) {
+    public Map<String, String> checkUserBooking(final String travelId, final String userId) {
+        String status = "";
         String keyFormat = "seat:" + travelId + ":" + userId;
 
-        if (bookingRepository.existsByTravelIdAndUserId(travelId, userId)
-                || redisTemplate.opsForValue().get(keyFormat) != null) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "You have already booked this travel");
+        if (bookingRepository.existsByTravelIdAndUserId(travelId, userId)) {
+            status = "COMPLETED";
+        } else if (redisTemplate.opsForValue().get(keyFormat) != null) {
+            status = "PENDING";
         }
 
-        return keyFormat;
+        return Map.of(
+                "status", status);
     }
 
     public void createCompletedBooking(Map<String, String> input) {
