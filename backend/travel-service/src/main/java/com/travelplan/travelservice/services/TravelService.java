@@ -142,6 +142,7 @@ public class TravelService {
         return Map.of(
                 "message", "Travel seat reserved successfully",
                 "travel_id", travel.getId(),
+                "travel_user_id", travel.getUserId(),
                 "travel_price", travel.getPrice().toString());
     }
 

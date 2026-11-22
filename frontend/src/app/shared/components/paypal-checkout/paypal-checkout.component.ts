@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, inject, input, output, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, inject, input, output, signal, ViewChild } from '@angular/core';
 import { PaymentService } from '../../../core/services/payment.service';
 import { loadScript } from '@paypal/paypal-js';
 import { firstValueFrom } from 'rxjs';
@@ -15,12 +15,14 @@ export class PaypalCheckoutComponent implements AfterViewInit {
   @ViewChild('paypalButtonContainer')
   paypalButtonContainer!: ElementRef<HTMLDivElement>;
 
-  private paymentService = inject(PaymentService)
-  private toastService = inject(ToastService)
+  private paymentService = inject(PaymentService);
+  private toastService = inject(ToastService);
 
   complete = output();
+  travelId = input.required<string>();
 
-  travelId = input.required<string>()
+  isLoadingSdk = signal<boolean>(true);
+  isProcessing = signal<boolean>(false);
 
   async ngAfterViewInit() {
     try {
@@ -36,42 +38,58 @@ export class PaypalCheckoutComponent implements AfterViewInit {
       }
 
       await paypal.Buttons!({
-
         createOrder: async () => {
-          const order = await firstValueFrom(
-            this.paymentService.createOrder(this.travelId())
-          );
+          if (this.isProcessing()) throw new Error('Already processing');
 
-          return order.id;
+          this.isProcessing.set(true);
+          try {
+            const order = await firstValueFrom(
+              this.paymentService.createOrder(this.travelId())
+            );
+            return order.id;
+          } catch (err) {
+            this.isProcessing.set(false);
+            this.toastService.show('error', 'Failed to create PayPal order.');
+            throw err;
+          }
         },
 
         onApprove: async (data) => {
-          const result = await firstValueFrom(
-            this.paymentService.captureOrder(data.orderID, this.travelId()!)
-          );
+          this.isProcessing.set(true);
+          try {
+            const result = await firstValueFrom(
+              this.paymentService.captureOrder(data.orderID, this.travelId())
+            );
 
-          if (result.status === 'COMPLETED') {
-            this.toastService.show('success', 'Payment completed successfully!')
-            this.complete.emit()
-          } else {
-            this.toastService.show('error', 'Payment is not completed yet.')
+            if (result.status === 'COMPLETED') {
+              this.toastService.show('success', 'Payment completed successfully!');
+              this.complete.emit();
+            } else {
+              this.toastService.show('error', 'Payment is not completed yet.');
+            }
+          } catch (err) {
+            this.toastService.show('error', 'Error capturing payment.');
+          } finally {
+            this.isProcessing.set(false);
           }
         },
 
         onCancel: () => {
-          this.toastService.show('warning', 'Payment cancelled.')
+          this.isProcessing.set(false);
+          this.toastService.show('warning', 'Payment cancelled.');
         },
 
-        onError: (error) => {
-          this.toastService.show('error', 'Something went wrong with PayPal.')
+        onError: () => {
+          this.isProcessing.set(false);
+          this.toastService.show('error', 'Something went wrong with PayPal.');
         }
 
       }).render(this.paypalButtonContainer.nativeElement);
 
     } catch (error) {
-      this.toastService.show('error', 'Unable to initialize PayPal checkout.')
+      this.toastService.show('error', 'Unable to initialize PayPal checkout.');
+    } finally {
+      this.isLoadingSdk.set(false);
     }
-
   }
-
 }

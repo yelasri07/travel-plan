@@ -2,6 +2,7 @@ import { Component, inject, input, OnInit, signal } from '@angular/core';
 import { PaypalCheckoutComponent } from "../paypal-checkout/paypal-checkout.component";
 import { BookingService, bookingStatus } from '../../../core/services/booking.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { finalize } from 'rxjs';
 
 @Component({
   imports: [PaypalCheckoutComponent],
@@ -10,29 +11,47 @@ import { ToastService } from '../../../core/services/toast.service';
   templateUrl: './booking-travel.component.html',
 })
 export class BookingTravelComponent implements OnInit {
-  private bookingService = inject(BookingService)
-  private toast = inject(ToastService)
+  private bookingService = inject(BookingService);
+  private toast = inject(ToastService);
 
-  travelId = input.required<string>()
+  travelId = input.required<string>();
   bookingStatus = signal<bookingStatus>("");
+  
+  // Loading states
+  isCheckingStatus = signal<boolean>(true);
+  isBooking = signal<boolean>(false);
 
   ngOnInit(): void {
-    this.bookingService.checkBooking(this.travelId()).subscribe({
-      next: res => {
-        this.bookingStatus.set(res.status)
-      }
-    })
+    this.bookingService.checkBooking(this.travelId())
+      .pipe(finalize(() => this.isCheckingStatus.set(false)))
+      .subscribe({
+        next: res => {
+          this.bookingStatus.set(res.status);
+        },
+        error: () => {
+          this.toast.show('error', 'Failed to check booking status.');
+        }
+      });
   }
 
   onBooking() {
-    this.bookingService.submitBooking(this.travelId()!).subscribe(res => {
-      this.toast.show('success', res.message)
-      this.bookingStatus.set('PENDING')
-    })
+    if (this.isBooking()) return; // Guard against double clicks
+
+    this.isBooking.set(true);
+    this.bookingService.submitBooking(this.travelId())
+      .pipe(finalize(() => this.isBooking.set(false)))
+      .subscribe({
+        next: res => {
+          this.toast.show('success', res.message);
+          this.bookingStatus.set('PENDING');
+        },
+        error: () => {
+          this.toast.show('error', 'Failed to create booking.');
+        }
+      });
   }
 
   onComplete() {
-    this.bookingStatus.set('COMPLETED')
+    this.bookingStatus.set('COMPLETED');
   }
-
 }
