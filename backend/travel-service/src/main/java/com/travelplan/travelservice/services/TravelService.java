@@ -82,10 +82,10 @@ public class TravelService {
     }
 
     public void deleteTravel(final String travelId) {
-        if (hasPendingPayments(travelId)) {
+        if (hasPendingPaymentsOrBooking(travelId)) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Cannot delete this travel because it has pending payments.");
+                    "Cannot delete this travel because it has pending payments or booking.");
         }
 
         travelRepository.deleteById(travelId);
@@ -151,17 +151,27 @@ public class TravelService {
         return mediaClient.verifyMediaOwnership(mediaIds);
     }
 
-    private boolean hasPendingPayments(String travelId) {
-        String pattern = "payment:" + travelId + ":*";
+    private boolean hasPendingPaymentsOrBooking(String travelId) {
+        String paymentPattern = "payment:" + travelId + ":*";
+        String seatPattern = "seat:" + travelId + ":*";
 
-        ScanOptions options = ScanOptions.scanOptions()
-                .match(pattern)
+        ScanOptions paymentOptions = ScanOptions.scanOptions()
+                .match(paymentPattern)
                 .count(100)
                 .build();
 
-        try (Cursor<String> cursor = redisTemplate
-                .scan(options)) {
+        ScanOptions seatOptions = ScanOptions.scanOptions()
+                .match(seatPattern)
+                .count(100)
+                .build();
 
+        try (Cursor<String> cursor = redisTemplate.scan(paymentOptions)) {
+            if (cursor.hasNext()) {
+                return true;
+            }
+        }
+
+        try (Cursor<String> cursor = redisTemplate.scan(seatOptions)) {
             return cursor.hasNext();
         }
     }

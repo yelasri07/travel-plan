@@ -3,7 +3,8 @@ import { environment } from "./environment"
 const url = environment.url
 export const APIS = {
     auth: {
-        login: `${url}/api/auth/login`
+        login: `${url}/api/auth/login`,
+        register: `${url}/api/auth/register`
     },
     user: {
         me: `${url}/api/users/me`,

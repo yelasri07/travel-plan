@@ -21,6 +21,7 @@ import com.travelplan.userservice.exception.NotFoundException;
 import com.travelplan.userservice.mapper.UserMapper;
 import com.travelplan.userservice.models.Role;
 import com.travelplan.userservice.models.User;
+import com.travelplan.userservice.models.enums.RoleName;
 import com.travelplan.userservice.repository.RoleRepository;
 import com.travelplan.userservice.repository.UserRepository;
 
@@ -61,6 +62,10 @@ public class UserService implements UserDetailsService {
     }
 
     public User createUser(RegisterInput input) {
+        if (!input.role().equals(RoleName.TRAVELER) && !input.role().equals(RoleName.TRAVEL_MANAGER)) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Creation account accept only 'TRAVELER' or 'TRAVEL_MANAGER' roles");
+        }
+
         if (userRepository.existsByUsername(input.username())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Username is already taken");
         }

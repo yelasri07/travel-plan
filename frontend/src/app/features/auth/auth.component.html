@@ -1,1 +1,41 @@
-<router-outlet />
+<div class="min-h-screen w-full flex bg-page text-text overflow-hidden">
+    <div class="w-full lg:w-1/2 flex flex-col justify-between p-6 sm:p-10 lg:p-14 xl:p-20 bg-surface z-10 min-h-screen">
+        <div class="flex items-center justify-center gap-3">
+            <span class="text-2xl font-bold tracking-tight text-text">Travel <span
+                    class="text-accent">Plan</span></span>
+        </div>
+
+        <div class="my-auto max-w-md w-full mx-auto py-8">
+            <router-outlet />
+        </div>
+
+        <!-- Footer Copyright -->
+        <div class="text-xs text-muted text-center">
+            &copy; 2026 TravelPlan. Crafted by Youssef El Asri
+        </div>
+    </div>
+
+    <div class="hidden lg:block w-1/2 relative bg-surface-high">
+        <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=1600&auto=format&fit=crop"
+            alt="Scenic travel destination" class="w-full h-full object-cover">
+        <div
+            class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/10 flex flex-col justify-end p-12 xl:p-16 text-white">
+            <div class="max-w-md">
+                <div
+                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-medium text-white mb-6">
+                    <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
+                    Discover Your Next Journey
+                </div>
+
+                <h2 class="text-3xl xl:text-4xl font-bold leading-tight mb-4 drop-shadow-sm">
+                    Plan, explore, and share your dream trips effortlessly.
+                </h2>
+
+                <p class="text-white/80 text-sm leading-relaxed mb-8">
+                    Join thousands of travelers creating customized itineraries, discovering hidden gems, and tracking
+                    memories across the globe.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
