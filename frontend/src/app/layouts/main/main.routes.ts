@@ -19,7 +19,8 @@ export const mainRoutes: Routes = [
     },
     {
         path: 'profile/:id',
-        loadComponent: () => import('../../features/profile/profile.component').then(m => m.ProfileComponent)
+        loadComponent: () => import('../../features/profile/profile.component').then(m => m.ProfileComponent),
+        loadChildren: () => import('../../features/profile/profile.routes').then(r => r.profileRoutes)
     },
     {
         path: "travel/:id/edit",

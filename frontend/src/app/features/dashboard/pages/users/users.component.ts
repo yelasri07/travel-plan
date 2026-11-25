@@ -10,9 +10,10 @@ import { DateTimePipe } from '../../../../shared/pipes/date-time-pipe';
 import { ToastService } from '../../../../core/services/toast.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { UserService } from '../../../../core/services/user.service';
+import { RoleColorPipe } from '../../../../shared/pipes/role-color.pipe';
 
 @Component({
-  imports: [TruncatePipe, CreateEditComponent, PaginationComponent, DateTimePipe],
+  imports: [TruncatePipe, CreateEditComponent, PaginationComponent, DateTimePipe, RoleColorPipe],
   selector: 'app-users',
   styleUrl: './users.component.css',
   templateUrl: './users.component.html',

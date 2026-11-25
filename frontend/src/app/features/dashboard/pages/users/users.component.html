@@ -50,7 +50,7 @@
                 <td class="py-4 border-y border-border-subtle w-[15%] text-sm text-text align-middle">
                     {{ user.updated_at | dateTime }}
                 </td>
-                <td class="py-4 border-y border-border-subtle w-[15%] text-sm text-text align-middle">
+                <td [class]="'py-4 border-y border-border-subtle w-[15%] text-sm align-middle ' + (user.role | roleColor)">
                     {{ user.role }}
                 </td>
                 <td class="py-4 pr-6 border-y border-r border-border-subtle rounded-r-xl text-right align-middle">
