@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.travelplan.travelservice.models.enums.TravelStatus;
 import com.travelplan.travelservice.validators.ValidTravelDates;
 
 import jakarta.validation.Valid;
@@ -111,7 +112,8 @@ public class TravelDTO {
         String user_id,
         Instant created_at,
         Instant updated_at,
-        List<String> media_url
+        List<String> media_url,
+        TravelStatus status
     ) {}
 
     @Builder 

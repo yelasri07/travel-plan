@@ -1,1 +1,64 @@
-<p>travels.component works!</p>
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+            <h2 class="text-xl font-bold text-text break-normal">Created Travels</h2>
+            <p class="text-sm text-dim break-normal">
+                Itineraries, destinations, and scheduled adventures
+            </p>
+        </div>
+
+        @if (travels(); as pageData) {
+        <span
+            class="text-xs font-medium text-muted bg-surface border border-border px-3 py-1.5 rounded-full self-start sm:self-auto break-normal">
+            {{ pageData.totalElements }} {{ pageData.totalElements === 1 ? 'travel' : 'travels' }} total
+        </span>
+        }
+    </div>
+
+    <!-- Loading Skeletons -->
+    @if (loading()) {
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        @for (skeleton of [1, 2, 3, 4]; track skeleton) {
+        <div class="bg-surface border border-border rounded-2xl overflow-hidden animate-pulse">
+            <div class="h-48 bg-surface-high"></div>
+            <div class="p-5 space-y-3">
+                <div class="h-3 w-1/3 bg-surface-high rounded"></div>
+                <div class="h-5 w-3/4 bg-surface-high rounded"></div>
+                <div class="h-4 w-full bg-surface-high rounded"></div>
+                <div class="pt-4 border-t border-border-subtle flex justify-between">
+                    <div class="h-4 w-1/3 bg-surface-high rounded"></div>
+                    <div class="h-4 w-1/4 bg-surface-high rounded"></div>
+                </div>
+            </div>
+        </div>
+        }
+    </div>
+    } @else if (travels(); as pageData) {
+
+    <!-- Empty State -->
+    @if (pageData.empty) {
+    <div class="bg-surface border border-border rounded-2xl p-12 text-center">
+        <div class="mx-auto h-12 w-12 rounded-full bg-surface-high text-accent flex items-center justify-center mb-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                    d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+        </div>
+        <h3 class="text-base font-semibold text-text break-normal">No travels found</h3>
+        <p class="mt-1 text-sm text-muted break-normal">
+            This user hasn't created any travel plans yet.
+        </p>
+    </div>
+    } @else {
+
+    <app-travel-card [travels]="pageData.content" />
+
+    <!-- Pagination -->
+    <div class="pt-2">
+        <app-pagination (pageChange)="pageChange($event)" [currentPage]="page()" [totalPages]="pageData.totalPages"
+            [totalElements]="pageData.totalElements" />
+    </div>
+    }
+    }
+</div>

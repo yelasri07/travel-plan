@@ -67,6 +67,11 @@ public class TravelService {
                 .map(travel -> TravelMapper.toTravelOutput(travel, null, null));
     }
 
+    public Page<TravelOutput> getUserTravels(final Pageable pageable, final String userId) {
+        return this.travelRepository.findTravelsByUserId(userId, pageable)
+                .map(travel -> TravelMapper.toTravelOutput(travel, null, null));
+    }
+
     public TravelOutput getTravel(final String travelId) {
         Travel travel = getTravelById(travelId);
 

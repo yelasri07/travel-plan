@@ -6,8 +6,6 @@
 
     <app-profile-header [user]="u" />
 
-    <router-outlet />
-
     <!-- MAIN BODY: Sticky Left Sidebar + Right Dynamic Section -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -15,31 +13,23 @@
             <!-- LEFT COLUMN: Fixed/Sticky List When Scrolling -->
             <aside class="lg:col-span-3 lg:sticky lg:top-6 space-y-6">
 
-                <!-- Sticky Navigation List (Switches Right Section: Travels vs Statistics) -->
+                <!-- LEFT COLUMN: Sticky Navigation List -->
                 <nav aria-label="Profile sections"
                     class="bg-surface border border-border rounded-2xl p-2 shadow-xs space-y-1">
-                    <button type="button" (click)="setTab('travels')"
-                        [class]="activeTab() === 'travels'
-                  ? 'w-full flex items-center justify-between px-4 py-3 rounded-xl bg-accent text-white font-medium text-sm shadow-xs transition cursor-pointer'
-                  : 'w-full flex items-center justify-between px-4 py-3 rounded-xl text-dim hover:bg-surface-high hover:text-text font-medium text-sm transition cursor-pointer'">
+
+                    <a routerLink="travels" routerLinkActive="active-tab bg-accent text-white shadow-xs"
+                        class="group w-full flex items-center justify-between px-4 py-3 rounded-xl text-dim hover:bg-surface-high hover:text-text font-medium text-sm transition cursor-pointer">
                         <span class="flex items-center gap-3 break-normal">
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
-                            Travels
+                            Created travels
                         </span>
-                        <span [class]="activeTab() === 'travels'
-                    ? 'px-2 py-0.5 text-xs rounded-full bg-white/20 text-white break-normal'
-                    : 'px-2 py-0.5 text-xs rounded-full bg-surface-high text-dim break-normal'">
-                            {{ travels().length }}
-                        </span>
-                    </button>
+                    </a>
 
-                    <button type="button" (click)="setTab('statistics')"
-                        [class]="activeTab() === 'statistics'
-                  ? 'w-full flex items-center justify-between px-4 py-3 rounded-xl bg-accent text-white font-medium text-sm shadow-xs transition cursor-pointer'
-                  : 'w-full flex items-center justify-between px-4 py-3 rounded-xl text-dim hover:bg-surface-high hover:text-text font-medium text-sm transition cursor-pointer'">
+                    <a routerLink="statistics" routerLinkActive="active-tab !bg-accent !text-white shadow-xs"
+                        class="group w-full flex items-center justify-between px-4 py-3 rounded-xl text-dim hover:bg-surface-high hover:text-text font-medium text-sm transition cursor-pointer">
                         <span class="flex items-center gap-3 break-normal">
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -47,11 +37,12 @@
                             </svg>
                             Statistics
                         </span>
-                    </button>
+                    </a>
+
                 </nav>
 
                 <!-- Rating Summary Block (Matches bottom-left rating block in reference) -->
-                <div class="bg-surface border border-border rounded-2xl p-5 shadow-xs flex items-center gap-4">
+                <!-- <div class="bg-surface border border-border rounded-2xl p-5 shadow-xs flex items-center gap-4">
                     <span class="text-3xl font-bold text-text break-normal">
                         {{ stats().averageRating }}
                     </span>
@@ -68,127 +59,14 @@
                             {{ stats().reviewsCount }} travel reviews
                         </p>
                     </div>
-                </div>
+                </div> -->
 
             </aside>
 
             <!-- RIGHT COLUMN: Travels or Statistics Content -->
             <section class="lg:col-span-9 space-y-6">
 
-                @if (activeTab() === 'travels') {
-                <!-- Section Header -->
-                <div class="flex items-center justify-between">
-                    <div>
-                        <h2 class="text-xl font-bold text-text break-normal">Travel History & Bookings</h2>
-                        <p class="text-sm text-dim break-normal">Explore past adventures and upcoming itineraries</p>
-                    </div>
-                </div>
-
-                <!-- Travel Cards Grid (Matches the large media card + side widget aesthetic) -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    @for (travel of travels(); track travel.id) {
-                    <article
-                        class="group bg-surface border border-border rounded-2xl overflow-hidden shadow-xs hover:border-accent/50 transition flex flex-col">
-                        <div class="relative h-48 overflow-hidden bg-surface-high">
-                            <img [src]="travel.image" [alt]="travel.title"
-                                class="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                            <span
-                                [class]="travel.status === 'Upcoming'
-                          ? 'absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-semibold bg-info text-white shadow-sm break-normal'
-                          : 'absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-semibold bg-success text-white shadow-sm break-normal'">
-                                {{ travel.status }}
-                            </span>
-                        </div>
-
-                        <div class="p-5 flex-1 flex flex-col justify-between">
-                            <div>
-                                <p class="text-xs font-medium text-accent uppercase tracking-wider break-normal">
-                                    {{ travel.destination }}
-                                </p>
-                                <h3
-                                    class="mt-1 text-lg font-bold text-text group-hover:text-accent transition break-normal">
-                                    {{ travel.title }}
-                                </h3>
-                            </div>
-
-                            <div
-                                class="mt-4 pt-4 border-t border-border-subtle flex items-center justify-between text-sm">
-                                <span class="text-muted break-normal">{{ travel.date | date: 'mediumDate' }}</span>
-                                <span class="font-bold text-text break-normal">${{ travel.price }}</span>
-                            </div>
-                        </div>
-                    </article>
-                    }
-                </div>
-                }
-
-                @if (activeTab() === 'statistics') {
-                <div>
-                    <h2 class="text-xl font-bold text-text break-normal">Travel Statistics</h2>
-                    <p class="text-sm text-dim break-normal">Overview of destinations, bookings, and spending</p>
-                </div>
-
-                <!-- KPI Cards Grid -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                    <div class="bg-surface border border-border rounded-2xl p-6 shadow-xs">
-                        <p class="text-xs font-semibold uppercase tracking-wider text-muted break-normal">Total Trips
-                        </p>
-                        <p class="mt-2 text-3xl font-bold text-text break-normal">{{ stats().totalTravels }}</p>
-                        <p class="mt-1 text-xs text-success font-medium break-normal">+3 compared to last year</p>
-                    </div>
-
-                    <div class="bg-surface border border-border rounded-2xl p-6 shadow-xs">
-                        <p class="text-xs font-semibold uppercase tracking-wider text-muted break-normal">Countries
-                            Visited</p>
-                        <p class="mt-2 text-3xl font-bold text-accent break-normal">{{ stats().countriesVisited }}</p>
-                        <p class="mt-1 text-xs text-dim break-normal">Across 3 continents</p>
-                    </div>
-
-                    <div class="bg-surface border border-border rounded-2xl p-6 shadow-xs">
-                        <p class="text-xs font-semibold uppercase tracking-wider text-muted break-normal">Total Invested
-                        </p>
-                        <p class="mt-2 text-3xl font-bold text-text break-normal">${{ stats().totalSpent }}</p>
-                        <p class="mt-1 text-xs text-dim break-normal">Avg. $601 per trip</p>
-                    </div>
-                </div>
-
-                <!-- Activity Breakdown Card -->
-                <div class="bg-surface border border-border rounded-2xl p-6 shadow-xs space-y-5">
-                    <h3 class="text-base font-bold text-text break-normal">Trip Categories Breakdown</h3>
-
-                    <div class="space-y-4">
-                        <div>
-                            <div class="flex justify-between text-sm mb-1.5">
-                                <span class="font-medium text-text break-normal">Mountain & Adventure</span>
-                                <span class="text-dim break-normal">50%</span>
-                            </div>
-                            <div class="h-2.5 w-full rounded-full bg-surface-high overflow-hidden">
-                                <div class="h-full bg-accent rounded-full" style="width: 50%"></div>
-                            </div>
-                        </div>
-
-                        <div>
-                            <div class="flex justify-between text-sm mb-1.5">
-                                <span class="font-medium text-text break-normal">Coastal & Relaxation</span>
-                                <span class="text-dim break-normal">30%</span>
-                            </div>
-                            <div class="h-2.5 w-full rounded-full bg-surface-high overflow-hidden">
-                                <div class="h-full bg-info rounded-full" style="width: 30%"></div>
-                            </div>
-                        </div>
-
-                        <div>
-                            <div class="flex justify-between text-sm mb-1.5">
-                                <span class="font-medium text-text break-normal">Cultural & Desert Tours</span>
-                                <span class="text-dim break-normal">20%</span>
-                            </div>
-                            <div class="h-2.5 w-full rounded-full bg-surface-high overflow-hidden">
-                                <div class="h-full bg-success rounded-full" style="width: 20%"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                }
+                <router-outlet />
 
             </section>
         </div>

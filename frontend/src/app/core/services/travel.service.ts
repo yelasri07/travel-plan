@@ -7,10 +7,14 @@ import { Pagination } from '../interfaces/pagination.interface';
 @Service()
 export class TravelService {
     private http = inject(HttpClient)
-    
-    
+
+
     getTravels(itemsPerPage: number, page: number) {
         return this.http.get<Pagination<Travel>>(`${APIS.travel.travel}?size=${itemsPerPage}&page=${page}&sort=createdAt,desc`)
+    }
+
+    getUserTravels(userId: string, itemsPerPage: number, page: number) {
+        return this.http.get<Pagination<Travel>>(`${APIS.travel.travel}/users/${userId}?size=${itemsPerPage}&page=${page}&sort=createdAt,desc`)
     }
 
     submitTravel(data: any) {

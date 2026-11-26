@@ -10,7 +10,8 @@ export interface Travel {
     user_id: string,
     created_at: Date,
     updated_at: Date,
-    media_url: string[]
+    media_url: string[],
+    status: 'UPCOMING' | 'COMPLETED'
 }
 
 export interface Destination {

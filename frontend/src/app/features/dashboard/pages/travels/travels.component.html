@@ -37,13 +37,13 @@
                     {{ travel.description | truncate:20 }}
                 </td>
                 <td class="py-4 border-y border-border-subtle w-[12%] text-sm font-medium text-text align-middle">
-                    @if (travel.end_date | isPastDate) {
+                    @if (travel.status == 'COMPLETED') {
                     <span class="px-3 py-1 rounded-full text-xs font-medium bg-surface-high text-dim">
                         Completed
                     </span>
                     } @else {
                     <span class="px-3 py-1 rounded-full text-xs font-medium bg-info/10 text-info">
-                        Planned
+                        Upcoming
                     </span>
                     }
                 </td>

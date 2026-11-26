@@ -1,12 +1,14 @@
 package com.travelplan.travelservice.mapper;
 
 import java.util.List;
+import java.time.Instant;
 import java.util.Collections;
 
 import com.travelplan.travelservice.dto.TravelDTO.TravelOutput;
 import com.travelplan.travelservice.dto.TravelDTO.DestinationOutput;
 import com.travelplan.travelservice.dto.TravelDTO.ActivityOutput;
 import com.travelplan.travelservice.models.Travel;
+import com.travelplan.travelservice.models.enums.TravelStatus;
 import com.travelplan.travelservice.models.Destination;
 import com.travelplan.travelservice.models.Activity;
 
@@ -34,6 +36,11 @@ public class TravelMapper {
                                 .build())
                         .toList();
 
+        Instant now = Instant.now();
+        TravelStatus computedStatus = (travel.getStartDate() != null && !travel.getStartDate().isAfter(now))
+                ? TravelStatus.COMPLETED
+                : TravelStatus.UPCOMING;
+
         return TravelOutput.builder()
                 .id(travel.getId())
                 .title(travel.getTitle())
@@ -48,6 +55,7 @@ public class TravelMapper {
                 .created_at(travel.getCreatedAt())
                 .updated_at(travel.getUpdatedAt())
                 .media_url(travel.getMediaUrl())
+                .status(computedStatus)
                 .build();
     }
 }
