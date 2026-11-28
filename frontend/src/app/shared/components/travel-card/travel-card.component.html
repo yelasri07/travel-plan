@@ -28,6 +28,8 @@
                 {{ travel.status | titlecase }}
             </span>
 
+            <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-semibold bg-text text-page shadow-sm">{{travel.price}}$</span>
+
             <!-- Media Count Badge (if more than 1 image) -->
             @if (travel.media_url.length > 1) {
             <span

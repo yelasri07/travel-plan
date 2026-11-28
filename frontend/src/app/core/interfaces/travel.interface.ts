@@ -4,6 +4,7 @@ export interface Travel {
     description: string,
     start_date: Date,
     end_date: Date,
+    price: string,
     transportation_details: string,
     destinations: Destination[],
     activities: Activity[],

@@ -333,6 +333,12 @@
             <p>{{ t.transportation_details }}</p>
             }
         </div>
+
+        <div class="mt-4">
+            <span>Reservation price: </span>
+            <span class="font-bold">{{t.price}}$</span>
+        </div>
+
         <app-booking-travel [travelId]="t.id!" />
     </section>
 </div>
