@@ -4,6 +4,7 @@ import { NotFoundComponent } from '../../shared/components/not-found/not-found.c
 import { UserService } from '../../core/services/user.service';
 import { User } from '../../core/interfaces/user.interface';
 import { ProfileHeaderComponent } from '../../shared/components/profile-header/profile-header.component';
+import { AuthService } from '../../core/services/auth.service';
 
 export type ProfileTab = 'travels' | 'statistics';
 

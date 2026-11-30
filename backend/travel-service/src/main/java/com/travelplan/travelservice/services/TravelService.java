@@ -93,7 +93,12 @@ public class TravelService {
                     "Cannot delete this travel because it has pending payments or booking.");
         }
 
-        travelRepository.deleteById(travelId);
+        Travel travel = getTravelById(travelId);
+        travelRepository.delete(travel);
+        if (!isCompletedTravel(travel.getStartDate())) {
+            // here we should pub an event in kafka to make a payout
+        }
+
     }
 
     @Transactional
@@ -179,6 +184,11 @@ public class TravelService {
         try (Cursor<String> cursor = redisTemplate.scan(seatOptions)) {
             return cursor.hasNext();
         }
+    }
+
+    private boolean isCompletedTravel(Instant travelStartDate) {
+        Instant now = Instant.now();
+        return travelStartDate.isAfter(now);
     }
 
 }
