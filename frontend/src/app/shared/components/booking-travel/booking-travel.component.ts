@@ -15,6 +15,7 @@ export class BookingTravelComponent implements OnInit {
   private toast = inject(ToastService);
 
   travelId = input.required<string>();
+  managerId = input.required<string>();
   bookingStatus = signal<bookingStatus>("");
   
   // Loading states

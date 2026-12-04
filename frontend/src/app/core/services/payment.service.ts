@@ -23,12 +23,12 @@ export class PaymentService {
         return this.http.delete(`${APIS.payment.methods}/${id}`)
     }
 
-    createOrder(travelId: string) {
-        return this.http.post<{ id: string }>(`${APIS.payment.orders}/travels/${travelId}`, {});
+    createOrder(travelId: string, managerId: string) {
+        return this.http.post<{ id: string }>(`${APIS.payment.orders}/travels/${travelId}`, { manager_id: managerId });
     }
 
-    captureOrder(orderId: string, travelId: string) {
-        return this.http.post<any>(`${APIS.payment.orders}/${orderId}/capture`, { travel_id: travelId });
+    captureOrder(orderId: string, travelId: string, managerId: string) {
+        return this.http.post<any>(`${APIS.payment.orders}/${orderId}/capture`, { travel_id: travelId, manager_id: managerId });
     }
 
 }

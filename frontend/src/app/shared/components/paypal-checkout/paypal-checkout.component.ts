@@ -20,6 +20,7 @@ export class PaypalCheckoutComponent implements AfterViewInit {
 
   complete = output();
   travelId = input.required<string>();
+  managerId = input.required<string>();
 
   isLoadingSdk = signal<boolean>(true);
   isProcessing = signal<boolean>(false);
@@ -44,7 +45,7 @@ export class PaypalCheckoutComponent implements AfterViewInit {
           this.isProcessing.set(true);
           try {
             const order = await firstValueFrom(
-              this.paymentService.createOrder(this.travelId())
+              this.paymentService.createOrder(this.travelId(), this.managerId())
             );
             return order.id;
           } catch (err) {
@@ -58,7 +59,7 @@ export class PaypalCheckoutComponent implements AfterViewInit {
           this.isProcessing.set(true);
           try {
             const result = await firstValueFrom(
-              this.paymentService.captureOrder(data.orderID, this.travelId())
+              this.paymentService.captureOrder(data.orderID, this.travelId(), this.managerId())
             );
 
             if (result.status === 'COMPLETED') {

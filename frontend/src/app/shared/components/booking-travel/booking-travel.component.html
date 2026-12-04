@@ -7,7 +7,7 @@
 <p class="mt-7 font-medium text-green-600">You already booked this trip.</p>
 } @else if (bookingStatus() == 'PENDING') {
 <div class="mt-7">
-    <app-paypal-checkout (complete)="onComplete()" [travelId]="travelId()" />
+    <app-paypal-checkout (complete)="onComplete()" [travelId]="travelId()" [managerId]="managerId()" />
 </div>
 } @else {
 <div class="mt-7">

@@ -26,8 +26,8 @@ public class PaymentService {
     private final StringRedisTemplate redisTemplate;
     private final PaymentProducer paymentProducer;
 
-    public Order createPayment(final String travelId, final String userId) throws Exception {
-        String seatKeyFormat = "seat:" + travelId + ":" + userId;
+    public Order createPayment(final String travelId, final String userId, final String managerId) throws Exception {
+        String seatKeyFormat = "seat:" + travelId + ":" + managerId + ":" + userId;
         String travelPrice = redisTemplate.opsForValue().get(seatKeyFormat);
         if (travelPrice == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You didn't book this trip.");
@@ -39,15 +39,16 @@ public class PaymentService {
 
         Order order = paypalService.createOrder(travelPrice);
 
-        String paymentKeyFormat = "payment:" + travelId + ":" + userId + ":" + order.getId();
+        String paymentKeyFormat = "payment:" + travelId + ":" + managerId + ":" + userId + ":" + order.getId();
         redisTemplate.opsForValue().set(paymentKeyFormat, travelPrice, Duration.ofMinutes(30));
 
         return order;
     }
 
-    public Order capturePaymentAndReserveSeat(final String orderId, final String travelId, final String userId)
+    public Order capturePaymentAndReserveSeat(final String orderId, final String travelId, final String userId,
+            final String managerId)
             throws Exception {
-        String paymentKeyFormat = "payment:" + travelId + ":" + userId + ":" + orderId;
+        String paymentKeyFormat = "payment:" + travelId + ":" + managerId + ":" + userId + ":" + orderId;
         String travelPrice = redisTemplate.opsForValue().get(paymentKeyFormat);
         if (travelPrice == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found or expired.");
@@ -61,6 +62,7 @@ public class PaymentService {
                     .orderId(orderId)
                     .travelId(travelId)
                     .userId(userId)
+                    .managerId(managerId)
                     .build();
 
             paymentRepository.save(payment);

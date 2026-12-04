@@ -1,8 +1,11 @@
 package com.travelplan.paymentservice.controllers;
 
-import java.math.BigDecimal;
+import java.io.IOException;
+import java.util.Map;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -17,12 +20,19 @@ public class PayoutController {
 
     private final PayoutService payoutService;
 
-    @PostMapping
-    public String testPayout() throws Exception {
+    @PostMapping("/")
+    public Map<String, String> createPayout(@RequestBody Map<String, String> request,
+            @AuthenticationPrincipal String userId)
+            throws IOException {
 
-        return payoutService.sendPayout("batch-123", "item-123", "oualidelasri@gmail.com", new BigDecimal("1000"),
-                "USD");
+        return payoutService.withdrawal(request, userId);
+    }
 
+    @PostMapping("/status")
+    public Map<String, String> status(@RequestBody Map<String, String> request)
+            throws IOException {
+
+        return payoutService.getPayoutStatus(request.get("batch_id"));
     }
 
 }

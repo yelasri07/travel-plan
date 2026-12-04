@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.Map;
 
+import org.springframework.data.redis.core.Cursor;
+import org.springframework.data.redis.core.ScanOptions;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -47,7 +49,7 @@ public class BookingService {
             throw e;
         }
 
-        String keyFormat = "seat:" + travelId + ":" + userId;
+        String keyFormat = "seat:" + travelId + ":" + travelRes.get("travel_user_id") + ":" + userId;
         redisTemplate.opsForValue().set(keyFormat, travelRes.get("travel_price"),
                 Duration.ofMinutes(15));
 
@@ -58,12 +60,22 @@ public class BookingService {
 
     public Map<String, String> checkUserBooking(final String travelId, final String userId) {
         String status = "";
-        String keyFormat = "seat:" + travelId + ":" + userId;
 
         if (bookingRepository.existsByTravelIdAndUserId(travelId, userId)) {
             status = "COMPLETED";
-        } else if (redisTemplate.opsForValue().get(keyFormat) != null) {
-            status = "PENDING";
+        } else {
+            String pattern = "seat:" + travelId + ":*:" + userId;
+
+            ScanOptions options = ScanOptions.scanOptions()
+                    .match(pattern)
+                    .count(100)
+                    .build();
+
+            try (Cursor<String> cursor = redisTemplate.scan(options)) {
+                if (cursor.hasNext()) {
+                    status = "PENDING";
+                }
+            }
         }
 
         return Map.of(

@@ -29,7 +29,7 @@ public class PaymentController {
     @PreAuthorize("hasAuthority('PAYMENT_ORDER_CREATE')")
     public ResponseEntity<Order> createOrder(@PathVariable String travelId, @RequestBody Map<String, Object> request,
             @AuthenticationPrincipal String userId) throws Exception {
-        Order response = paymentService.createPayment(travelId, userId);
+        Order response = paymentService.createPayment(travelId, userId, request.get("manager_id").toString());
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
@@ -37,7 +37,8 @@ public class PaymentController {
     @PreAuthorize("hasAuthority('PAYMENT_ORDER_CREATE')")
     public ResponseEntity<Order> captureOrder(@PathVariable String orderID, @RequestBody Map<String, String> request,
             @AuthenticationPrincipal String userId) throws Exception {
-        Order response = paymentService.capturePaymentAndReserveSeat(orderID, request.get("travel_id"), userId);
+        Order response = paymentService.capturePaymentAndReserveSeat(orderID, request.get("travel_id"), userId,
+                request.get("manager_id"));
         return new ResponseEntity<Order>(response, HttpStatus.OK);
     }
 
