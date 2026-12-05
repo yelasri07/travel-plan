@@ -23,6 +23,7 @@ import com.paypal.payouts.PayoutBatch;
 import com.paypal.payouts.SenderBatchHeader;
 import com.travelplan.paymentservice.models.Payment;
 import com.travelplan.paymentservice.models.Payout;
+import com.travelplan.paymentservice.models.enums.PayoutStatus;
 import com.travelplan.paymentservice.repository.PaymentRepository;
 import com.travelplan.paymentservice.repository.PayoutRepository;
 
@@ -49,45 +50,70 @@ public class PayoutService {
                 payout.getPaypalEmail(),
                 payout.getAmount());
 
-        return getPayoutStatus(paypalBatchId);
+        payout.setPaypalBatchId(paypalBatchId);
+        payoutRepository.save(payout);
+
+        return getPayoutStatus(userId);
     }
 
-    public Map<String, String> getPayoutStatus(final String paypalBatchId) throws IOException {
+    @Transactional
+    public Map<String, String> getPayoutStatus(final String managerId) throws IOException {
+        Payout dbPayout = payoutRepository
+                .findByManagerIdAndStatus(managerId, PayoutStatus.PROCESSING)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "No processing payout found for this user."));
+
+        String paypalBatchId = dbPayout.getPaypalBatchId();
+
+        if (paypalBatchId == null) {
+            payoutRepository.delete(dbPayout);
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "The payout has not been submitted to PayPal yet.");
+        }
+
         PayoutsGetRequest request = new PayoutsGetRequest(paypalBatchId)
                 .page(1)
                 .pageSize(10)
                 .totalRequired(true);
 
         HttpResponse<PayoutBatch> response = paypalPayoutClient.execute(request);
-        PayoutBatch payout = response.result();
 
-        String batchStatus = String.valueOf(
-                payout.batchHeader().batchStatus());
+        PayoutBatch paypalPayout = response.result();
 
-        if (!"SUCCESS".equals(batchStatus)) {
+        if (paypalPayout.items() == null || paypalPayout.items().isEmpty()) {
             return Map.of(
-                    "message", "Payout is not completed yet.",
-                    "batch_status", batchStatus,
-                    "batch_id", payout.batchHeader().payoutBatchId());
+                    "message", "PayPal has not returned any payout items yet.",
+                    "status", dbPayout.getStatus().name(),
+                    "batch_id", paypalBatchId);
         }
 
         String itemStatus = String.valueOf(
-                payout.items().get(0).transactionStatus());
+                paypalPayout.items().get(0).transactionStatus());
 
-        if ("SUCCESS".equals(itemStatus)) {
+        switch (itemStatus.toUpperCase()) {
 
-            // here we should save the payout as done in db
-
-            return Map.of(
-                    "message", "Payout completed successfully!",
-                    "item_status", itemStatus,
-                    "batch_id", payout.batchHeader().payoutBatchId());
+            case "SUCCESS":
+                dbPayout.setStatus(PayoutStatus.COMPLETED);
+                break;
+            case "PENDING":
+            case "PROCESSING":
+                dbPayout.setStatus(PayoutStatus.PROCESSING);
+                break;
+            default:
+                paymentRepository.releasePaymentsByPayoutId(dbPayout.getId());
+                dbPayout.setStatus(mapPayoutStatus(itemStatus));
+                break;
         }
 
+        payoutRepository.save(dbPayout);
+
         return Map.of(
-                "message", "Payout not completed",
+                "message", "Payout status retrieved successfully.",
+                "status", dbPayout.getStatus().name(),
                 "item_status", itemStatus,
-                "batch_id", payout.batchHeader().payoutBatchId());
+                "batch_id", paypalBatchId);
     }
 
     public String sendPayout(
@@ -129,6 +155,10 @@ public class PayoutService {
     private Payout createPayout(String managerId, String paypalEmail)
             throws IOException {
 
+        if (payoutRepository.existsByManagerIdAndStatus(managerId, PayoutStatus.PROCESSING)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "You already have a payout in the process.");
+        }
+
         List<Payment> payments = paymentRepository.findByManagerIdAndPayoutIsNull(managerId);
 
         if (payments.isEmpty()) {
@@ -143,6 +173,7 @@ public class PayoutService {
                 .managerId(managerId)
                 .paypalEmail(paypalEmail)
                 .amount(amount)
+                .status(PayoutStatus.PROCESSING)
                 .build();
 
         payoutRepository.save(payout);
@@ -152,6 +183,25 @@ public class PayoutService {
         paymentRepository.saveAll(payments);
 
         return payout;
+    }
+
+    private PayoutStatus mapPayoutStatus(final String paypalStatus) {
+
+        return switch (paypalStatus.toUpperCase()) {
+            case "SUCCESS" -> PayoutStatus.COMPLETED;
+
+            case "PENDING", "PROCESSING" -> PayoutStatus.PROCESSING;
+
+            case "FAILED" -> PayoutStatus.FAILED;
+
+            case "UNCLAIMED" -> PayoutStatus.UNCLAIMED;
+
+            case "RETURNED" -> PayoutStatus.RETURNED;
+
+            case "REFUNDED" -> PayoutStatus.REFUNDED;
+
+            default -> PayoutStatus.valueOf(paypalStatus.toUpperCase());
+        };
     }
 
 }

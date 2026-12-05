@@ -32,8 +32,8 @@ public class Payout extends Auditable {
     @Column(name = "paypal_batch_id", unique = true)
     private String paypalBatchId;
 
-    // @Enumerated(EnumType.STRING)
-    // @Column(nullable = false)
-    // private PayoutStatus status;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private PayoutStatus status;
 
 }

@@ -20,8 +20,8 @@ public class PayoutController {
 
     private final PayoutService payoutService;
 
-    @PostMapping("/")
-    public Map<String, String> createPayout(@RequestBody Map<String, String> request,
+    @PostMapping("/withdrawal")
+    public Map<String, String> withdrawal(@RequestBody Map<String, String> request,
             @AuthenticationPrincipal String userId)
             throws IOException {
 
@@ -29,10 +29,10 @@ public class PayoutController {
     }
 
     @PostMapping("/status")
-    public Map<String, String> status(@RequestBody Map<String, String> request)
+    public Map<String, String> status(@AuthenticationPrincipal String userId)
             throws IOException {
 
-        return payoutService.getPayoutStatus(request.get("batch_id"));
+        return payoutService.getPayoutStatus(userId);
     }
 
 }
