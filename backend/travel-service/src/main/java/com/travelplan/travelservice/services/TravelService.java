@@ -94,11 +94,12 @@ public class TravelService {
         }
 
         Travel travel = getTravelById(travelId);
-        travelRepository.delete(travel);
-        if (!isCompletedTravel(travel.getStartDate())) {
-            // here we should pub an event in kafka to make a payout
+        if (isCompletedTravel(travel.getStartDate())) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Cannot delete a completed travel");
         }
 
+        travelRepository.delete(travel);
+        // here we should pub an event in kafka to make a payout
     }
 
     @Transactional
