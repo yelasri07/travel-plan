@@ -1,5 +1,6 @@
 package com.travelplan.travelservice.controllers;
 
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.data.domain.Page;
@@ -96,6 +97,16 @@ public class TravelController {
             @RequestHeader("X-Internal-Secret") String secretHeader) {
         internalAuthValidationService.verifyInernalAuth(secretHeader);
         return this.travelService.verifyAndReserveTravel(id);
+    }
+
+    @PostMapping("/by-ids")
+    @PreAuthorize("hasAuthority('TRAVEL_READ')")
+    public List<String> getTravelByIds(
+            @RequestBody List<String> ids,
+            @RequestHeader("X-Internal-Secret") String secretHeader) {
+
+        internalAuthValidationService.verifyInernalAuth(secretHeader);
+        return travelService.getTravelByIds(ids);
     }
 
 }

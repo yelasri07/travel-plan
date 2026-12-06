@@ -24,7 +24,6 @@ import com.paypal.payouts.SenderBatchHeader;
 import com.travelplan.paymentservice.models.Payment;
 import com.travelplan.paymentservice.models.Payout;
 import com.travelplan.paymentservice.models.enums.PayoutStatus;
-import com.travelplan.paymentservice.repository.PaymentRepository;
 import com.travelplan.paymentservice.repository.PayoutRepository;
 
 import jakarta.transaction.Transactional;
@@ -35,7 +34,7 @@ import lombok.RequiredArgsConstructor;
 public class PayoutService {
 
     private final PayPalHttpClient paypalPayoutClient;
-    private final PaymentRepository paymentRepository;
+    private final PaymentService paymentService;
     private final PayoutRepository payoutRepository;
 
     public Map<String, String> withdrawal(Map<String, String> request, final String userId) throws IOException {
@@ -102,7 +101,7 @@ public class PayoutService {
                 dbPayout.setStatus(PayoutStatus.PROCESSING);
                 break;
             default:
-                paymentRepository.releasePaymentsByPayoutId(dbPayout.getId());
+                paymentService.releasePayments(dbPayout.getId());
                 dbPayout.setStatus(mapPayoutStatus(itemStatus));
                 break;
         }
@@ -156,14 +155,11 @@ public class PayoutService {
             throws IOException {
 
         if (payoutRepository.existsByManagerIdAndStatus(managerId, PayoutStatus.PROCESSING)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "You already have a payout in the process.");
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "You already have a payout in the process.");
         }
 
-        List<Payment> payments = paymentRepository.findByManagerIdAndPayoutIsNull(managerId);
-
-        if (payments.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No available earnings");
-        }
+        List<Payment> payments = paymentService.getWithdrawablePayments(managerId);
 
         BigDecimal amount = payments.stream()
                 .map(Payment::getPrice)
@@ -180,7 +176,7 @@ public class PayoutService {
 
         payments.forEach(payment -> payment.setPayout(payout));
 
-        paymentRepository.saveAll(payments);
+        paymentService.savePayments(payments);
 
         return payout;
     }

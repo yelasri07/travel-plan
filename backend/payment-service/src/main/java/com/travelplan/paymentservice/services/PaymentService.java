@@ -2,7 +2,9 @@ package com.travelplan.paymentservice.services;
 
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpStatus;
@@ -14,6 +16,7 @@ import com.paypal.sdk.models.OrderStatus;
 import com.travelplan.paymentservice.kafka.PaymentProducer;
 import com.travelplan.paymentservice.models.Payment;
 import com.travelplan.paymentservice.repository.PaymentRepository;
+import com.travelplan.paymentservice.restApi.TravelClient;
 
 import lombok.RequiredArgsConstructor;
 
@@ -25,6 +28,7 @@ public class PaymentService {
     private final PaypalService paypalService;
     private final StringRedisTemplate redisTemplate;
     private final PaymentProducer paymentProducer;
+    private final TravelClient travelClient;
 
     public Order createPayment(final String travelId, final String userId, final String managerId) throws Exception {
         String seatKeyFormat = "seat:" + travelId + ":" + managerId + ":" + userId;
@@ -76,6 +80,38 @@ public class PaymentService {
         }
 
         return order;
+    }
+
+    public List<Payment> getWithdrawablePayments(final String managerId) {
+        List<Payment> payments = paymentRepository.findByManagerIdAndPayoutIsNull(managerId);
+        if (payments.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No available earnings");
+        }
+
+        List<String> travelIds = payments.stream()
+                .map(p -> p.getTravelId()).collect(Collectors.toList());
+
+        List<String> completedTravelIds = travelClient.getTravelByIds(travelIds);
+
+        payments = payments.stream()
+                .filter(payment -> completedTravelIds.contains(payment.getTravelId()))
+                .toList();
+
+        if (payments.isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "No earnings available for completed travels.");
+        }
+
+        return payments;
+    }
+
+    public List<Payment> savePayments(List<Payment> payments) {
+        return paymentRepository.saveAll(payments);
+    }
+
+    public void releasePayments(final String payoutId) {
+        paymentRepository.releasePaymentsByPayoutId(payoutId);
     }
 
 }

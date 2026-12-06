@@ -156,6 +156,14 @@ public class TravelService {
                 "travel_price", travel.getPrice().toString());
     }
 
+    public List<String> getTravelByIds(List<String> ids) {
+        return travelRepository.findAllById(ids)
+                .stream()
+                .filter(travel -> isCompletedTravel(travel.getStartDate()))
+                .map(Travel::getId)
+                .toList();
+    }
+
     // send a request to media service to verify is valid media
     private List<String> verfiyMedia(List<String> mediaIds) {
         return mediaClient.verifyMediaOwnership(mediaIds);
@@ -188,7 +196,7 @@ public class TravelService {
 
     private boolean isCompletedTravel(Instant travelStartDate) {
         Instant now = Instant.now();
-        return travelStartDate.isAfter(now);
+        return travelStartDate.isBefore(now);
     }
 
 }
