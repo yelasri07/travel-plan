@@ -127,7 +127,7 @@ public class PaymentService {
         paymentRepository.releasePaymentsByPayoutId(payoutId);
     }
 
-    public void refundPayments(final String travelId)
+    public void travelDeletionRefundPayments(final String travelId)
             throws Exception {
 
         List<Payment> payments = paymentRepository.findByTravelIdAndStatus(travelId, PaymentStatus.COMPLETED);

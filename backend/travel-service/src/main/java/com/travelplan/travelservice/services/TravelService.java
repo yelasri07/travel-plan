@@ -18,6 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.travelplan.travelservice.dto.TravelDTO.TravelInput;
 import com.travelplan.travelservice.dto.TravelDTO.TravelOutput;
 import com.travelplan.travelservice.exception.NotFoundException;
+import com.travelplan.travelservice.kafka.TravelProducer;
 import com.travelplan.travelservice.mapper.TravelMapper;
 import com.travelplan.travelservice.models.Activity;
 import com.travelplan.travelservice.models.Destination;
@@ -37,6 +38,7 @@ public class TravelService {
     private final ActivityService activityService;
     private final MediaClient mediaClient;
     private final StringRedisTemplate redisTemplate;
+    private final TravelProducer travelProducer;
 
     @Transactional
     public TravelOutput createTravel(TravelInput input, String userId) {
@@ -99,7 +101,7 @@ public class TravelService {
         }
 
         travelRepository.delete(travel);
-        // here we should pub an event in kafka to make a payout
+        travelProducer.publishRefundEvent(travelId);
     }
 
     @Transactional
