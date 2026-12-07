@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import com.paypal.sdk.PaypalServerSdkClient;
 import com.paypal.sdk.controllers.OrdersController;
+import com.paypal.sdk.controllers.PaymentsController;
 import com.paypal.sdk.exceptions.ApiException;
 import com.paypal.sdk.http.response.ApiResponse;
 import com.paypal.sdk.models.AmountWithBreakdown;
@@ -16,6 +17,8 @@ import com.paypal.sdk.models.CreateOrderInput;
 import com.paypal.sdk.models.Order;
 import com.paypal.sdk.models.OrderRequest;
 import com.paypal.sdk.models.PurchaseUnitRequest;
+import com.paypal.sdk.models.Refund;
+import com.paypal.sdk.models.RefundCapturedPaymentInput;
 
 import lombok.RequiredArgsConstructor;
 
@@ -57,6 +60,25 @@ public class PaypalService {
         OrdersController ordersController = client.getOrdersController();
         ApiResponse<Order> apiResponse = ordersController.captureOrder(ordersCaptureInput);
         return apiResponse.getResult();
+    }
+
+    public Refund refundCapture(
+            final String captureId,
+            final String requestId) throws Exception {
+
+        PaymentsController paymentsController = client.getPaymentsController();
+
+        RefundCapturedPaymentInput input = new RefundCapturedPaymentInput.Builder(
+                captureId,
+                "application/json")
+                .paypalRequestId(requestId)
+                .prefer(
+                        "return=representation")
+                .build();
+
+        ApiResponse<Refund> response = paymentsController.refundCapturedPaymentAsync(input).get();
+
+        return response.getResult();
     }
 
 }

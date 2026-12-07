@@ -15,6 +15,7 @@ import com.paypal.sdk.models.Order;
 import com.paypal.sdk.models.OrderStatus;
 import com.travelplan.paymentservice.kafka.PaymentProducer;
 import com.travelplan.paymentservice.models.Payment;
+import com.travelplan.paymentservice.models.enums.PaymentStatus;
 import com.travelplan.paymentservice.repository.PaymentRepository;
 import com.travelplan.paymentservice.restApi.TravelClient;
 
@@ -61,12 +62,23 @@ public class PaymentService {
         Order order = paypalService.captureOrders(orderId);
 
         if (order.getStatus().equals(OrderStatus.COMPLETED)) {
+            String captureId = order.getPurchaseUnits().stream()
+                    .flatMap(unit -> unit.getPayments().getCaptures().stream())
+                    .filter(capture -> "COMPLETED".equals(
+                            capture.getStatus().toString()))
+                    .map(capture -> capture.getId())
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException(
+                            "No completed PayPal capture found."));
+
             Payment payment = Payment.builder()
                     .price(new BigDecimal(travelPrice))
                     .orderId(orderId)
                     .travelId(travelId)
                     .userId(userId)
+                    .captureId(captureId)
                     .managerId(managerId)
+                    .status(PaymentStatus.COMPLETED)
                     .build();
 
             paymentRepository.save(payment);
@@ -83,7 +95,8 @@ public class PaymentService {
     }
 
     public List<Payment> getWithdrawablePayments(final String managerId) {
-        List<Payment> payments = paymentRepository.findByManagerIdAndPayoutIsNull(managerId);
+        List<Payment> payments = paymentRepository.findByManagerIdAndPayoutIsNullAndStatus(managerId,
+                PaymentStatus.COMPLETED);
         if (payments.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No available earnings");
         }
@@ -112,6 +125,28 @@ public class PaymentService {
 
     public void releasePayments(final String payoutId) {
         paymentRepository.releasePaymentsByPayoutId(payoutId);
+    }
+
+    public void refundPayments(final String travelId)
+            throws Exception {
+
+        List<Payment> payments = paymentRepository.findByTravelIdAndStatus(travelId, PaymentStatus.COMPLETED);
+
+        if (payments.isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "No payments found for this travel.");
+        }
+
+        for (Payment payment : payments) {
+            if (payment.getCaptureId() == null) {
+                continue;
+            }
+
+            paypalService.refundCapture(payment.getCaptureId(), payment.getId());
+            payment.setStatus(PaymentStatus.REFUNDED);
+            paymentRepository.save(payment);
+        }
     }
 
 }

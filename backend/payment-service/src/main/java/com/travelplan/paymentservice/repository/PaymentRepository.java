@@ -8,12 +8,15 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 import com.travelplan.paymentservice.models.Payment;
+import com.travelplan.paymentservice.models.enums.PaymentStatus;
 
 public interface PaymentRepository extends JpaRepository<Payment, String> {
+
+    List<Payment> findByTravelIdAndStatus(String travelId, PaymentStatus status);
     
     boolean existsByTravelIdAndUserId(String travelId, String userId);
 
-    List<Payment> findByManagerIdAndPayoutIsNull(String managerId);
+    List<Payment> findByManagerIdAndPayoutIsNullAndStatus(String managerId, PaymentStatus status);
 
     @Query("""
         SELECT COALESCE(SUM(p.price), 0)

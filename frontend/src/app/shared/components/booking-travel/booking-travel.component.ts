@@ -17,7 +17,7 @@ export class BookingTravelComponent implements OnInit {
   travelId = input.required<string>();
   managerId = input.required<string>();
   bookingStatus = signal<bookingStatus>("");
-  
+
   // Loading states
   isCheckingStatus = signal<boolean>(true);
   isBooking = signal<boolean>(false);
@@ -46,8 +46,8 @@ export class BookingTravelComponent implements OnInit {
           this.toast.show('success', res.message);
           this.bookingStatus.set('PENDING');
         },
-        error: () => {
-          this.toast.show('error', 'Failed to create booking.');
+        error: (err) => {
+          throw err
         }
       });
   }
