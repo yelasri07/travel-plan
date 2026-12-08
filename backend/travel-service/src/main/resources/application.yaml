@@ -19,9 +19,6 @@ spring:
     bootstrap-servers: ${KAFKA_URL:localhost:29092}
     consumer:
       group-id: travelGroup
-    producer:
-      key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
 
 eureka:
   client:

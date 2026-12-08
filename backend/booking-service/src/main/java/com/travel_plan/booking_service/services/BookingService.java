@@ -2,6 +2,8 @@ package com.travel_plan.booking_service.services;
 
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Map;
 
 import org.springframework.data.redis.core.Cursor;
@@ -11,7 +13,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.travel_plan.booking_service.dto.TravelDTO;
 import com.travel_plan.booking_service.models.Booking;
+import com.travel_plan.booking_service.models.enums.BookingStatus;
 import com.travel_plan.booking_service.repository.BookingRepository;
 import com.travel_plan.booking_service.restApi.TravelClient;
 
@@ -61,7 +65,7 @@ public class BookingService {
     public Map<String, String> checkUserBooking(final String travelId, final String userId) {
         String status = "";
 
-        if (bookingRepository.existsByTravelIdAndUserId(travelId, userId)) {
+        if (bookingRepository.existsByTravelIdAndUserIdAndStatus(travelId, userId, BookingStatus.COMPLETED)) {
             status = "COMPLETED";
         } else {
             String pattern = "seat:" + travelId + ":*:" + userId;
@@ -88,9 +92,36 @@ public class BookingService {
                 .travelId(input.get("travel_id"))
                 .userId(input.get("user_id"))
                 .paymentId(input.get("payment_id"))
+                .status(BookingStatus.COMPLETED)
                 .build();
 
         bookingRepository.save(book);
+    }
+
+    public Map<String, String> cancelBooking(final String travelId, final String userId) {
+        Booking booking = bookingRepository.findByTravelIdAndUserId(travelId, userId)
+                .orElseThrow(
+                        () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking for this travel not found."));
+                
+        TravelDTO travel = travelClient.getById(booking.getTravelId(), "");
+
+        Instant cancellationDeadline = travel.start_date()
+                .minus(3, ChronoUnit.DAYS);
+
+        if (!Instant.now().isBefore(cancellationDeadline)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "You cannot cancel this booking less than 3 days before departure.");
+        }
+
+        booking.setStatus(BookingStatus.CANCLED);
+        bookingRepository.save(booking);
+
+        // here we should pub in kafka
+        
+        return Map.of(
+            "message", "Booking cancled successfully."
+        );
     }
 
 }

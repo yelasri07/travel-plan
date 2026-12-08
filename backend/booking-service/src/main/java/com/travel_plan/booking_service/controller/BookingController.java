@@ -17,13 +17,13 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 
 @RestController
-@RequestMapping("/booking")
+@RequestMapping("/booking/travels")
 @RequiredArgsConstructor
 public class BookingController {
 
     private final BookingService bookingService;
 
-    @PostMapping("/travels/{id}")
+    @PostMapping("/{id}")
     @PreAuthorize("hasAuthority('BOOKING_CREATE')")
     public ResponseEntity<Map<String, String>> createTempBooking(
             @PathVariable("id") String travelId,
@@ -33,11 +33,18 @@ public class BookingController {
         return new ResponseEntity<>(createdBooking, HttpStatus.CREATED);
     }
 
-    @PostMapping("/travels/{id}/check")
+    @PostMapping("/{id}/check")
     public Map<String, String> checkUserBooking(@PathVariable("id") String travelId,
             @AuthenticationPrincipal String userId) {
 
         return bookingService.checkUserBooking(travelId, userId);
+    }
+
+    @PostMapping("/{travelId}/cancel")
+    public Map<String, String>  cancel(@PathVariable String travelId,
+            @AuthenticationPrincipal String userId) {
+
+        return bookingService.cancelBooking(travelId, userId);
     }
 
 }
