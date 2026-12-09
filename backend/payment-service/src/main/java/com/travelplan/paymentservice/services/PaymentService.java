@@ -38,7 +38,7 @@ public class PaymentService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You didn't book this trip.");
         }
 
-        if (paymentRepository.existsByTravelIdAndUserId(travelId, userId)) {
+        if (paymentRepository.existsByTravelIdAndUserIdAndStatus(travelId, userId, PaymentStatus.COMPLETED)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "You are already book this trip.");
         }
 
@@ -147,6 +147,15 @@ public class PaymentService {
             payment.setStatus(PaymentStatus.REFUNDED);
             paymentRepository.save(payment);
         }
+    }
+
+    public void userCancelationRefundPayments(final String paymentId) throws Exception {
+        Payment payment = paymentRepository.findById(paymentId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment not found"));
+
+        paypalService.refundCapture(payment.getCaptureId(), payment.getId());
+        payment.setStatus(PaymentStatus.REFUNDED);
+        paymentRepository.save(payment);
     }
 
 }

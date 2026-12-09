@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.data.redis.core.Cursor;
 import org.springframework.data.redis.core.ScanOptions;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.travel_plan.booking_service.dto.TravelDTO;
+import com.travel_plan.booking_service.kafka.BookingProducer;
 import com.travel_plan.booking_service.models.Booking;
 import com.travel_plan.booking_service.models.enums.BookingStatus;
 import com.travel_plan.booking_service.repository.BookingRepository;
@@ -28,6 +30,7 @@ public class BookingService {
     private final BookingRepository bookingRepository;
     private final StringRedisTemplate redisTemplate;
     private final TravelClient travelClient;
+    private final BookingProducer bookingProducer;
 
     public Map<String, String> createTempBooking(final String travelId, final String userId) {
         String bookingStatus = checkUserBooking(travelId, userId).get("status");
@@ -87,6 +90,13 @@ public class BookingService {
     }
 
     public void createCompletedBooking(Map<String, String> input) {
+        Optional<Booking> existsBooking = bookingRepository.findByTravelIdAndUserId(input.get("travel_id"),
+                input.get("user_id"));
+
+        if (existsBooking.isPresent() && existsBooking.get().getStatus().equals(BookingStatus.CANCLED)) {
+            bookingRepository.delete(existsBooking.get());
+        }
+
         Booking book = Booking.builder()
                 .price(new BigDecimal(input.get("price")))
                 .travelId(input.get("travel_id"))
@@ -102,7 +112,7 @@ public class BookingService {
         Booking booking = bookingRepository.findByTravelIdAndUserId(travelId, userId)
                 .orElseThrow(
                         () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking for this travel not found."));
-                
+
         TravelDTO travel = travelClient.getById(booking.getTravelId(), "");
 
         Instant cancellationDeadline = travel.start_date()
@@ -117,11 +127,17 @@ public class BookingService {
         booking.setStatus(BookingStatus.CANCLED);
         bookingRepository.save(booking);
 
-        // here we should pub in kafka
-        
+        String redisKey = "seat:"
+                + travelId + ":"
+                + travel.user_id() + ":"
+                + userId;
+
+        redisTemplate.delete(redisKey);
+
+        bookingProducer.publishBookingRefundEvent(booking.getPaymentId());
+
         return Map.of(
-            "message", "Booking cancled successfully."
-        );
+                "message", "Booking cancled successfully.");
     }
 
 }

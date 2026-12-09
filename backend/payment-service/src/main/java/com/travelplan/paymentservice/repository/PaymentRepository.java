@@ -14,7 +14,7 @@ public interface PaymentRepository extends JpaRepository<Payment, String> {
 
     List<Payment> findByTravelIdAndStatus(String travelId, PaymentStatus status);
     
-    boolean existsByTravelIdAndUserId(String travelId, String userId);
+    boolean existsByTravelIdAndUserIdAndStatus(String travelId, String userId, PaymentStatus status);
 
     List<Payment> findByManagerIdAndPayoutIsNullAndStatus(String managerId, PaymentStatus status);
 

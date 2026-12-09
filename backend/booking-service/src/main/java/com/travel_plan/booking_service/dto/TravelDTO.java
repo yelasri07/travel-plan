@@ -6,5 +6,6 @@ import java.time.Instant;
 public record TravelDTO(
         String id,
         BigDecimal price,
-        Instant start_date) {
+        Instant start_date,
+        String user_id) {
 }

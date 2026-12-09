@@ -16,9 +16,18 @@ public class PaymentConsumer {
     private final PaymentService paymentService;
 
     @KafkaListener(topics = "travel-deletion-refund-events", groupId = "paymentGroup")
-    public void consumeBookingEvent(String event) {
+    public void consumeTravelDeletionEvent(String event) {
         try {
             paymentService.travelDeletionRefundPayments(event);
+        } catch (Exception e) {
+            log.error(e.getMessage());
+        }
+    }
+
+    @KafkaListener(topics = "user-cancelation-refund-events", groupId = "paymentGroup")
+    public void consumeCancelationBookingEvent(String event) {
+        try {
+            paymentService.userCancelationRefundPayments(event);
         } catch (Exception e) {
             log.error(e.getMessage());
         }
