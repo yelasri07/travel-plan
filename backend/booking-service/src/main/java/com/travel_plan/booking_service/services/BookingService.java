@@ -56,7 +56,14 @@ public class BookingService {
             throw e;
         }
 
-        String keyFormat = "seat:" + travelId + ":" + travelRes.get("travel_user_id") + ":" + userId;
+        String managerId = travelRes.get("travel_user_id");
+        if (userId.equals(managerId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "You cannot book your own travel.");
+        }
+
+        String keyFormat = "seat:" + travelId + ":" + managerId + ":" + userId;
         redisTemplate.opsForValue().set(keyFormat, travelRes.get("travel_price"),
                 Duration.ofMinutes(15));
 

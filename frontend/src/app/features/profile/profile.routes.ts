@@ -1,5 +1,5 @@
 import { Routes } from "@angular/router";
-import { travelManagerGuard } from "../../core/guards/travel-manager.guard";
+import { payoutPageGuard } from "../../core/guards/payout-page.guard";
 
 export const profileRoutes: Routes = [
     {
@@ -12,7 +12,12 @@ export const profileRoutes: Routes = [
         loadComponent: () => import('./pages/travels/travels.component').then(m => m.TravelsComponent)
     },
     {
+        path: 'payouts',
+        loadComponent: () => import('./pages/payouts/payouts.component').then(m => m.PayoutsComponent),
+        canActivate: [payoutPageGuard]
+    },
+    {
         path: "**",
-        redirectTo: 'travels'
+        redirectTo: ''
     }
 ]

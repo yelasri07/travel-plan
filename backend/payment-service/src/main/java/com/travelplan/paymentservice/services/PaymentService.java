@@ -13,7 +13,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.paypal.sdk.models.Order;
 import com.paypal.sdk.models.OrderStatus;
+import com.travelplan.paymentservice.dto.PaymentDto.PaymentOutput;
 import com.travelplan.paymentservice.kafka.PaymentProducer;
+import com.travelplan.paymentservice.mapper.PaymentMapper;
 import com.travelplan.paymentservice.models.Payment;
 import com.travelplan.paymentservice.models.enums.PaymentStatus;
 import com.travelplan.paymentservice.repository.PaymentRepository;
@@ -156,6 +158,11 @@ public class PaymentService {
         paypalService.refundCapture(payment.getCaptureId(), payment.getId());
         payment.setStatus(PaymentStatus.REFUNDED);
         paymentRepository.save(payment);
+    }
+
+    public List<PaymentOutput> getUserEearnings(final String user) {
+        return getWithdrawablePayments(user).stream()
+                .map(p -> PaymentMapper.paymentToPaymentOutput(p)).toList();
     }
 
 }

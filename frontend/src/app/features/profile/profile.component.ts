@@ -18,9 +18,11 @@ export type ProfileTab = 'travels' | 'statistics';
 export class ProfileComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private userService = inject(UserService);
+  private authService = inject(AuthService)
 
   notFoundProfile = signal('');
   userProfile = signal<User | null>(null);
+  currentUser = this.authService.currentUser
 
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
