@@ -1,1 +1,174 @@
-<p>payouts.component works!</p>
+<div class="space-y-6">
+
+    <!-- Header -->
+    <div>
+        <h2 class="text-xl font-bold text-text break-normal">Earnings & Payouts</h2>
+        <p class="text-sm text-dim break-normal">
+            Review your travel booking earnings and withdraw your balance via email payout.
+        </p>
+    </div>
+
+    <!-- Total Earnings + Withdrawal Form Card -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Total Earnings Summary -->
+        <div
+            class="lg:col-span-5 bg-surface border border-border rounded-2xl p-6 shadow-xs flex flex-col justify-between">
+            <div>
+                <span
+                    class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-accent/15 text-accent break-normal">
+                    Total Available Earnings
+                </span>
+
+                @if (loading()) {
+                <div class="mt-4 h-10 w-36 bg-surface-high rounded-lg animate-pulse"></div>
+                } @else {
+                <p class="mt-4 text-4xl font-bold text-text tracking-tight break-normal">
+                    {{ totalEarnings() | currency: 'USD' }}
+                </p>
+                }
+
+                <p class="mt-2 text-xs text-muted break-normal">
+                    Calculated from {{ payment()?.length || 0 }} {{ payment()?.length === 1 ? 'payment' : 'payments' }}
+                </p>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-border-subtle flex items-center justify-between text-xs text-dim">
+                <span class="break-normal">Payout Method</span>
+                <span class="font-semibold text-text break-normal">PayPal / Email Transfer</span>
+            </div>
+        </div>
+
+        <!-- Withdrawal Input & Button -->
+        <div
+            class="lg:col-span-7 bg-surface border border-border rounded-2xl p-6 shadow-xs flex flex-col justify-between">
+            <div>
+                <h3 class="text-base font-bold text-text break-normal">Withdraw Earnings</h3>
+                <p class="mt-1 text-xs text-dim break-normal">
+                    Enter the email address associated with your payout account to transfer your earnings.
+                </p>
+
+                <form [formGroup]="payoutForm" (ngSubmit)="onWithdraw()" class="mt-5 space-y-4">
+                    <div>
+                        <label for="payout-email" class="block text-sm font-medium text-dim mb-1.5 break-normal">
+                            Payout Email Address<span class="text-danger">*</span>
+                        </label>
+                        <input id="payout-email" type="email" formControlName="email"
+                            placeholder="e.g. your-email@example.com"
+                            class="w-full px-4 py-2.5 bg-page border border-border rounded-xl text-text placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-colors" />
+
+                        @if (payoutForm.get('email')?.touched && payoutForm.get('email')?.invalid) {
+                        <div class="text-danger text-xs mt-1.5 break-normal">
+                            @if (payoutForm.get('email')?.errors?.['required']) {
+                            <span>Email address is required.</span>
+                            }
+                            @if (payoutForm.get('email')?.errors?.['email']) {
+                            <span>Please enter a valid email address.</span>
+                            }
+                            @if (payoutForm.get('email')?.errors?.['serverError']) {
+                            <span>{{ payoutForm.get('email')?.errors?.['serverError'] }}</span>
+                            }
+                        </div>
+                        }
+                    </div>
+
+                    <div class="pt-1 flex items-center justify-between gap-4">
+                        <span class="text-xs text-muted break-normal">
+                            Full balance ({{ totalEarnings() | currency: 'USD' }}) will be transferred.
+                        </span>
+
+                        <button type="submit" [disabled]="isProcessingPayout() || loading() || totalEarnings() <= 0"
+                            class="px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium text-sm shadow-xs transition cursor-pointer shrink-0 inline-flex items-center gap-2 break-normal">
+                            @if (isProcessingPayout()) {
+                            <span
+                                class="h-4 w-4 rounded-full border-2 border-white/30 border-t-white animate-spin"></span>
+                            Processing...
+                            } @else {
+                            Withdraw Payout
+                            }
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Payments Breakdown List -->
+    <div class="bg-surface border border-border rounded-2xl overflow-hidden shadow-xs">
+        <div class="p-6 border-b border-border-subtle flex items-center justify-between">
+            <div>
+                <h3 class="text-base font-bold text-text break-normal">Earnings History</h3>
+                <p class="text-xs text-muted mt-0.5 break-normal">Individual payments received from travelers</p>
+            </div>
+            <span class="px-3 py-1 text-xs font-medium rounded-full bg-surface-high text-dim break-normal">
+                {{ payment()?.length || 0 }} items
+            </span>
+        </div>
+
+        @if (loading()) {
+        <div class="p-6 space-y-3 animate-pulse">
+            @for (s of [1, 2, 3]; track s) {
+            <div class="h-12 bg-surface-high rounded-xl"></div>
+            }
+        </div>
+        } @else if (!payment() || payment()!.length === 0) {
+        <div class="p-10 text-center">
+            <p class="text-sm font-medium text-dim break-normal">No earnings recorded yet.</p>
+            <p class="text-xs text-muted mt-1 break-normal">
+                Payments from booked travels will appear here.
+            </p>
+        </div>
+        } @else {
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-surface-high text-xs uppercase text-muted">
+                    <tr>
+                        <th class="px-6 py-3.5 font-semibold break-normal">User profile</th>
+                        <th class="px-6 py-3.5 font-semibold break-normal">Travel</th>
+                        <th class="px-6 py-3.5 font-semibold break-normal">Amount</th>
+                        <th class="px-6 py-3.5 font-semibold break-normal">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-border-subtle">
+                    @for (item of payment(); track item.id) {
+                    <tr class="hover:bg-page/60 transition">
+                        <td class="px-6 py-4 font-mono text-xs">
+                            <a [routerLink]="['/profile', item.user_id]"
+                                class="inline-flex items-center gap-1.5 text-accent hover:text-accent-hover hover:underline break-all transition">
+                                <span>{{ item.user_id }}</span>
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                                </svg>
+                            </a>
+                        </td>
+                        <td class="px-6 py-4 font-mono text-xs">
+                            <a [routerLink]="['/travel', item.travel_id]"
+                                class="inline-flex items-center gap-1.5 text-accent hover:text-accent-hover hover:underline break-all transition">
+                                <span>{{ item.travel_id }}</span>
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                                </svg>
+                            </a>
+                        </td>
+                        <td class="px-2 py-4 font-bold text-text break-normal">
+                            {{ item.price | currency: 'USD' }}
+                        </td>
+                        <td class="px-6 py-4">
+                            <span [class]="item.status === 'COMPLETED' || item.status === 'PAID'
+                      ? 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success/15 text-success break-normal'
+                      : 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-warning/15 text-warning break-normal'">
+                                {{ item.status | titlecase }}
+                            </span>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        }
+    </div>
+
+</div>

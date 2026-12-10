@@ -162,7 +162,7 @@ public class TravelService {
     public List<String> getTravelByIds(List<String> ids) {
         return travelRepository.findAllById(ids)
                 .stream()
-                .filter(travel -> isCompletedTravel(travel.getStartDate()))
+                .filter(travel -> !isCompletedTravel(travel.getStartDate()))
                 .map(Travel::getId)
                 .toList();
     }

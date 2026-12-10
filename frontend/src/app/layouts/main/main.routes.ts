@@ -1,5 +1,6 @@
 import { Routes } from "@angular/router";
 import { adminGuard } from "../../core/guards/admin.guard";
+import { travelManagerGuard } from "../../core/guards/travel-manager.guard";
 
 export const mainRoutes: Routes = [
     {
@@ -33,7 +34,7 @@ export const mainRoutes: Routes = [
     },
     {
         path: 'travel',
-        canActivate: [adminGuard],
+        canActivate: [travelManagerGuard],
         loadComponent: () => import('../../features/create-edit-travel/create-edit-travel.component').then(m => m.CreateEditTravelComponent)
     }
 ]
