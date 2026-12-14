@@ -1,12 +1,16 @@
 package com.travelplan.travelservice.dto;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.travelplan.travelservice.models.enums.TravelStatus;
 import com.travelplan.travelservice.validators.ValidTravelDates;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -36,6 +40,11 @@ public class TravelDTO {
 
         @Size(max = 1000, message = "Transportation details must not exceed 1000 characters")
         String transportation_details,
+
+        @NotNull(message = "Price is required")
+        @DecimalMin(value = "0.00", message = "Price cannot be negative")
+        @Digits(integer = 8, fraction = 2)
+        BigDecimal price,
 
         @NotEmpty(message = "At least one destination is required") 
         @Size(max = 10, message = "Cannot exceed 10 destinations per travel plan")
@@ -97,12 +106,14 @@ public class TravelDTO {
         Instant start_date,
         Instant end_date,
         String transportation_details,
+        BigDecimal price,
         List<DestinationOutput> destinations,
         List<ActivityOutput> activities,
         String user_id,
         Instant created_at,
         Instant updated_at,
-        List<String> media_url
+        List<String> media_url,
+        TravelStatus status
     ) {}
 
     @Builder 

@@ -42,4 +42,8 @@ export class AuthService {
         return this.http.post<User>(APIS.auth.login, data)
     }
 
+    register(data: any) {
+        return this.http.post<User>(APIS.auth.register, data)
+    }
+
 }

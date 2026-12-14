@@ -8,6 +8,10 @@ import { Pagination } from '../interfaces/pagination.interface';
 export class UserService {
     private http = inject(HttpClient)
 
+    getUser(userId: string) {
+        return this.http.get<User>(APIS.user.users + "/" + userId)
+    }
+
     createUser(data: any) {
         return this.http.post(APIS.user.users, data)
     }

@@ -58,6 +58,7 @@ services:
 
   user-service:
     build: ./backend/user-service
+    container_name: user_service
     expose:
       - 8085
     environment:
@@ -69,6 +70,8 @@ services:
       - ADMIN_EMAIL=${ADMIN_EMAIL}
       - ADMIN_PASSWORD=${ADMIN_PASSWORD}
       - REDIS_URL=redis
+      - INTERNAL_AUTH_SECRET=${INTERNAL_AUTH_SECRET}
+      - KAFKA_URL=kafka:9092
     networks:
       - user-net
       - travel-shared-network
@@ -81,11 +84,10 @@ services:
       timeout: 30s
       retries: 5
       start_period: 10s
-    deploy:
-      replicas: 2
 
   travel-service:
     build: ./backend/travel-service
+    container_name: travel_service
     expose:
       - 8084
     environment:
@@ -93,6 +95,8 @@ services:
       - TRAVEL_DB_URL=jdbc:postgresql://travel-db:5432/travel_db
       - DB_USERNAME=${DB_USER}
       - DB_PASSWORD=${DB_PASSWORD}
+      - INTERNAL_AUTH_SECRET=${INTERNAL_AUTH_SECRET}
+      - KAFKA_URL=kafka:9092
     networks:
       - travel-net
       - travel-shared-network
@@ -105,8 +109,6 @@ services:
       timeout: 30s
       retries: 5
       start_period: 10s
-    deploy:
-      replicas: 2
 
   payment-service:
     build: ./backend/payment-service
@@ -118,6 +120,10 @@ services:
       - PAYMENT_DB_URL=jdbc:postgresql://payment-db:5432/payment_db
       - DB_USERNAME=${DB_USER}
       - DB_PASSWORD=${DB_PASSWORD}
+      - INTERNAL_AUTH_SECRET=${INTERNAL_AUTH_SECRET}
+      - PAYPAL_CLIENT_ID=${PAYPAL_CLIENT_ID}
+      - PAYPAL_CLIENT_SECRET=${PAYPAL_CLIENT_SECRET}
+      - KAFKA_URL=kafka:9092
     networks:
       - payment-net
       - travel-shared-network
@@ -142,6 +148,8 @@ services:
       - DB_USERNAME=${DB_USER}
       - DB_PASSWORD=${DB_PASSWORD}
       - CLOUDINARY_URL=${CLOUDINARY_URL}
+      - INTERNAL_AUTH_SECRET=${INTERNAL_AUTH_SECRET}
+      - KAFKA_URL=kafka:9092
     networks:
       - media-net
       - travel-shared-network
@@ -150,6 +158,31 @@ services:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8082/actuator/health"]
+      interval: 10s
+      timeout: 30s
+      retries: 5
+      start_period: 10s
+
+  booking-service:
+    build: ./backend/booking-service
+    container_name: booking_service
+    expose:
+      - 8086
+    environment:
+      - EUREKA_URL=http://discovery-service:8761/eureka/
+      - BOOKING_DB_URL=jdbc:postgresql://booking-db:5432/booking_db
+      - DB_USERNAME=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - INTERNAL_AUTH_SECRET=${INTERNAL_AUTH_SECRET}
+      - KAFKA_URL=kafka:9092
+    networks:
+      - booking-net
+      - travel-shared-network
+    depends_on:
+      discovery-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8086/actuator/health"]
       interval: 10s
       timeout: 30s
       retries: 5

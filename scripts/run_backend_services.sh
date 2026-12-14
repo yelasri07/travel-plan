@@ -8,6 +8,7 @@ SERVICES=(
     "travel-service"
     "user-service"
     "payment-service"
+    "booking-service"
 )
 
 # If arguments are provided, run only those services.

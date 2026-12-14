@@ -100,6 +100,29 @@ services:
     volumes:
       - media_db_data:/var/lib/postgresql
 
+  booking-db:
+    image: postgres:18.6
+    container_name: booking_db
+    restart: always
+    expose:
+      - 5432
+    ports:
+      - "5436:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "sh -c 'pg_isready -U {{ DB_USER }} -d booking_db'"]
+      interval: 10s
+      timeout: 30s
+      retries: 5
+      start_period: 10s
+    networks:
+      - booking-net
+    environment:
+      - POSTGRES_PASSWORD={{ DB_PASSWORD }}
+      - POSTGRES_USER={{ DB_USER }}
+      - POSTGRES_DB=booking_db
+    volumes:
+      - booking_db_data:/var/lib/postgresql
+
   neo4j-db:
     image: neo4j:ubi10
     container_name: neo4j_db
@@ -121,6 +144,33 @@ services:
     networks:
       - recommendation-net
 
+  kafka:
+    image: apache/kafka:4.0.0
+    container_name: kafka
+    hostname: kafka
+    expose:
+      - 9092
+      - 29092
+    environment:
+      CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk"
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    networks:
+      - travel-shared-network
+    restart: unless-stopped
+
 networks:
   user-net:
     driver: bridge
@@ -138,6 +188,10 @@ networks:
     driver: bridge
     external: true
 
+  booking-net:
+    driver: bridge
+    external: true
+
   recommendation-net:
     driver: bridge
     external: true
@@ -151,5 +205,7 @@ volumes:
   payment_db_data:
   travel_db_data:
   media_db_data:
+  booking_db_data:
   neo4j_data:
   redis-data:
+  kafka-data:

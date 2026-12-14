@@ -114,7 +114,9 @@ public class DataInitializer implements CommandLineRunner {
         // Traveler privileges
         List<PrivilegeName> travelerPrivilegeNames = List.of(
                 PrivilegeName.TRAVEL_READ,
-                PrivilegeName.MEDIA_READ);
+                PrivilegeName.MEDIA_READ,
+                PrivilegeName.BOOKING_CREATE,
+                PrivilegeName.PAYMENT_ORDER_CREATE);
 
         for (PrivilegeName privilegeName : travelerPrivilegeNames) {
             Privilege privilege = privileges.get(privilegeName);
@@ -146,7 +148,6 @@ public class DataInitializer implements CommandLineRunner {
             roleRepository.save(travelerRole);
         }
 
-        System.out.println(travelManagerUpdated);
         if (travelManagerUpdated) {
             roleRepository.save(travelManagerRole);
         }

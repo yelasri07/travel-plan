@@ -1,5 +1,8 @@
 package com.travelplan.travelservice.controllers;
 
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -11,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import com.travelplan.travelservice.dto.TravelDTO.TravelInput;
 import com.travelplan.travelservice.dto.TravelDTO.TravelOutput;
+import com.travelplan.travelservice.services.InternalAuthValidationService;
 import com.travelplan.travelservice.services.TravelService;
 
 import jakarta.validation.Valid;
@@ -24,6 +28,7 @@ import lombok.extern.slf4j.Slf4j;
 public class TravelController {
 
     private final TravelService travelService;
+    private final InternalAuthValidationService internalAuthValidationService;
 
     @PostMapping
     @PreAuthorize("hasAuthority('TRAVEL_CREATE')")
@@ -44,6 +49,14 @@ public class TravelController {
 
         log.info("requestId={} Read travels started", requestId);
         return ResponseEntity.ok(this.travelService.getTravels(pageable));
+    }
+
+    @GetMapping("/users/{id}")
+    @PreAuthorize("hasAuthority('TRAVEL_READ')")
+    public ResponseEntity<Page<TravelOutput>> getUserTravels(@PageableDefault(page = 0, size = 10) Pageable pageable,
+            @PathVariable("id") String userId) {
+
+        return ResponseEntity.ok(this.travelService.getUserTravels(pageable, userId));
     }
 
     @GetMapping("/{id}")
@@ -76,6 +89,24 @@ public class TravelController {
         log.info("requestId={} Delete travel started", requestId);
         travelService.deleteTravel(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/reserve")
+    @PreAuthorize("hasAuthority('BOOKING_CREATE')")
+    public Map<String, String> verifyAndReserveTravel(@PathVariable String id,
+            @RequestHeader("X-Internal-Secret") String secretHeader) {
+        internalAuthValidationService.verifyInernalAuth(secretHeader);
+        return this.travelService.verifyAndReserveTravel(id);
+    }
+
+    @PostMapping("/by-ids")
+    @PreAuthorize("hasAuthority('TRAVEL_READ')")
+    public List<String> getTravelByIds(
+            @RequestBody List<String> ids,
+            @RequestHeader("X-Internal-Secret") String secretHeader) {
+
+        internalAuthValidationService.verifyInernalAuth(secretHeader);
+        return travelService.getTravelByIds(ids);
     }
 
 }

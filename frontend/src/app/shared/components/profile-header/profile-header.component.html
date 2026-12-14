@@ -1,0 +1,73 @@
+@if (user(); as u) {
+<header class="bg-surface shadow-sm">
+    <!-- Cover Image -->
+    <div class="relative h-56 sm:h-68 w-full overflow-hidden bg-surface-high">
+        <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1920&q=80"
+            alt="Cover landscape" class="h-full w-full object-cover object-center" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent"></div>
+    </div>
+
+    <!-- Overlapping Avatar + User Info Row -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+        <div class="flex flex-col lg:flex-row items-center lg:items-end gap-4 lg:gap-6">
+
+            <!-- Overlapping Circular Avatar -->
+            <div class="-mt-20 sm:-mt-24 relative z-10 shrink-0">
+                <div
+                    class="h-36 w-36 sm:h-44 sm:w-44 rounded-full border-4 border-surface bg-surface-high shadow-lg overflow-hidden flex items-center justify-center">
+                    <span class="text-4xl sm:text-5xl font-bold text-accent select-none break-normal">
+                        {{ u.username.slice(0, 2).toUpperCase() }}
+                    </span>
+                </div>
+
+                <!-- Edit Avatar Button -->
+                <span title="Edit Avatar"
+                    class="absolute bottom-3 right-3 h-8 w-8 rounded-full bg-page shadow-lg flex justify-center items-center cursor-pointer hover:bg-surface-high transition">
+                    <svg class="w-4 fill-text" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+                        <path
+                            d="M416.9 85.2L372 130.1L509.9 268L554.8 223.1C568.4 209.6 576 191.2 576 172C576 152.8 568.4 134.4 554.8 120.9L519.1 85.2C505.6 71.6 487.2 64 468 64C448.8 64 430.4 71.6 416.9 85.2zM338.1 164L122.9 379.1C112.2 389.8 104.4 403.2 100.3 417.8L64.9 545.6C62.6 553.9 64.9 562.9 71.1 569C77.3 575.1 86.2 577.5 94.5 575.2L222.3 539.7C236.9 535.6 250.2 527.9 261 517.1L476 301.9L338.1 164z" />
+                    </svg>
+                </span>
+            </div>
+
+            <!-- Name, Role & Metadata (Sits directly next to avatar) -->
+            <div class="flex-1 flex flex-col sm:flex-row sm:items-end justify-between gap-4 text-center lg:text-left pb-1 mt-7">
+                <div>
+                    <div>
+                        <h1 class="text-2xl sm:text-3xl font-semibold text-text tracking-tight break-normal">
+                            {{ u.username }}
+                        </h1>
+                        <span
+                            [class]="'py-0.5 text-xs font-medium rounded-full break-normal ' + (u.role | roleColor)">
+                            {{ u.role | titlecase }}
+                        </span>
+                    </div>
+
+                    <!-- Sub-metadata row (Email, Joined Date) -->
+                    <div
+                        class="mt-2.5 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-xs sm:text-sm text-muted">
+                        <span class="inline-flex items-center gap-1.5 break-normal">
+                            <svg class="w-4 h-4 text-accent shrink-0" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                            </svg>
+                            {{ u.email }}
+                        </span>
+
+                        <span class="inline-flex items-center gap-1.5 break-normal">
+                            <svg class="w-4 h-4 text-accent shrink-0" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            Joined {{ u.created_at | date: 'mediumDate' }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</header>
+}

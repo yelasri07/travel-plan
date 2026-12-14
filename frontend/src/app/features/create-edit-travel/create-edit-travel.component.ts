@@ -39,6 +39,7 @@ export class CreateEditTravelComponent implements OnInit {
     description: new FormControl('', [Validators.required, Validators.maxLength(2000)]),
     start_date: new FormControl('', [Validators.required, this.futureDateValidator]),
     end_date: new FormControl('', [Validators.required, this.futureDateValidator]),
+    price: new FormControl('', [Validators.required]),
     transportation_details: new FormControl('', [Validators.maxLength(1000)]),
     destinations: new FormArray([], [Validators.required, Validators.maxLength(10)]),
     activities: new FormArray([], [Validators.maxLength(30)]),
@@ -241,7 +242,37 @@ export class CreateEditTravelComponent implements OnInit {
       },
       error: (err) => {
         this.isSubmitting.set(false);
+
+        const validationErrors: Record<string, string> | undefined =
+          err.error?.validationErrors;
+
+        if (validationErrors) {
+          this.applyServerValidationErrors(validationErrors);
+          this.toast.show('error', 'Please fix the highlighted form errors.');
+          return;
+        }
+
         throw err
+      }
+    });
+  }
+
+  private applyServerValidationErrors(errors: Record<string, string>): void {
+    Object.entries(errors).forEach(([fieldPath, message]) => {
+      const normalizedPath = fieldPath.replace(/\[(\d+)\]/g, '.$1');
+      const control = this.travelForm.get(normalizedPath);
+
+      if (control) {
+        control.setErrors({
+          ...control.errors,
+          serverError: message,
+        });
+        control.markAsTouched();
+      } else if (fieldPath === 'dateRangeInvalid' || fieldPath === 'end_date_after_start_date') {
+        this.travelForm.setErrors({
+          ...this.travelForm.errors,
+          serverError: message,
+        });
       }
     });
   }

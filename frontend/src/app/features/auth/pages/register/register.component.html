@@ -1,0 +1,179 @@
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-text mb-2 tracking-tight">Create an account</h1>
+    <p class="text-dim text-sm">Start planning and sharing your dream trips today</p>
+</div>
+
+<form class="space-y-5" [formGroup]="registerForm" (ngSubmit)="handleOnSubmit()">
+    @if (errorMessage()) {
+    <div class="p-4 mb-4 text-sm bg-page text-danger rounded-xl" role="alert">
+        {{ errorMessage() }}
+    </div>
+    }
+
+    <div>
+        <label class="block text-sm font-medium text-text mb-2">I am joining as a</label>
+        <div class="grid grid-cols-2 gap-3">
+            <label
+                class="relative flex flex-col p-3.5 bg-surface-high border rounded-xl cursor-pointer transition-all"
+                [class.border-accent]="role.value === 'TRAVELER'"
+                [class.ring-2]="role.value === 'TRAVELER'"
+                [class.ring-accent/30]="role.value === 'TRAVELER'"
+                [class.border-border]="role.value !== 'TRAVELER'">
+                <input type="radio" formControlName="role" value="TRAVELER" class="sr-only">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-sm font-semibold text-text">Traveler</span>
+                    <span class="w-4 h-4 rounded-full border flex items-center justify-center"
+                        [class.border-accent]="role.value === 'TRAVELER'"
+                        [class.border-muted]="role.value !== 'TRAVELER'">
+                        @if (role.value === 'TRAVELER') {
+                        <span class="w-2 h-2 rounded-full bg-accent"></span>
+                        }
+                    </span>
+                </div>
+                <span class="text-xs text-dim leading-snug">Explore destinations & plan trips</span>
+            </label>
+
+            <label
+                class="relative flex flex-col p-3.5 bg-surface-high border rounded-xl cursor-pointer transition-all"
+                [class.border-accent]="role.value === 'TRAVEL_MANAGER'"
+                [class.ring-2]="role.value === 'TRAVEL_MANAGER'"
+                [class.ring-accent/30]="role.value === 'TRAVEL_MANAGER'"
+                [class.border-border]="role.value !== 'TRAVEL_MANAGER'">
+                <input type="radio" formControlName="role" value="TRAVEL_MANAGER" class="sr-only">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-sm font-semibold text-text">Travel Manager</span>
+                    <span class="w-4 h-4 rounded-full border flex items-center justify-center"
+                        [class.border-accent]="role.value === 'TRAVEL_MANAGER'"
+                        [class.border-muted]="role.value !== 'TRAVEL_MANAGER'">
+                        @if (role.value === 'TRAVEL_MANAGER') {
+                        <span class="w-2 h-2 rounded-full bg-accent"></span>
+                        }
+                    </span>
+                </div>
+                <span class="text-xs text-dim leading-snug">Create & manage travel packages</span>
+            </label>
+        </div>
+        @if (role.invalid && role.touched) {
+        <div class="mt-2 text-sm text-danger">
+            @if (role.errors?.['serverError']) {
+            <p>{{ role.errors?.['serverError'] }}</p>
+            } @else if (role.errors?.['required']) {
+            <p>Role cannot be empty.</p>
+            }
+        </div>
+        }
+    </div>
+
+    <div>
+        <label class="block text-sm font-medium text-text mb-1.5" for="username">Username</label>
+        <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+            </div>
+            <input formControlName="username" id="username" type="text" placeholder="username"
+                class="w-full pl-10 pr-4 py-3 bg-surface-high border border-border rounded-xl text-text placeholder-muted focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all text-sm"
+                required>
+        </div>
+        @if (username.invalid && username.touched) {
+        <div class="mt-2 text-sm text-danger">
+            @if (username.errors?.['serverError']) {
+            <p>{{ username.errors?.['serverError'] }}</p>
+            } @else {
+                @if (username.errors?.['required']) {
+                <p>Username cannot be blank.</p>
+                }
+                @if (username.errors?.['minlength'] || username.errors?.['maxlength']) {
+                <p>Username must be between 3 and 30 characters.</p>
+                }
+                @if (username.errors?.['pattern']) {
+                <p>Username can only contain letters, numbers, dots, underscores, or hyphens.</p>
+                }
+            }
+        </div>
+        }
+    </div>
+
+    <div>
+        <label class="block text-sm font-medium text-text mb-1.5" for="email">Email</label>
+        <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
+                </svg>
+            </div>
+            <input formControlName="email" id="email" type="email" placeholder="you@example.com"
+                class="w-full pl-10 pr-4 py-3 bg-surface-high border border-border rounded-xl text-text placeholder-muted focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all text-sm"
+                required>
+        </div>
+        @if (email.invalid && email.touched) {
+        <div class="mt-2 text-sm text-danger">
+            @if (email.errors?.['serverError']) {
+            <p>{{ email.errors?.['serverError'] }}</p>
+            } @else {
+                @if (email.errors?.['required']) {
+                <p>Email cannot be blank.</p>
+                }
+                @if (email.errors?.['email']) {
+                <p>Invalid email format.</p>
+                }
+            }
+        </div>
+        }
+    </div>
+
+    <div>
+        <label class="block text-sm font-medium text-text mb-1.5" for="password">Password</label>
+        <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+            </div>
+            <input formControlName="password" id="password" type="password" placeholder="••••••••"
+                class="w-full pl-10 pr-4 py-3 bg-surface-high border border-border rounded-xl text-text placeholder-muted focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all text-sm"
+                required>
+        </div>
+        @if (password.invalid && password.touched) {
+        <div class="mt-2 text-sm text-danger">
+            @if (password.errors?.['serverError']) {
+            <p>{{ password.errors?.['serverError'] }}</p>
+            } @else {
+                @if (password.errors?.['required']) {
+                <p>Password cannot be blank.</p>
+                }
+                @if (password.errors?.['minlength'] || password.errors?.['maxlength']) {
+                <p>Password must be at least 8 characters.</p>
+                }
+                @if (password.errors?.['pattern']) {
+                <p>Password must contain at least one digit, one lowercase, one uppercase, and one special character (@#$%^&amp;+=!).</p>
+                }
+            }
+        </div>
+        }
+    </div>
+
+    <button type="submit" [disabled]="isLoading()"
+        class="w-full py-3 px-4 bg-accent hover:bg-accent-hover text-white font-semibold rounded-xl shadow-md transition-all duration-200 focus:ring-2 focus:ring-accent focus:ring-offset-2 cursor-pointer text-sm flex items-center justify-center gap-2 disabled:opacity-50">
+        @if (isLoading()) {
+        <span>Creating account...</span>
+        } @else {
+        <span>Create Account</span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+        </svg>
+        }
+    </button>
+</form>
+
+<p class="mt-8 text-center text-sm text-dim">
+    Already have an account?
+    <a routerLink="/auth/login" class="font-semibold text-accent hover:underline ml-1">Sign in</a>
+</p>

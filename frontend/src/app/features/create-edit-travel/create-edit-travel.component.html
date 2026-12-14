@@ -36,6 +36,8 @@
                             @if (travelForm.get('title')?.errors?.['required']) { <span>Title is required.</span> }
                             @if (travelForm.get('title')?.errors?.['maxlength']) { <span>Must not exceed 150
                                 characters.</span> }
+                            @if (travelForm.get('title')?.errors?.['serverError']) { <span>{{
+                                travelForm.get('title')?.errors?.['serverError'] }}</span> }
                         </div>
                         }
                     </div>
@@ -53,6 +55,8 @@
                                 required.</span> }
                             @if (travelForm.get('start_date')?.errors?.['pastDate']) { <span>Start date must be in the
                                 future.</span> }
+                            @if (travelForm.get('start_date')?.errors?.['serverError']) { <span>{{
+                                travelForm.get('start_date')?.errors?.['serverError'] }}</span> }
                         </div>
                         }
                     </div>
@@ -70,6 +74,8 @@
                             }
                             @if (travelForm.get('end_date')?.errors?.['pastDate']) { <span>End date must be in the
                                 future.</span> }
+                            @if (travelForm.get('end_date')?.errors?.['serverError']) { <span>{{
+                                travelForm.get('end_date')?.errors?.['serverError'] }}</span> }
                         </div>
                         }
                         @if (travelForm.errors?.['dateRangeInvalid'] && travelForm.get('end_date')?.touched) {
@@ -92,6 +98,8 @@
                                 required.</span> }
                             @if (travelForm.get('description')?.errors?.['maxlength']) { <span>Must not exceed 2000
                                 characters.</span> }
+                            @if (travelForm.get('description')?.errors?.['serverError']) { <span>{{
+                                travelForm.get('description')?.errors?.['serverError'] }}</span> }
                         </div>
                         }
                     </div>
@@ -104,12 +112,33 @@
                             class="w-full px-4 py-2 border resize-none border-border rounded-sm focus:outline-none focus:ring-1 focus:ring-accent transition-colors"></textarea>
 
                         @if (travelForm.get('transportation_details')?.touched &&
-                        travelForm.get('transportation_details')?.errors?.['maxlength']) {
+                        travelForm.get('transportation_details')?.invalid) {
                         <div class="text-danger text-xs mt-1">
-                            Must not exceed 1000 characters.
+                            @if (travelForm.get('transportation_details')?.errors?.['maxlength']) { <span>Must not
+                                exceed 1000 characters.</span> }
+                            @if (travelForm.get('transportation_details')?.errors?.['serverError']) { <span>{{
+                                travelForm.get('transportation_details')?.errors?.['serverError'] }}</span> }
                         </div>
                         }
                     </div>
+
+                    <!-- Price -->
+                    <div class="col-span-1 md:col-span-2">
+                        <label class="block text-sm font-medium text-dim mb-1">Reservation Price<span
+                                class="text-danger">*</span></label>
+                        <input type="number" formControlName="price" placeholder="20.20"
+                            class="w-full px-4 py-2 border border-border rounded-sm focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-colors">
+
+                        @if (travelForm.get('price')?.touched && travelForm.get('price')?.invalid) {
+                        <div class="text-danger text-xs mt-1">
+                            @if (travelForm.get('price')?.errors?.['required']) { <span>Price is required.</span> }
+                            @if (travelForm.get('price')?.errors?.['serverError']) { <span>{{
+                                travelForm.get('price')?.errors?.['serverError'] }}</span> }
+                        </div>
+                        }
+                    </div>
+
+
                 </div>
             </section>
 
@@ -146,11 +175,15 @@
                                 <label class="block text-xs font-medium text-dim mb-1">Location<span
                                         class="text-danger">*</span></label>
                                 <input placeholder="e.g. Paris, France" type="text" formControlName="location"
-                                    class="w-full px-3 py-1.5  border border-border rounded focus:ring-1 focus:ring-accent outline-none">
+                                    class="w-full px-3 py-1.5 border border-border rounded focus:ring-1 focus:ring-accent outline-none">
 
                                 @if (dest.get('location')?.touched && dest.get('location')?.invalid) {
                                 <div class="text-danger text-xs mt-1">
-                                    Required (Max 50 chars).
+                                    @if (dest.get('location')?.errors?.['serverError']) {
+                                    <span>{{ dest.get('location')?.errors?.['serverError'] }}</span>
+                                    } @else {
+                                    <span>Required (Max 50 chars).</span>
+                                    }
                                 </div>
                                 }
                             </div>
@@ -213,7 +246,11 @@
 
                                 @if (act.get('title')?.touched && act.get('title')?.invalid) {
                                 <div class="text-danger text-xs mt-1">
-                                    Required (Max 150 chars).
+                                    @if (act.get('title')?.errors?.['serverError']) {
+                                    <span>{{ act.get('title')?.errors?.['serverError'] }}</span>
+                                    } @else {
+                                    <span>Required (Max 150 chars).</span>
+                                    }
                                 </div>
                                 }
                             </div>
@@ -284,18 +321,16 @@
 
     </section>
 
-    <div class="">
+    <div>
         @if (!isSubmitting()) {
         <div>
-            <button routerLink="/travel"
-                class="w-35 bg-accent text-center text-page rounded-lg cursor-pointer py-2 px-4 hover:bg-accent-hover high duration-100">
+            <button type="submit"
+                class="w-35 bg-accent text-center text-page rounded-lg cursor-pointer py-2 px-4 hover:bg-accent-hover duration-100">
                 @if(updatedTravelId()) { Edit } @else { Create }
             </button>
         </div>
-
         } @else {
-        <button type="button"
-            class="w-35 bg-accent text-center text-page rounded-lg cursor-pointer py-2 px-4 hover:bg-accent-hover high duration-100">
+        <button type="button" disabled class="w-35 bg-accent text-center text-page rounded-lg py-2 px-4 opacity-80">
             <div class="loader m-auto"></div>
         </button>
         }

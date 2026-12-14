@@ -1,5 +1,6 @@
 import { Routes } from "@angular/router";
-import { adminGuard } from "../../core/guards/admin-guard";
+import { adminGuard } from "../../core/guards/admin.guard";
+import { travelManagerGuard } from "../../core/guards/travel-manager.guard";
 
 export const mainRoutes: Routes = [
     {
@@ -18,6 +19,11 @@ export const mainRoutes: Routes = [
         loadChildren: () => import('../../features/dashboard/dashboard.routes').then(r => r.dashboardRoutes)
     },
     {
+        path: 'profile/:id',
+        loadComponent: () => import('../../features/profile/profile.component').then(m => m.ProfileComponent),
+        loadChildren: () => import('../../features/profile/profile.routes').then(r => r.profileRoutes)
+    },
+    {
         path: "travel/:id/edit",
         canActivate: [adminGuard],
         loadComponent: () => import('../../features/create-edit-travel/create-edit-travel.component').then(m => m.CreateEditTravelComponent)
@@ -28,7 +34,7 @@ export const mainRoutes: Routes = [
     },
     {
         path: 'travel',
-        canActivate: [adminGuard],
+        canActivate: [travelManagerGuard],
         loadComponent: () => import('../../features/create-edit-travel/create-edit-travel.component').then(m => m.CreateEditTravelComponent)
     }
 ]

@@ -1,8 +1,10 @@
-// const url = "http://localhost:8080"
-const url = ""
+import { environment } from "./environment"
+
+const url = environment.url
 export const APIS = {
     auth: {
-        login: `${url}/api/auth/login`
+        login: `${url}/api/auth/login`,
+        register: `${url}/api/auth/register`
     },
     user: {
         me: `${url}/api/users/me`,
@@ -15,6 +17,15 @@ export const APIS = {
         media: `${url}/api/media`
     },
     payment: {
-        methods: `${url}/api/payments/methods`
+        methods: `${url}/api/payments/methods`,
+        orders: `${url}/api/payments/orders`,
+        users: `${url}/api/payments/users`,
+    },
+    payout: {
+        withdrawal: `${url}/api/payouts/withdrawal`,
+        status: `${url}/api/payouts/status`,
+    },
+    booking: {
+        book: `${url}/api/booking`
     }
 }

@@ -35,12 +35,17 @@ spring:
             - id: payment-service
               uri: lb://payment-service
               predicates:
-                - Path=/api/payments/**
+                - Path=/api/payments/**, /api/payouts/**,
 
             - id: media-service
               uri: lb://media-service
               predicates:
                 - Path=/api/media/**
+
+            - id: booking-service
+              uri: lb://booking-service
+              predicates:
+                - Path=/api/booking/**
 
           globalcors:
             add-to-simple-url-handler-mapping: true
@@ -60,6 +65,7 @@ spring:
                   - POST
                   - PUT
                   - DELETE
+                  - PATCH
                   - OPTIONS
                 allowCredentials: true
 

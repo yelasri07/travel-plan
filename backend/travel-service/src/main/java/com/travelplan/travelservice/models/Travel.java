@@ -1,5 +1,6 @@
 package com.travelplan.travelservice.models;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 
@@ -15,14 +16,14 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Getter 
-@Setter 
-@Builder 
-@AllArgsConstructor 
-@NoArgsConstructor 
+@Getter
+@Setter
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class Travel extends Auditable {
-    
-    @Id 
+
+    @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private String id;
     private String title;
@@ -35,10 +36,12 @@ public class Travel extends Auditable {
     private Instant endDate;
     @Column(name = "transportation_details", length = 1000)
     private String transportationDetails;
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal price;
     @Column(name = "user_id")
     private String userId;
 
     @Column(name = "media_url")
     private List<String> mediaUrl;
-    
+
 }

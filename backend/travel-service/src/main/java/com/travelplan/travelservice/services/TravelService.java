@@ -1,15 +1,24 @@
 package com.travelplan.travelservice.services;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.redis.core.Cursor;
+import org.springframework.data.redis.core.ScanOptions;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.travelplan.travelservice.dto.TravelDTO.TravelInput;
 import com.travelplan.travelservice.dto.TravelDTO.TravelOutput;
 import com.travelplan.travelservice.exception.NotFoundException;
+import com.travelplan.travelservice.kafka.TravelProducer;
 import com.travelplan.travelservice.mapper.TravelMapper;
 import com.travelplan.travelservice.models.Activity;
 import com.travelplan.travelservice.models.Destination;
@@ -28,10 +37,14 @@ public class TravelService {
     private final DestinationService destinationService;
     private final ActivityService activityService;
     private final MediaClient mediaClient;
+    private final StringRedisTemplate redisTemplate;
+    private final TravelProducer travelProducer;
 
     @Transactional
     public TravelOutput createTravel(TravelInput input, String userId) {
-        List<String> mediaUrl = verfiyMedia(input.media_ids());
+        List<String> mediaUrl = input.media_ids() != null && !input.media_ids().isEmpty()
+                ? verfiyMedia(input.media_ids())
+                : List.of();
 
         Travel travel = Travel.builder()
                 .title(input.title())
@@ -39,6 +52,7 @@ public class TravelService {
                 .startDate(input.start_date())
                 .endDate(input.end_date())
                 .transportationDetails(input.transportation_details())
+                .price(input.price())
                 .userId(userId)
                 .mediaUrl(mediaUrl)
                 .build();
@@ -52,6 +66,11 @@ public class TravelService {
 
     public Page<TravelOutput> getTravels(final Pageable pageable) {
         return this.travelRepository.findAll(pageable)
+                .map(travel -> TravelMapper.toTravelOutput(travel, null, null));
+    }
+
+    public Page<TravelOutput> getUserTravels(final Pageable pageable, final String userId) {
+        return this.travelRepository.findTravelsByUserId(userId, pageable)
                 .map(travel -> TravelMapper.toTravelOutput(travel, null, null));
     }
 
@@ -70,7 +89,19 @@ public class TravelService {
     }
 
     public void deleteTravel(final String travelId) {
-        travelRepository.deleteById(travelId);
+        if (hasPendingPaymentsOrBooking(travelId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Cannot delete this travel because it has pending payments or booking.");
+        }
+
+        Travel travel = getTravelById(travelId);
+        if (isCompletedTravel(travel.getStartDate())) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Cannot delete a completed travel");
+        }
+
+        travelRepository.delete(travel);
+        travelProducer.publishRefundEvent(travelId);
     }
 
     @Transactional
@@ -89,6 +120,7 @@ public class TravelService {
         travel.setStartDate(input.start_date());
         travel.setEndDate(input.end_date());
         travel.setTransportationDetails(input.transportation_details());
+        travel.setPrice(input.price());
 
         input.media_ids().stream().forEach(media -> {
             if (travel.getMediaUrl().contains(media)) {
@@ -110,9 +142,64 @@ public class TravelService {
         return TravelMapper.toTravelOutput(updatedTravel, savedDestinations, savedActivities);
     }
 
+    public Map<String, String> verifyAndReserveTravel(final String travelId) {
+        Travel travel = getTravelById(travelId);
+
+        Instant reservationDeadline = travel.getStartDate().minus(1, ChronoUnit.DAYS);
+
+        if (!Instant.now().isBefore(reservationDeadline)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Reservations are closed 24 hours before departure");
+        }
+
+        return Map.of(
+                "message", "Travel seat reserved successfully",
+                "travel_id", travel.getId(),
+                "travel_user_id", travel.getUserId(),
+                "travel_price", travel.getPrice().toString());
+    }
+
+    public List<String> getTravelByIds(List<String> ids) {
+        return travelRepository.findAllById(ids)
+                .stream()
+                .filter(travel -> isCompletedTravel(travel.getStartDate()))
+                .map(Travel::getId)
+                .toList();
+    }
+
     // send a request to media service to verify is valid media
     private List<String> verfiyMedia(List<String> mediaIds) {
         return mediaClient.verifyMediaOwnership(mediaIds);
+    }
+
+    private boolean hasPendingPaymentsOrBooking(String travelId) {
+        String paymentPattern = "payment:" + travelId + ":*";
+        String seatPattern = "seat:" + travelId + ":*";
+
+        ScanOptions paymentOptions = ScanOptions.scanOptions()
+                .match(paymentPattern)
+                .count(100)
+                .build();
+
+        ScanOptions seatOptions = ScanOptions.scanOptions()
+                .match(seatPattern)
+                .count(100)
+                .build();
+
+        try (Cursor<String> cursor = redisTemplate.scan(paymentOptions)) {
+            if (cursor.hasNext()) {
+                return true;
+            }
+        }
+
+        try (Cursor<String> cursor = redisTemplate.scan(seatOptions)) {
+            return cursor.hasNext();
+        }
+    }
+
+    private boolean isCompletedTravel(Instant travelStartDate) {
+        Instant now = Instant.now();
+        return travelStartDate.isBefore(now);
     }
 
 }

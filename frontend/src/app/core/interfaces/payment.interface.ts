@@ -1,7 +1,15 @@
-export interface PaymentMethods {
+export interface Payment {
     id: string,
-    provider: string,
-    description?: string,
-    created_at: Date,
-    updated_at: Date,
+    manager_id: string,
+    price: number,
+    status: string,
+    travel_id: string,
+    user_id: string
+}
+
+export interface PayoutStatusResponse {
+  message: string;
+  status: 'PROCESSING' | 'COMPLETED' | 'FAILED' | string;
+  item_status?: string;
+  batch_id?: string;
 }

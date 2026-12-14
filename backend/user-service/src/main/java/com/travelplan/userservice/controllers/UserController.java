@@ -54,6 +54,11 @@ public class UserController {
         return userService.getUser(currentUserId);
     }
 
+    @GetMapping("/{id}")
+    public UserOutput getUserProfile(@PathVariable String id) {
+        return userService.getUser(id);
+    }
+
     @GetMapping
     @PreAuthorize("hasAuthority('USER_READ')")
     public ResponseEntity<Page<UserOutput>> getUsers(

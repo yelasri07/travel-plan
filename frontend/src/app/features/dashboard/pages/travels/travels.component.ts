@@ -3,7 +3,6 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Pagination } from '../../../../core/interfaces/pagination.interface';
 import { Travel } from '../../../../core/interfaces/travel.interface';
 import { PaginationComponent } from "../../../../shared/components/pagination/pagination.component";
-import { IsPastDatePipe } from '../../../../shared/pipes/is-past-date-pipe';
 import { TruncatePipe } from '../../../../shared/pipes/truncate-pipe';
 import { DateTimePipe } from '../../../../shared/pipes/date-time-pipe';
 import { Confirmable } from '../../../../shared/decorators/confirm.decorator';
@@ -11,7 +10,7 @@ import { ToastService } from '../../../../core/services/toast.service';
 import { TravelService } from '../../../../core/services/travel.service';
 
 @Component({
-  imports: [RouterLink, PaginationComponent, IsPastDatePipe, TruncatePipe, DateTimePipe],
+  imports: [RouterLink, PaginationComponent, TruncatePipe, DateTimePipe],
   selector: 'app-travels',
   styleUrl: './travels.component.css',
   templateUrl: './travels.component.html',

@@ -1,26 +1,37 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { APIS } from '../environments/APIs';
-import { PaymentMethods } from '../interfaces/payment.interface';
+import { Payment, PayoutStatusResponse } from '../interfaces/payment.interface';
+import { Observable } from 'rxjs';
 
 @Service()
 export class PaymentService {
     private http = inject(HttpClient)
 
-    createPaymentMethod(payload: any) {
-        return this.http.post<PaymentMethods>(APIS.payment.methods, payload)
+    createOrder(travelId: string, managerId: string) {
+        return this.http.post<{ id: string }>(`${APIS.payment.orders}/travels/${travelId}`, { manager_id: managerId });
     }
 
-    getPaymentMethods() {
-        return this.http.get<PaymentMethods[]>(APIS.payment.methods)
+    captureOrder(orderId: string, travelId: string, managerId: string) {
+        return this.http.post<any>(`${APIS.payment.orders}/${orderId}/capture`, { travel_id: travelId, manager_id: managerId });
     }
 
-    updatePaymentMethod(id: string, payload: any) {
-        return this.http.put(`${APIS.payment.methods}/${id}`, payload)
+    getUserEarnings(userId: string) {
+        return this.http.get<Payment[]>(`${APIS.payment.users}/${userId}/earnings`)
     }
 
-    deletePaymentMethod(id: string) {
-        return this.http.delete(`${APIS.payment.methods}/${id}`)
+    requestWithdrawal(email: string): Observable<Record<string, string>> {
+        return this.http.post<Record<string, string>>(
+            `${APIS.payout.withdrawal}`,
+            { email }
+        );
+    }
+
+    checkPayoutStatus(): Observable<PayoutStatusResponse> {
+        return this.http.post<PayoutStatusResponse>(
+            `${APIS.payout.status}`,
+            {}
+        );
     }
 
 }
