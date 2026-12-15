@@ -107,6 +107,10 @@ public class TravelService {
     @Transactional
     public TravelOutput updateTravel(String travelId, TravelInput input) {
         Travel travel = getTravelById(travelId);
+        if (isCompletedTravel(travel.getStartDate())) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Cannot update a completed travel, create a new one");
+        }
+
         final List<String> mediaIds = travel.getMediaUrl().size() > 0
                 ? input.media_ids().stream().filter(mediaId -> !travel.getMediaUrl().contains(mediaId)).toList()
                 : input.media_ids();
