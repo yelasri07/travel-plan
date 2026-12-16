@@ -6,13 +6,15 @@
     </div>
     }
 
-    @if (isProcessing()) {
+    @if (isCreatingOrder() || isCapturingOrder()) {
     <div
-        class="absolute inset-0 z-10 flex items-center justify-center gap-2 bg-white/80 backdrop-blur-[1px] rounded-sm cursor-wait">
+        class="absolute inset-0 z-10 flex items-center justify-center gap-2 bg-surface/80 backdrop-blur-[1px] rounded-sm cursor-wait">
         <span class="w-5 h-5 border-2 border-accent border-t-transparent rounded-full animate-spin"></span>
-        <span class="text-sm font-medium text-gray-800">Processing payment...</span>
+        <span class="text-sm font-medium text-text">
+            {{ isCapturingOrder() ? 'Processing payment...' : 'Preparing checkout...' }}
+        </span>
     </div>
     }
 
-    <div #paypalButtonContainer [class.opacity-50]="isProcessing()"></div>
+    <div #paypalButtonContainer [class.opacity-50]="isCreatingOrder() || isCapturingOrder()"></div>
 </div>

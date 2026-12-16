@@ -23,7 +23,8 @@ export class PaypalCheckoutComponent implements AfterViewInit {
   managerId = input.required<string>();
 
   isLoadingSdk = signal<boolean>(true);
-  isProcessing = signal<boolean>(false);
+  isCreatingOrder = signal<boolean>(false);
+  isCapturingOrder = signal<boolean>(false);
 
   async ngAfterViewInit() {
     try {
@@ -40,23 +41,27 @@ export class PaypalCheckoutComponent implements AfterViewInit {
 
       await paypal.Buttons!({
         createOrder: async () => {
-          if (this.isProcessing()) throw new Error('Already processing');
+          if (this.isCreatingOrder() || this.isCapturingOrder()) {
+            throw new Error('Already processing');
+          }
 
-          this.isProcessing.set(true);
+          this.isCreatingOrder.set(true);
           try {
             const order = await firstValueFrom(
               this.paymentService.createOrder(this.travelId(), this.managerId())
             );
             return order.id;
           } catch (err) {
-            this.isProcessing.set(false);
             this.toastService.show('error', 'Failed to create PayPal order.');
             throw err;
+          } finally {
+            // Reset immediately once order ID is handed to PayPal so inline card fields remain clickable
+            this.isCreatingOrder.set(false);
           }
         },
 
         onApprove: async (data) => {
-          this.isProcessing.set(true);
+          this.isCapturingOrder.set(true);
           try {
             const result = await firstValueFrom(
               this.paymentService.captureOrder(data.orderID, this.travelId(), this.managerId())
@@ -71,22 +76,22 @@ export class PaypalCheckoutComponent implements AfterViewInit {
           } catch (err) {
             this.toastService.show('error', 'Error capturing payment.');
           } finally {
-            this.isProcessing.set(false);
+            this.isCapturingOrder.set(false);
           }
         },
 
         onCancel: () => {
-          this.isProcessing.set(false);
+          this.isCreatingOrder.set(false);
+          this.isCapturingOrder.set(false);
           this.toastService.show('warning', 'Payment cancelled.');
         },
 
         onError: () => {
-          this.isProcessing.set(false);
+          this.isCreatingOrder.set(false);
+          this.isCapturingOrder.set(false);
           this.toastService.show('error', 'Something went wrong with PayPal.');
-        }
-
+        },
       }).render(this.paypalButtonContainer.nativeElement);
-
     } catch (error) {
       this.toastService.show('error', 'Unable to initialize PayPal checkout.');
     } finally {
