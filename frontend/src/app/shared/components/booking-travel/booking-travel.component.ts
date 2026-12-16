@@ -18,9 +18,9 @@ export class BookingTravelComponent implements OnInit {
   managerId = input.required<string>();
   bookingStatus = signal<bookingStatus>("");
 
-  // Loading states
   isCheckingStatus = signal<boolean>(true);
   isBooking = signal<boolean>(false);
+  isCanceling = signal(false);
 
   ngOnInit(): void {
     this.bookingService.checkBooking(this.travelId())
@@ -54,5 +54,23 @@ export class BookingTravelComponent implements OnInit {
 
   onComplete() {
     this.bookingStatus.set('COMPLETED');
+  }
+
+  onCancelBooking(): void {
+    if (this.isCanceling()) return;
+
+    this.isCanceling.set(true);
+
+    this.bookingService.cancelBooking(this.travelId()).subscribe({
+      next: () => {
+        this.isCanceling.set(false);
+        this.bookingStatus.set("");
+        this.toast.show('success', 'Booking canceled successfully.');
+      },
+      error: (err) => {
+        this.isCanceling.set(false);
+        throw err;
+      },
+    });
   }
 }

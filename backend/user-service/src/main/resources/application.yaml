@@ -18,6 +18,11 @@ spring:
       host: ${REDIS_URL:localhost}
       port: 6379
 
+  kafka:
+    bootstrap-servers: ${KAFKA_URL:localhost:29092}
+    consumer:
+      group-id: userGroup
+
 eureka:
   client:
     service-url:

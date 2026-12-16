@@ -27,7 +27,7 @@ public class PaypalConfig {
                         .requestConfig(logConfigBuilder -> logConfigBuilder.body(true))
                         .responseConfig(logConfigBuilder -> logConfigBuilder.headers(true)))
                 .httpClientConfig(configBuilder -> configBuilder
-                        .timeout(0))
+                        .timeout(30))
                 .clientCredentialsAuth(new ClientCredentialsAuthModel.Builder(
                         clientId,
                         clientSecret)

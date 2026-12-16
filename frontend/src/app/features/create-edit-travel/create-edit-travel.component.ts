@@ -80,6 +80,7 @@ export class CreateEditTravelComponent implements OnInit {
           this.travelForm.patchValue({
             title: travel.title,
             description: travel.description,
+            price: travel.price,
             start_date: this.formatDateTimeLocal(travel.start_date),
             end_date: this.formatDateTimeLocal(travel.end_date),
             transportation_details:

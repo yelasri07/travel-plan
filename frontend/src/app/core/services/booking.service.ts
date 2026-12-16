@@ -15,4 +15,8 @@ export class BookingService {
     checkBooking(travelId: string) {
         return this.http.post<{ status: bookingStatus }>(`${APIS.booking.book}/travels/${travelId}/check`, {})
     }
+
+    cancelBooking(travelId: string) {
+        return this.http.post(`${APIS.booking.book}/travels/${travelId}/cancel`, {})
+    }
 }

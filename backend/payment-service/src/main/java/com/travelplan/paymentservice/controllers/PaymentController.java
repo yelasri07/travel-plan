@@ -49,5 +49,5 @@ public class PaymentController {
     public List<PaymentOutput> getUserEarnings(@PathVariable String userId) {
         return paymentService.getUserEearnings(userId);
     }
-
+    
 }

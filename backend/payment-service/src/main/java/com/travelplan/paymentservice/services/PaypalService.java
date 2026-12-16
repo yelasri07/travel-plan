@@ -9,6 +9,7 @@ import com.paypal.sdk.PaypalServerSdkClient;
 import com.paypal.sdk.controllers.OrdersController;
 import com.paypal.sdk.controllers.PaymentsController;
 import com.paypal.sdk.exceptions.ApiException;
+import com.paypal.sdk.exceptions.ErrorException;
 import com.paypal.sdk.http.response.ApiResponse;
 import com.paypal.sdk.models.AmountWithBreakdown;
 import com.paypal.sdk.models.CaptureOrderInput;
@@ -17,7 +18,6 @@ import com.paypal.sdk.models.CreateOrderInput;
 import com.paypal.sdk.models.Order;
 import com.paypal.sdk.models.OrderRequest;
 import com.paypal.sdk.models.PurchaseUnitRequest;
-import com.paypal.sdk.models.Refund;
 import com.paypal.sdk.models.RefundCapturedPaymentInput;
 
 import lombok.RequiredArgsConstructor;
@@ -62,7 +62,7 @@ public class PaypalService {
         return apiResponse.getResult();
     }
 
-    public Refund refundCapture(
+    public void refundCapture(
             final String captureId,
             final String requestId) throws Exception {
 
@@ -70,15 +70,25 @@ public class PaypalService {
 
         RefundCapturedPaymentInput input = new RefundCapturedPaymentInput.Builder(
                 captureId,
-                "application/json")
-                .paypalRequestId(requestId)
+                null)
                 .prefer(
-                        "return=representation")
+                        "return=minimal")
                 .build();
 
-        ApiResponse<Refund> response = paymentsController.refundCapturedPaymentAsync(input).get();
+        paymentsController.refundCapturedPaymentAsync(input).thenAccept(result -> {
+        }).exceptionally(exception -> {
+            Throwable cause = exception.getCause();
+            if (cause instanceof ErrorException) {
+                ErrorException errorException = (ErrorException) cause;
+                errorException.printStackTrace();
+            } else {
+                // fallback for unexpected errors
+                exception.printStackTrace();
+            }
 
-        return response.getResult();
+            return null;
+        });
+
     }
 
 }
