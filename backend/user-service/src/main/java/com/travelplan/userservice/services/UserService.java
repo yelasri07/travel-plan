@@ -18,6 +18,7 @@ import com.travelplan.userservice.dto.UserDTO.UserInput;
 import com.travelplan.userservice.dto.UserDTO.UserOutput;
 import com.travelplan.userservice.exception.BadRequestException;
 import com.travelplan.userservice.exception.NotFoundException;
+import com.travelplan.userservice.kafka.UserProducer;
 import com.travelplan.userservice.mapper.UserMapper;
 import com.travelplan.userservice.models.Role;
 import com.travelplan.userservice.models.User;
@@ -35,6 +36,7 @@ public class UserService implements UserDetailsService {
     private final RoleRepository roleRepository;
     private final PasswordEncoder encoder;
     private final StringRedisTemplate redisTemplate;
+    private final UserProducer userProducer;
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
@@ -63,7 +65,8 @@ public class UserService implements UserDetailsService {
 
     public User createUser(RegisterInput input) {
         if (!input.role().equals(RoleName.TRAVELER) && !input.role().equals(RoleName.TRAVEL_MANAGER)) {
-            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Creation account accept only 'TRAVELER' or 'TRAVEL_MANAGER' roles");
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
+                    "Creation account accept only 'TRAVELER' or 'TRAVEL_MANAGER' roles");
         }
 
         if (userRepository.existsByUsername(input.username())) {
@@ -84,6 +87,9 @@ public class UserService implements UserDetailsService {
                 .build();
 
         User savedUser = userRepository.save(user);
+
+        userProducer.publishRecommendationUserCreation(user.getId());
+
         return savedUser;
     }
 

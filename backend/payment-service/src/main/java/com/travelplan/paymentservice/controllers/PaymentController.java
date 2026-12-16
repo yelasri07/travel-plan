@@ -49,10 +49,5 @@ public class PaymentController {
     public List<PaymentOutput> getUserEarnings(@PathVariable String userId) {
         return paymentService.getUserEearnings(userId);
     }
-
-    @PostMapping("/{id}/cancel")
-    public void postMethodName(@PathVariable String id) throws Exception {
-        paymentService.userCancelationRefundPayments(id);
-    }
-
+    
 }
