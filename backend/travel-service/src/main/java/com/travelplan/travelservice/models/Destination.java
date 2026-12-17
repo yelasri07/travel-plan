@@ -28,6 +28,7 @@ public class Destination extends Auditable {
     @GeneratedValue(strategy = GenerationType.UUID)
     private String id;
     private String location;
+    private String country;
 
     @Column(length = 2000)
     private String description;
