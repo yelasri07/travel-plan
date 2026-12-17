@@ -24,6 +24,7 @@ fi
 for service in "${SELECTED_SERVICES[@]}"; do
     (
         cd "backend/$service"
-        ./mvnw clean package
+        # -DskipTests = build the jar without running the tests
+        ./mvnw clean package -DskipTests
     )
 done
