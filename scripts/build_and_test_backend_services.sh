@@ -10,6 +10,7 @@ SERVICES=(
     "travel-service"
     "user-service"
     "feedback-service"
+    "recommendation-service"
 )
 
 if [ "$#" -eq 0 ]; then
