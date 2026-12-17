@@ -1,0 +1,7 @@
+# installed inside the image with "npm ci" (the laptop version does not work on Alpine)
+node_modules
+
+# build outputs and caches
+dist
+.angular
+coverage
