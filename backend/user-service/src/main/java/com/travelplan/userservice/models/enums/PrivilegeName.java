@@ -33,4 +33,7 @@ public enum PrivilegeName {
     BOOKING_READ,
     BOOKING_UPDATE,
     BOOKING_DELETE,
+
+    // Feedback Privileges
+    FEEDBACK_CREATE,
 }
