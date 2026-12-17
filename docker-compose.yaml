@@ -254,6 +254,10 @@ networks:
     driver: bridge
     external: true
 
+  booking-net:
+    driver: bridge
+    external: true
+
   feedback-net:
     driver: bridge
     external: true
