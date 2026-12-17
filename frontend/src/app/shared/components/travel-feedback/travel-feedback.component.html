@@ -1,1 +1,66 @@
-<section class="mt-10"></section>
+<section class="mt-10 space-y-6" aria-labelledby="reviews-title">
+
+    <!-- Header + rating summary -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+            <h2 id="reviews-title" class="text-xl font-bold text-text break-normal">Reviews</h2>
+            <p class="text-sm text-dim break-normal">What travelers say about this trip</p>
+        </div>
+
+        @if (summary(); as s) {
+        <div class="flex items-center gap-2 bg-surface border border-border px-3 py-1.5 rounded-full self-start sm:self-auto">
+            <app-star-rating [rating]="s.average_rating" />
+            <span class="text-sm font-semibold text-text">{{ s.average_rating }}</span>
+            <span class="text-xs text-muted break-normal">
+                ({{ s.count }} {{ s.count === 1 ? 'review' : 'reviews' }})
+            </span>
+        </div>
+        }
+    </div>
+
+    <!-- Loading Skeletons -->
+    @if (loading()) {
+    <div class="space-y-4">
+        @for (skeleton of [1, 2]; track skeleton) {
+        <div class="bg-surface border border-border rounded-xl p-5 space-y-3 animate-pulse">
+            <div class="h-4 w-1/4 bg-surface-high rounded"></div>
+            <div class="h-4 w-full bg-surface-high rounded"></div>
+        </div>
+        }
+    </div>
+    } @else if (feedbacks(); as pageData) {
+
+    <!-- Empty State -->
+    @if (pageData.empty) {
+    <div class="bg-surface border border-border rounded-2xl p-8 text-center">
+        <h3 class="text-base font-semibold text-text break-normal">No reviews yet</h3>
+        <p class="mt-1 text-sm text-muted break-normal">Travelers can review this trip after it ends.</p>
+    </div>
+    } @else {
+
+    <!-- Reviews List -->
+    <ul class="space-y-4">
+        @for (feedback of pageData.content; track feedback.id) {
+        <li class="bg-surface border border-border rounded-xl p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-3">
+                    <span class="font-semibold text-text break-normal">{{ feedback.username }}</span>
+                    <app-star-rating [rating]="feedback.rating" />
+                </div>
+                <span class="text-xs text-muted break-normal">{{ feedback.updated_at | dateTime }}</span>
+            </div>
+
+            @if (feedback.comment) {
+            <p class="text-dim text-sm leading-relaxed">{{ feedback.comment }}</p>
+            }
+        </li>
+        }
+    </ul>
+
+    @if (pageData.totalPages > 1) {
+    <app-pagination (pageChange)="loadFeedbacks($event)" [currentPage]="page()" [totalPages]="pageData.totalPages"
+        [totalElements]="pageData.totalElements" />
+    }
+    }
+    }
+</section>
