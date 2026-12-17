@@ -113,6 +113,8 @@ public class BookingService {
                 .build();
 
         bookingRepository.save(book);
+
+        bookingProducer.publishRecommendationBookingEvent(book.getUserId(), book.getTravelId());
     }
 
     public Map<String, String> cancelBooking(final String travelId, final String userId) {
@@ -142,6 +144,7 @@ public class BookingService {
         redisTemplate.delete(redisKey);
 
         bookingProducer.publishBookingRefundEvent(booking.getPaymentId());
+        bookingProducer.publishRecommendationBookingCancelEvent(userId, travelId);
 
         return Map.of(
                 "message", "Booking cancled successfully.");
