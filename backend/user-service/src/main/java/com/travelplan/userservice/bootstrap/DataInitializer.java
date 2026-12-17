@@ -116,7 +116,8 @@ public class DataInitializer implements CommandLineRunner {
                 PrivilegeName.TRAVEL_READ,
                 PrivilegeName.MEDIA_READ,
                 PrivilegeName.BOOKING_CREATE,
-                PrivilegeName.PAYMENT_ORDER_CREATE);
+                PrivilegeName.PAYMENT_ORDER_CREATE,
+                PrivilegeName.FEEDBACK_CREATE);
 
         for (PrivilegeName privilegeName : travelerPrivilegeNames) {
             Privilege privilege = privileges.get(privilegeName);
