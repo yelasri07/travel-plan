@@ -22,6 +22,7 @@ public class TravelMapper {
                         .map(d -> DestinationOutput.builder()
                                 .id(d.getId())
                                 .location(d.getLocation())
+                                .country(d.getCountry())
                                 .description(d.getDescription())
                                 .accommodation(d.getAccommodation())
                                 .build())
