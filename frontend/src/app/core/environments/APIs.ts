@@ -27,5 +27,8 @@ export const APIS = {
     },
     booking: {
         book: `${url}/api/booking`
+    },
+    feedback: {
+        feedback: `${url}/api/feedback`
     }
 }
