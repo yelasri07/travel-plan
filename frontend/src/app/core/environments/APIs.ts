@@ -30,5 +30,8 @@ export const APIS = {
     },
     feedback: {
         feedback: `${url}/api/feedback`
+    },
+    recommendation: {
+        me: `${url}/api/recommendations/me`
     }
 }

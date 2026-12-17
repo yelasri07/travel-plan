@@ -1,15 +1,56 @@
-<div class="space-y-6 max-w-4xl mx-auto mt-20">
+<div class="space-y-6 max-w-4xl mx-auto mt-10 px-4">
+
+  <!-- Header -->
+  <div>
+    <h1 class="text-xl font-bold text-text break-normal">Recommended for you</h1>
+    <p class="text-sm text-dim break-normal">Based on the countries, prices and durations of your trips and your reviews</p>
+  </div>
+
+  <!-- Loading Skeletons -->
+  @if (loading()) {
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    @for (skeleton of [1, 2, 3, 4]; track skeleton) {
+    <div class="bg-surface border border-border rounded-2xl overflow-hidden animate-pulse">
+      <div class="h-48 bg-surface-high"></div>
+      <div class="p-5 space-y-3">
+        <div class="h-5 w-3/4 bg-surface-high rounded"></div>
+        <div class="h-4 w-full bg-surface-high rounded"></div>
+      </div>
+    </div>
+    }
+  </div>
+  }
+
+  <!-- Service not available (fallback) -->
+  @else if (failed()) {
+  <div class="flex flex-col items-center justify-center py-16 px-4 bg-surface rounded-xl border border-border text-center shadow-sm">
+    <h3 class="text-base font-semibold text-text mb-1 break-normal">Recommendations are not available right now</h3>
+    <p class="text-sm text-muted mb-4 break-normal">You can still open and book travels. Please try again later.</p>
+    <button type="button" (click)="loadRecommendations()"
+      class="py-2 px-6 bg-accent text-page rounded-sm cursor-pointer">
+      Try again
+    </button>
+  </div>
+  }
 
   <!-- Empty State Container -->
+  @else if (recommendations().length === 0) {
   <div class="flex flex-col items-center justify-center py-16 px-4 bg-surface rounded-xl border border-border text-center shadow-sm">
     <!-- SVG Icon Container -->
     <div class="w-16 h-16 bg-surface-high text-accent rounded-full flex items-center justify-center mb-4">
-      <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 fill-current" viewBox="0 0 24 24">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 fill-current" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M19 5v14H5V5h14m0-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 12H7v-2h10v2zm0-4H7v-2h10v2zm0-4H7V7h10v2z"/>
       </svg>
     </div>
 
     <!-- Empty State Message -->
-    <h3 class="text-base font-semibold text-text mb-1">Your feed is currently empty</h3>
+    <h3 class="text-base font-semibold text-text mb-1 break-normal">No recommendations yet</h3>
+    <p class="text-sm text-muted break-normal">There are no upcoming travels to recommend for now.</p>
   </div>
+  }
+
+  <!-- Recommended Travels -->
+  @else {
+  <app-travel-card [travels]="recommendations()" />
+  }
 </div>
