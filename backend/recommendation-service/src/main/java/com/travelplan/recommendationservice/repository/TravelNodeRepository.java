@@ -74,4 +74,47 @@ public interface TravelNodeRepository extends Neo4jRepository<TravelNode, String
             """)
     void saveRating(@Param("userId") String userId, @Param("travelId") String travelId, @Param("rating") int rating);
 
+    // personal recommendations:
+    // 1. take the travels the user booked (skip the ones rated 1 or 2 stars, no rating counts as 3)
+    // 2. find upcoming travels with the same country, price range or duration range
+    // 3. each shared feature adds the rating as points, the best score comes first
+    @Query("""
+            MATCH (u:User {id: $userId})-[:BOOKED]->(past:Travel)
+            OPTIONAL MATCH (u)-[r:RATED]->(past)
+            WITH u, past, coalesce(r.rating, 3) AS rating
+            WHERE rating >= 3
+            MATCH (past)-[:GOES_TO|HAS_PRICE|HAS_DURATION]->(feature)<-[:GOES_TO|HAS_PRICE|HAS_DURATION]-(rec:Travel)
+            WHERE rec.startDate > $minStartDate
+              AND rec.managerId <> $userId
+              AND NOT (u)-[:BOOKED]->(rec)
+            WITH rec, sum(rating) AS score
+            ORDER BY score DESC
+            LIMIT $limit
+            RETURN rec
+            """)
+    List<TravelNode> findRecommendedTravels(
+            @Param("userId") String userId,
+            @Param("minStartDate") long minStartDate,
+            @Param("limit") int limit);
+
+    // fallback for new users (no bookings yet):
+    // the most booked upcoming travels, then the ones whose manager has the best average rating
+    @Query("""
+            MATCH (t:Travel)
+            WHERE t.startDate > $minStartDate
+              AND t.managerId <> $userId
+              AND NOT EXISTS { MATCH (:User {id: $userId})-[:BOOKED]->(t) }
+            OPTIONAL MATCH (t)<-[b:BOOKED]-(:User)
+            WITH t, count(b) AS bookings
+            OPTIONAL MATCH (:User)-[r:RATED]->(:Travel {managerId: t.managerId})
+            WITH t, bookings, coalesce(avg(r.rating), 0) AS managerRating
+            ORDER BY bookings DESC, managerRating DESC
+            LIMIT $limit
+            RETURN t
+            """)
+    List<TravelNode> findPopularTravels(
+            @Param("userId") String userId,
+            @Param("minStartDate") long minStartDate,
+            @Param("limit") int limit);
+
 }
