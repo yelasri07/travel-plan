@@ -1,0 +1,113 @@
+<section class="mt-10 space-y-6" aria-labelledby="reviews-title">
+
+    <!-- Header + rating summary -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+            <h2 id="reviews-title" class="text-xl font-bold text-text break-normal">Reviews</h2>
+            <p class="text-sm text-dim break-normal">What travelers say about this trip</p>
+        </div>
+
+        @if (summary(); as s) {
+        <div class="flex items-center gap-2 bg-surface border border-border px-3 py-1.5 rounded-full self-start sm:self-auto">
+            <app-star-rating [rating]="s.average_rating" />
+            <span class="text-sm font-semibold text-text">{{ s.average_rating }}</span>
+            <span class="text-xs text-muted break-normal">
+                ({{ s.count }} {{ s.count === 1 ? 'review' : 'reviews' }})
+            </span>
+        </div>
+        }
+    </div>
+
+    <!-- Feedback Form (only for travelers who booked, after the travel ends) -->
+    @if (canGiveFeedback()) {
+    <form [formGroup]="feedbackForm" (ngSubmit)="onSubmit()"
+        class="bg-surface-high border border-border-subtle rounded-xl p-5 space-y-4">
+        <h3 class="font-semibold text-text break-normal">
+            {{ myFeedback() ? 'Edit your review' : 'How was your trip?' }}
+        </h3>
+
+        <!-- Clickable stars -->
+        <div class="flex items-center gap-1" role="group" aria-label="Choose a rating">
+            @for (star of stars; track star) {
+            <button type="button" (click)="selectRating(star)" [attr.aria-label]="star + ' stars'"
+                [attr.aria-pressed]="feedbackForm.controls.rating.value === star"
+                class="cursor-pointer p-0.5 rounded focus:outline-none focus:ring-2 focus:ring-accent">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"
+                    class="w-7 h-7 transition-colors"
+                    [class]="star <= (feedbackForm.controls.rating.value ?? 0) ? 'text-warning' : 'text-border'">
+                    <path
+                        d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                </svg>
+            </button>
+            }
+        </div>
+
+        <div>
+            <label for="feedback-comment" class="block text-xs font-medium text-dim mb-1">Comment</label>
+            <textarea id="feedback-comment" formControlName="comment" rows="3"
+                placeholder="Tell other travelers about your experience"
+                class="w-full px-3 py-1.5 resize-none border border-border rounded bg-surface text-text focus:ring-1 focus:ring-accent outline-none"></textarea>
+
+            @if (feedbackForm.controls.comment.invalid) {
+            <p class="text-danger text-xs mt-1">Max 1000 characters.</p>
+            }
+        </div>
+
+        <button type="submit" [disabled]="isSubmitting()"
+            class="py-2 px-6 bg-accent text-page rounded-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
+            @if (isSubmitting()) {
+            <span class="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
+            <span>Sending...</span>
+            } @else {
+            <span>{{ myFeedback() ? 'Update review' : 'Send review' }}</span>
+            }
+        </button>
+    </form>
+    }
+
+    <!-- Loading Skeletons -->
+    @if (loading()) {
+    <div class="space-y-4">
+        @for (skeleton of [1, 2]; track skeleton) {
+        <div class="bg-surface border border-border rounded-xl p-5 space-y-3 animate-pulse">
+            <div class="h-4 w-1/4 bg-surface-high rounded"></div>
+            <div class="h-4 w-full bg-surface-high rounded"></div>
+        </div>
+        }
+    </div>
+    } @else if (feedbacks(); as pageData) {
+
+    <!-- Empty State -->
+    @if (pageData.empty) {
+    <div class="bg-surface border border-border rounded-2xl p-8 text-center">
+        <h3 class="text-base font-semibold text-text break-normal">No reviews yet</h3>
+        <p class="mt-1 text-sm text-muted break-normal">Travelers can review this trip after it ends.</p>
+    </div>
+    } @else {
+
+    <!-- Reviews List -->
+    <ul class="space-y-4">
+        @for (feedback of pageData.content; track feedback.id) {
+        <li class="bg-surface border border-border rounded-xl p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-3">
+                    <span class="font-semibold text-text break-normal">{{ feedback.username }}</span>
+                    <app-star-rating [rating]="feedback.rating" />
+                </div>
+                <span class="text-xs text-muted break-normal">{{ feedback.updated_at | dateTime }}</span>
+            </div>
+
+            @if (feedback.comment) {
+            <p class="text-dim text-sm leading-relaxed">{{ feedback.comment }}</p>
+            }
+        </li>
+        }
+    </ul>
+
+    @if (pageData.totalPages > 1) {
+    <app-pagination (pageChange)="loadFeedbacks($event)" [currentPage]="page()" [totalPages]="pageData.totalPages"
+        [totalElements]="pageData.totalElements" />
+    }
+    }
+    }
+</section>

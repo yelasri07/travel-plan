@@ -9,9 +9,10 @@ import { ToastService } from '../../core/services/toast.service';
 import { Confirmable } from '../../shared/decorators/confirm.decorator';
 import { AuthService } from '../../core/services/auth.service';
 import { BookingTravelComponent } from "../../shared/components/booking-travel/booking-travel.component";
+import { TravelFeedbackComponent } from "../../shared/components/travel-feedback/travel-feedback.component";
 
 @Component({
-  imports: [NotFoundComponent, CommonModule, DurationDaysPipe, RouterLink, BookingTravelComponent],
+  imports: [NotFoundComponent, CommonModule, DurationDaysPipe, RouterLink, BookingTravelComponent, TravelFeedbackComponent],
   selector: 'app-travel',
   styleUrl: './travel.component.css',
   templateUrl: './travel.component.html',
