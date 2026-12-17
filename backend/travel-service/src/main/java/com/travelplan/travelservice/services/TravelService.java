@@ -61,6 +61,8 @@ public class TravelService {
         List<Destination> savedDestinations = destinationService.createDestinations(input.destinations(), savedTravel);
         List<Activity> savedActivities = activityService.creatActivities(input.activities(), savedTravel);
 
+        travelProducer.publishRecommendationTravelEvent(savedTravel, savedDestinations);
+
         return TravelMapper.toTravelOutput(savedTravel, savedDestinations, savedActivities);
     }
 
@@ -102,6 +104,7 @@ public class TravelService {
 
         travelRepository.delete(travel);
         travelProducer.publishRefundEvent(travelId);
+        travelProducer.publishRecommendationTravelDeletionEvent(travelId);
     }
 
     @Transactional
@@ -142,6 +145,8 @@ public class TravelService {
         List<Destination> savedDestinations = destinationService.createDestinations(input.destinations(),
                 updatedTravel);
         List<Activity> savedActivities = activityService.creatActivities(input.activities(), updatedTravel);
+
+        travelProducer.publishRecommendationTravelEvent(updatedTravel, savedDestinations);
 
         return TravelMapper.toTravelOutput(updatedTravel, savedDestinations, savedActivities);
     }

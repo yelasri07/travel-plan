@@ -10,6 +10,7 @@ SERVICES=(
     "payment-service"
     "booking-service"
     "feedback-service"
+    "recommendation-service"
 )
 
 # If arguments are provided, run only those services.
