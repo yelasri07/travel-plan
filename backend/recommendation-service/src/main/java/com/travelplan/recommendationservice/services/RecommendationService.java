@@ -3,6 +3,8 @@ package com.travelplan.recommendationservice.services;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -10,6 +12,9 @@ import org.springframework.stereotype.Service;
 import com.travelplan.recommendationservice.dto.EventDTO.BookingEvent;
 import com.travelplan.recommendationservice.dto.EventDTO.FeedbackEvent;
 import com.travelplan.recommendationservice.dto.EventDTO.TravelEvent;
+import com.travelplan.recommendationservice.dto.RecommendedTravel;
+import com.travelplan.recommendationservice.mapper.RecommendationMapper;
+import com.travelplan.recommendationservice.models.TravelNode;
 import com.travelplan.recommendationservice.repository.TravelNodeRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -18,7 +23,39 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class RecommendationService {
 
+    // how many travels the feed shows
+    public static final int RECOMMENDATIONS_COUNT = 6;
+
     private final TravelNodeRepository travelNodeRepository;
+
+    // personal travels first, then popular travels if we still have room
+    public List<RecommendedTravel> getRecommendations(final String userId) {
+        // bookings close 24 hours before departure, so we skip travels that start sooner
+        long minStartDate = Instant.now().plus(1, ChronoUnit.DAYS).toEpochMilli();
+
+        List<TravelNode> travels = new ArrayList<>(
+                travelNodeRepository.findRecommendedTravels(userId, minStartDate, RECOMMENDATIONS_COUNT));
+
+        if (travels.size() < RECOMMENDATIONS_COUNT) {
+            List<TravelNode> popularTravels = travelNodeRepository.findPopularTravels(
+                    userId, minStartDate, RECOMMENDATIONS_COUNT);
+
+            for (TravelNode popular : popularTravels) {
+                if (travels.size() >= RECOMMENDATIONS_COUNT) {
+                    break;
+                }
+                // do not add the same travel two times
+                boolean alreadyAdded = travels.stream().anyMatch(t -> t.getId().equals(popular.getId()));
+                if (!alreadyAdded) {
+                    travels.add(popular);
+                }
+            }
+        }
+
+        return travels.stream()
+                .map(RecommendationMapper::toRecommendedTravel)
+                .toList();
+    }
 
     public void saveTravel(final TravelEvent event) {
         List<String> countries = event.countries() == null ? List.of() : event.countries();
