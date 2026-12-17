@@ -263,6 +263,9 @@
                         <div class="flex flex-col md:flex-row items-start md:items-center justify-between mb-4 gap-3">
                             <h4 class="font-bold text-text text-base md:text-lg">
                                 {{ dest.location }}
+                                @if (dest.country) {
+                                <span class="text-dim font-medium">, {{ dest.country }}</span>
+                                }
                             </h4>
 
                             @if (dest.accommodation) {

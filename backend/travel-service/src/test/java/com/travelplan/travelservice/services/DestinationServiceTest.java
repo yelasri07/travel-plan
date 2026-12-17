@@ -1,6 +1,7 @@
 package com.travelplan.travelservice.services;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
@@ -16,6 +17,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.travelplan.travelservice.dto.TravelDTO.DestinationInput;
+import com.travelplan.travelservice.exception.BadRequestException;
 import com.travelplan.travelservice.models.Destination;
 import com.travelplan.travelservice.models.Travel;
 import com.travelplan.travelservice.repository.DestinationRepository;
@@ -38,8 +40,8 @@ class DestinationServiceTest {
                 .title("Trip to Japan")
                 .build();
 
-        DestinationInput input1 = new DestinationInput("Tokyo", "City exploring", "Hotel Ginza");
-        DestinationInput input2 = new DestinationInput("Kyoto", "Temples and shrines", "Ryokan Kyoto");
+        DestinationInput input1 = new DestinationInput("Tokyo", "Japan", "City exploring", "Hotel Ginza");
+        DestinationInput input2 = new DestinationInput("Kyoto", "Japan", "Temples and shrines", "Ryokan Kyoto");
         List<DestinationInput> destinationInputs = List.of(input1, input2);
 
         Destination savedDest1 = Destination.builder()
@@ -81,6 +83,21 @@ class DestinationServiceTest {
                     dests.get(1).getLocation().equals("Kyoto") &&
                     dests.get(1).getTravel().equals(travel);
         }));
+    }
+
+    @Test
+    @DisplayName("createDestinations should throw BadRequestException when country is not in the list")
+    void createDestinations_withUnknownCountry_shouldThrowBadRequest() {
+        // Arrange
+        Travel travel = Travel.builder().id("travel-1").build();
+        DestinationInput input = new DestinationInput("Atlantis city", "Atlantis", "Lost city", "Hotel");
+
+        // Act + Assert
+        assertThatThrownBy(() -> destinationService.createDestinations(List.of(input), travel))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessage("Unknown country: Atlantis");
+
+        verifyNoInteractions(destinationRepository);
     }
 
     @Test

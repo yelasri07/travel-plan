@@ -9,6 +9,7 @@ import { finalize } from 'rxjs';
 import { Activity, Destination, Travel } from '../../core/interfaces/travel.interface';
 import { NotFoundComponent } from '../../shared/components/not-found/not-found.component';
 import { AuthService } from '../../core/services/auth.service';
+import { COUNTRIES } from '../../core/constants/countries';
 
 @Component({
   selector: 'app-create-edit-travel',
@@ -29,6 +30,7 @@ export class CreateEditTravelComponent implements OnInit {
   selectedImages = signal<{ url: string; file: File }[]>([]);
   updatedTravelId = signal<string | null>(null);
   travelNotFound = signal<string | null>(null)
+  countries = COUNTRIES
 
   maxImages = 6;
   maxFileSize = 2 * 1024 * 1024; // 2MB in bytes
@@ -121,6 +123,7 @@ export class CreateEditTravelComponent implements OnInit {
 
       group.patchValue({
         location: destination.location,
+        country: destination.country ?? '',
         description: destination.description ?? '',
         accommodation: destination.accommodation ?? ''
       });
@@ -158,6 +161,7 @@ export class CreateEditTravelComponent implements OnInit {
   createDestinationGroup(): FormGroup {
     return new FormGroup({
       location: new FormControl('', [Validators.required, Validators.maxLength(50)]),
+      country: new FormControl('', [Validators.required]),
       description: new FormControl('', [Validators.maxLength(2000)]),
       accommodation: new FormControl('', [Validators.maxLength(30)])
     });
