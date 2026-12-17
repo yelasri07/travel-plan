@@ -188,6 +188,31 @@ services:
       retries: 5
       start_period: 10s
 
+  feedback-service:
+    build: ./backend/feedback-service
+    container_name: feedback_service
+    expose:
+      - 8087
+    environment:
+      - EUREKA_URL=http://discovery-service:8761/eureka/
+      - FEEDBACK_DB_URL=jdbc:postgresql://feedback-db:5432/feedback_db
+      - DB_USERNAME=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - INTERNAL_AUTH_SECRET=${INTERNAL_AUTH_SECRET}
+      - KAFKA_URL=kafka:9092
+    networks:
+      - feedback-net
+      - travel-shared-network
+    depends_on:
+      discovery-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8087/actuator/health"]
+      interval: 10s
+      timeout: 30s
+      retries: 5
+      start_period: 10s
+
 networks:
   user-net:
     driver: bridge
@@ -202,6 +227,10 @@ networks:
     external: true
 
   media-net:
+    driver: bridge
+    external: true
+
+  feedback-net:
     driver: bridge
     external: true
 
