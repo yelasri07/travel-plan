@@ -70,15 +70,19 @@ public class TravelDTO {
         @NotBlank(message = "Location is required") 
         @Size(max = 50, message = "Location must not exceed 50 characters") 
         String location,
-        
-        @Size(max = 2000, message = "Description must not exceed 2000 characters") 
+
+        @NotBlank(message = "Country is required")
+        String country,
+
+        @Size(max = 2000, message = "Description must not exceed 2000 characters")
         String description,
 
-        @Size(max = 30, message = "Accommodation must not exceed 30 characters") 
+        @Size(max = 30, message = "Accommodation must not exceed 30 characters")
         String accommodation
     ) {
         public DestinationInput {
             location = location == null ? "" : location.trim();
+            country = country == null ? "" : country.trim();
             description = description == null ? "" : description.trim();
             accommodation = accommodation == null ? "" : accommodation.trim();
         }
@@ -120,6 +124,7 @@ public class TravelDTO {
     public record DestinationOutput(
         String id,
         String location,
+        String country,
         String description,
         String accommodation
     ) {}

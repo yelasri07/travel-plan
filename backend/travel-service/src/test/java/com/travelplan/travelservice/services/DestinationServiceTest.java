@@ -38,8 +38,8 @@ class DestinationServiceTest {
                 .title("Trip to Japan")
                 .build();
 
-        DestinationInput input1 = new DestinationInput("Tokyo", "City exploring", "Hotel Ginza");
-        DestinationInput input2 = new DestinationInput("Kyoto", "Temples and shrines", "Ryokan Kyoto");
+        DestinationInput input1 = new DestinationInput("Tokyo", "Japan", "City exploring", "Hotel Ginza");
+        DestinationInput input2 = new DestinationInput("Kyoto", "Japan", "Temples and shrines", "Ryokan Kyoto");
         List<DestinationInput> destinationInputs = List.of(input1, input2);
 
         Destination savedDest1 = Destination.builder()
