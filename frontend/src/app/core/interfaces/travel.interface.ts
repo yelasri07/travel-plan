@@ -18,6 +18,7 @@ export interface Travel {
 export interface Destination {
     id: string,
     location: string,
+    country: string,
     description: string,
     accommodation: string
 }
