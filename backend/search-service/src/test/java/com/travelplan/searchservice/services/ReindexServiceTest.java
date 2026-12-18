@@ -90,6 +90,20 @@ class ReindexServiceTest {
     }
 
     @Test
+    @DisplayName("reindexAll should return 503 when travel-service answers with an error")
+    void reindexAll_whenTravelServiceReturnsError_shouldReturn503() {
+        // Arrange
+        when(travelClient.getTravels(anyInt(), anyInt(), anyString()))
+                .thenThrow(new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "boom"));
+
+        // Act + Assert
+        assertThatThrownBy(() -> reindexService.reindexAll())
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode())
+                        .isEqualTo(HttpStatus.SERVICE_UNAVAILABLE));
+    }
+
+    @Test
     @DisplayName("reindexAll should return 503 when travel-service cannot be reached")
     void reindexAll_whenTravelServiceFails_shouldReturn503() {
         // Arrange

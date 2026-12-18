@@ -57,7 +57,7 @@ public class ReindexService {
                 }
                 page++;
             }
-        } catch (FeignException e) {
+        } catch (FeignException | ResponseStatusException e) {
             log.error("Reindex failed while calling travel-service: {}", e.getMessage());
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
                     "travel-service is not available for reindexing");
