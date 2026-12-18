@@ -33,5 +33,9 @@ export const APIS = {
     },
     recommendation: {
         me: `${url}/api/recommendations/me`
+    },
+    search: {
+        search: `${url}/api/search`,
+        autocomplete: `${url}/api/search/autocomplete`
     }
 }
