@@ -61,7 +61,7 @@ public class TravelService {
         List<Destination> savedDestinations = destinationService.createDestinations(input.destinations(), savedTravel);
         List<Activity> savedActivities = activityService.creatActivities(input.activities(), savedTravel);
 
-        travelProducer.publishRecommendationTravelEvent(savedTravel, savedDestinations);
+        travelProducer.publishRecommendationTravelEvent(savedTravel, savedDestinations, savedActivities);
 
         return TravelMapper.toTravelOutput(savedTravel, savedDestinations, savedActivities);
     }
@@ -146,7 +146,7 @@ public class TravelService {
                 updatedTravel);
         List<Activity> savedActivities = activityService.creatActivities(input.activities(), updatedTravel);
 
-        travelProducer.publishRecommendationTravelEvent(updatedTravel, savedDestinations);
+        travelProducer.publishRecommendationTravelEvent(updatedTravel, savedDestinations, savedActivities);
 
         return TravelMapper.toTravelOutput(updatedTravel, savedDestinations, savedActivities);
     }
