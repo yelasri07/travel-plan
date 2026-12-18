@@ -80,8 +80,10 @@ public class TravelProducer {
         event.put("created_at", travel.getCreatedAt());
         event.put("updated_at", travel.getUpdatedAt());
 
+        // key = travel id, so all events of one travel go to the same partition in order
         kafkaTemplate.send(
                 RECOMMENDATION_TRAVEL_TOPIC,
+                travel.getId(),
                 jsonMapper.writeValueAsString(event));
     }
 
@@ -89,6 +91,7 @@ public class TravelProducer {
     public void publishRecommendationTravelDeletionEvent(String travelId) {
         kafkaTemplate.send(
                 RECOMMENDATION_TRAVEL_DELETION_TOPIC,
+                travelId,
                 travelId);
     }
 
