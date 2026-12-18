@@ -237,6 +237,28 @@ services:
       retries: 5
       start_period: 10s
 
+  search-service:
+    build: ./backend/search-service
+    container_name: search_service
+    expose:
+      - 8089
+    environment:
+      - EUREKA_URL=http://discovery-service:8761/eureka/
+      - ELASTICSEARCH_URL=http://elasticsearch:9200
+      - KAFKA_URL=kafka:9092
+    networks:
+      - search-net
+      - travel-shared-network
+    depends_on:
+      discovery-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8089/actuator/health"]
+      interval: 10s
+      timeout: 30s
+      retries: 5
+      start_period: 10s
+
 networks:
   user-net:
     driver: bridge
@@ -259,6 +281,10 @@ networks:
     external: true
 
   recommendation-net:
+    driver: bridge
+    external: true
+
+  search-net:
     driver: bridge
     external: true
 
