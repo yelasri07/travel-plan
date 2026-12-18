@@ -11,6 +11,7 @@ SERVICES=(
     "booking-service"
     "feedback-service"
     "recommendation-service"
+    "search-service"
 )
 
 # If arguments are provided, run only those services.
