@@ -1,0 +1,145 @@
+<div class="space-y-6 max-w-4xl mx-auto mt-10 px-4 pb-10">
+
+  <!-- Header -->
+  <div>
+    <h1 class="text-xl font-bold text-text break-normal">Search travels</h1>
+    <p class="text-sm text-dim break-normal">Find a trip by destination, activity, price or departure date</p>
+  </div>
+
+  <!-- Search & Filters -->
+  <form (submit)="onSubmit($event)" novalidate
+    class="bg-surface border border-border rounded-2xl p-4 md:p-5 space-y-4 shadow-sm">
+
+    <!-- Autocomplete Combobox -->
+    <div class="relative" (focusout)="onSearchBoxFocusOut($event)">
+      <label for="search-input" class="block text-sm font-medium text-text mb-1.5">Destination, country or trip</label>
+      <div class="flex gap-2">
+        <input id="search-input" type="text" role="combobox" aria-autocomplete="list" aria-controls="search-suggestions"
+          [attr.aria-expanded]="suggestionsOpen()"
+          [attr.aria-activedescendant]="activeSuggestion() >= 0 ? 'search-suggestion-' + activeSuggestion() : null"
+          autocomplete="off" placeholder="Try Japan or Kyoto" [value]="query()"
+          (input)="onQueryInput($any($event.target).value)" (keydown)="onQueryKeydown($event)"
+          class="w-full px-3 py-2.5 bg-page border border-border rounded-lg text-sm text-text placeholder:text-muted focus:outline-none focus:border-accent" />
+        <button type="submit"
+          class="px-5 py-2.5 bg-accent hover:bg-accent-hover text-white text-sm font-medium rounded-lg cursor-pointer shrink-0">
+          Search
+        </button>
+      </div>
+
+      @if (suggestionsOpen() && suggestions().length > 0) {
+      <ul id="search-suggestions" role="listbox" aria-label="Search suggestions"
+        class="absolute left-0 right-0 z-30 mt-1 bg-surface border border-border rounded-lg shadow-lg overflow-hidden">
+        @for (suggestion of suggestions(); track suggestion; let i = $index) {
+        <li [id]="'search-suggestion-' + i" role="option" [attr.aria-selected]="i === activeSuggestion()"
+          (mousedown)="$event.preventDefault()" (click)="selectSuggestion(suggestion)"
+          [class]="i === activeSuggestion()
+            ? 'px-4 py-2 text-sm bg-surface-high text-text cursor-pointer'
+            : 'px-4 py-2 text-sm text-dim hover:bg-surface-high hover:text-text cursor-pointer'">
+          {{ suggestion }}
+        </li>
+        }
+      </ul>
+      }
+    </div>
+
+    <!-- Filters -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <div>
+        <label for="search-country" class="block text-xs font-medium text-dim mb-1">Country</label>
+        <select id="search-country" [value]="country()" (change)="onCountryChange($any($event.target).value)"
+          class="w-full px-3 py-2 bg-page border border-border rounded-lg text-sm text-text focus:outline-none focus:border-accent">
+          <option value="">All countries</option>
+          @for (countryName of countries; track countryName) {
+          <option [value]="countryName" [selected]="countryName === country()">{{ countryName }}</option>
+          }
+        </select>
+      </div>
+
+      <div>
+        <label for="search-min-price" class="block text-xs font-medium text-dim mb-1">Min price ($)</label>
+        <input id="search-min-price" type="number" min="0" step="0.01" placeholder="0"
+          [value]="minPrice() ?? ''" (input)="onMinPriceInput($event)"
+          class="w-full px-3 py-2 bg-page border border-border rounded-lg text-sm text-text placeholder:text-muted focus:outline-none focus:border-accent" />
+      </div>
+
+      <div>
+        <label for="search-max-price" class="block text-xs font-medium text-dim mb-1">Max price ($)</label>
+        <input id="search-max-price" type="number" min="0" step="0.01" placeholder="Any"
+          [value]="maxPrice() ?? ''" (input)="onMaxPriceInput($event)"
+          class="w-full px-3 py-2 bg-page border border-border rounded-lg text-sm text-text placeholder:text-muted focus:outline-none focus:border-accent" />
+      </div>
+
+      <div>
+        <label for="search-start-date" class="block text-xs font-medium text-dim mb-1">Starts after</label>
+        <input id="search-start-date" type="date" [value]="startDate()" (change)="onStartDateChange($event)"
+          class="w-full px-3 py-2 bg-page border border-border rounded-lg text-sm text-text focus:outline-none focus:border-accent" />
+      </div>
+
+      <div>
+        <label for="search-end-date" class="block text-xs font-medium text-dim mb-1">Starts before</label>
+        <input id="search-end-date" type="date" [value]="endDate()" (change)="onEndDateChange($event)"
+          class="w-full px-3 py-2 bg-page border border-border rounded-lg text-sm text-text focus:outline-none focus:border-accent" />
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between gap-2">
+      <button type="button" (click)="clearSearch()"
+        class="text-sm text-dim hover:text-text cursor-pointer transition-colors">Clear search</button>
+      <p class="text-xs text-muted">Press Enter or Search to apply the filters</p>
+    </div>
+  </form>
+
+  <!-- Loading Skeletons -->
+  @if (loading()) {
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    @for (skeleton of [1, 2, 3, 4]; track skeleton) {
+    <div class="bg-surface border border-border rounded-2xl overflow-hidden animate-pulse">
+      <div class="h-48 bg-surface-high"></div>
+      <div class="p-5 space-y-3">
+        <div class="h-5 w-3/4 bg-surface-high rounded"></div>
+        <div class="h-4 w-full bg-surface-high rounded"></div>
+      </div>
+    </div>
+    }
+  </div>
+  }
+
+  <!-- Service not available (fallback) -->
+  @else if (failed()) {
+  <div class="flex flex-col items-center justify-center py-16 px-4 bg-surface rounded-xl border border-border text-center shadow-sm">
+    <h3 class="text-base font-semibold text-text mb-1 break-normal">Search is not available right now</h3>
+    <p class="text-sm text-muted mb-4 break-normal">You can still browse and book travels. Please try again later.</p>
+    <button type="button" (click)="retry()" class="py-2 px-6 bg-accent text-page rounded-sm cursor-pointer">
+      Try again
+    </button>
+  </div>
+  }
+
+  <!-- Empty State -->
+  @else if (results().length === 0) {
+  <div class="flex flex-col items-center justify-center py-16 px-4 bg-surface rounded-xl border border-border text-center shadow-sm">
+    <div class="w-16 h-16 bg-surface-high text-accent rounded-full flex items-center justify-center mb-4">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+        aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+      </svg>
+    </div>
+    <h3 class="text-base font-semibold text-text mb-1 break-normal">No travels found</h3>
+    <p class="text-sm text-muted break-normal">Try another destination or clear the filters.</p>
+  </div>
+  }
+
+  <!-- Results -->
+  @else {
+  <div>
+    <p class="text-sm text-muted mb-3">{{ totalElements() }} travels found</p>
+    <app-travel-card [travels]="results()" />
+  </div>
+
+  @if (totalPages() > 1) {
+  <app-pagination [currentPage]="page()" [totalPages]="totalPages()" [totalElements]="totalElements()"
+    (pageChange)="onPageChange($event)" />
+  }
+  }
+</div>

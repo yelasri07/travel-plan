@@ -13,6 +13,10 @@ export const mainRoutes: Routes = [
         loadComponent: () => import('../../features/feed/feed.component').then(m => m.FeedComponent)
     },
     {
+        path: 'search',
+        loadComponent: () => import('../../features/search/search.component').then(m => m.SearchComponent)
+    },
+    {
         path: 'dashboard',
         canActivate: [adminGuard],
         loadComponent: () => import('../../features/dashboard/dashboard.component').then(m => m.DashboardComponent),
