@@ -15,6 +15,7 @@ import ssl
 import subprocess
 import urllib.error
 import urllib.request
+from datetime import datetime, timedelta, timezone
 
 # ---------------------------------------------------------------------------
 # Settings
@@ -145,9 +146,95 @@ def create_users():
     return users
 
 
+# ---------------------------------------------------------------------------
+# 2. Travels
+# ---------------------------------------------------------------------------
+
+# start_in_days < 0 means the travel is already finished (past)
+# price ranges:    CHEAP < 500$, MEDIUM 500$ - 1500$, EXPENSIVE > 1500$
+# duration ranges: SHORT 1-3 days, MEDIUM 4-7 days, LONG 8+ days
+TRAVELS = [
+    # past travels (for bookings and feedbacks)
+    {"key": "P1", "title": "Tokyo Lights", "manager": "demo_manager_sara", "location": "Tokyo", "country": "Japan", "price": 1800, "days": 10, "start_in_days": -60},
+    {"key": "P2", "title": "Bangkok Street Food", "manager": "demo_manager_sara", "location": "Bangkok", "country": "Thailand", "price": 1200, "days": 6, "start_in_days": -45},
+    {"key": "P3", "title": "Paris Weekend", "manager": "demo_manager_omar", "location": "Paris", "country": "France", "price": 350, "days": 3, "start_in_days": -40},
+    {"key": "P4", "title": "Barcelona Beaches", "manager": "demo_manager_omar", "location": "Barcelona", "country": "Spain", "price": 450, "days": 3, "start_in_days": -30},
+    {"key": "P5", "title": "Rome History Tour", "manager": "demo_manager_omar", "location": "Rome", "country": "Italy", "price": 900, "days": 5, "start_in_days": -20},
+
+    # upcoming travels (they can be recommended)
+    {"key": "U1", "title": "Kyoto Temples", "manager": "demo_manager_sara", "location": "Kyoto", "country": "Japan", "price": 2000, "days": 10, "start_in_days": 30},
+    {"key": "U2", "title": "Seoul and Busan", "manager": "demo_manager_sara", "location": "Seoul", "country": "South Korea", "price": 1700, "days": 9, "start_in_days": 40},
+    {"key": "U3", "title": "Bali Retreat", "manager": "demo_manager_sara", "location": "Bali", "country": "Indonesia", "price": 1600, "days": 12, "start_in_days": 50},
+    {"key": "U4", "title": "Chiang Mai Adventure", "manager": "demo_manager_sara", "location": "Chiang Mai", "country": "Thailand", "price": 1100, "days": 6, "start_in_days": 35},
+    {"key": "U5", "title": "Lisbon Weekend", "manager": "demo_manager_omar", "location": "Lisbon", "country": "Portugal", "price": 300, "days": 3, "start_in_days": 20},
+    {"key": "U6", "title": "Madrid Tapas", "manager": "demo_manager_omar", "location": "Madrid", "country": "Spain", "price": 400, "days": 2, "start_in_days": 25},
+    {"key": "U7", "title": "Nice and Monaco", "manager": "demo_manager_omar", "location": "Nice", "country": "France", "price": 480, "days": 3, "start_in_days": 45},
+    {"key": "U8", "title": "Morocco Desert", "manager": "demo_manager_omar", "location": "Merzouga", "country": "Morocco", "price": 700, "days": 5, "start_in_days": 60},
+    {"key": "U9", "title": "Greek Islands", "manager": "demo_manager_omar", "location": "Santorini", "country": "Greece", "price": 1300, "days": 8, "start_in_days": 70},
+]
+
+
+def make_dates(start_in_days, days):
+    """Returns (start, end) as ISO texts like 2027-01-10T10:00:00Z."""
+    today = datetime.now(timezone.utc).replace(hour=10, minute=0, second=0, microsecond=0)
+    start = today + timedelta(days=start_in_days)
+    end = start + timedelta(days=days)
+    return start.strftime("%Y-%m-%dT%H:%M:%SZ"), end.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def find_travel_by_title(manager, title):
+    """Returns the id of the manager's travel with this title, or None."""
+    status, answer = api_request("GET", "/api/travels/users/" + manager["id"] + "?size=100", manager["token"])
+    for travel in answer["content"]:
+        if travel["title"] == title:
+            return travel["id"]
+    return None
+
+
+def create_travel(travel, manager):
+    """Creates the travel with the API and returns its id."""
+    travel_id = find_travel_by_title(manager, travel["title"])
+    if travel_id is not None:
+        return travel_id
+
+    # the API only accepts future dates, so a past travel is created in the future first
+    # (move_travels_to_past() changes its dates later)
+    start_in_days = travel["start_in_days"]
+    if start_in_days < 0:
+        start_in_days = 10
+    start, end = make_dates(start_in_days, travel["days"])
+
+    status, answer = api_request("POST", "/api/travels", manager["token"], {
+        "title": travel["title"],
+        "description": "Demo travel: " + str(travel["days"]) + " days in " + travel["location"] + ", " + travel["country"] + ".",
+        "start_date": start,
+        "end_date": end,
+        "transportation_details": "Flight and local transport included.",
+        "price": travel["price"],
+        "destinations": [{
+            "location": travel["location"],
+            "country": travel["country"],
+            "description": "Visit the best places of " + travel["location"] + ".",
+            "accommodation": "Hotel",
+        }],
+        "activities": [{"title": "City tour", "description": "Discover the city with a local guide."}],
+        "media_ids": [],
+    })
+    if status != 201:
+        raise Exception("Create travel failed for " + travel["title"] + ": " + str(answer))
+    return answer["id"]
+
+
+def create_travels(users):
+    for travel in TRAVELS:
+        travel["id"] = create_travel(travel, users[travel["manager"]])
+    print("Travels ready:", len(TRAVELS))
+
+
 def main():
     print("Demo data: starting...")
     users = create_users()
+    create_travels(users)
 
 
 if __name__ == "__main__":
