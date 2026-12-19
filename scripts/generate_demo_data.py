@@ -182,6 +182,10 @@ def make_dates(start_in_days, days):
     return start.strftime("%Y-%m-%dT%H:%M:%SZ"), end.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def make_description(travel):
+    return "Demo travel: " + str(travel["days"]) + " days in " + travel["location"] + ", " + travel["country"] + "."
+
+
 def find_travel_by_title(manager, title):
     """Returns the id of the manager's travel with this title, or None."""
     status, answer = api_request("GET", "/api/travels/users/" + manager["id"] + "?size=100", manager["token"])
@@ -206,7 +210,7 @@ def create_travel(travel, manager):
 
     status, answer = api_request("POST", "/api/travels", manager["token"], {
         "title": travel["title"],
-        "description": "Demo travel: " + str(travel["days"]) + " days in " + travel["location"] + ", " + travel["country"] + ".",
+        "description": make_description(travel),
         "start_date": start,
         "end_date": end,
         "transportation_details": "Flight and local transport included.",
@@ -231,10 +235,40 @@ def create_travels(users):
     print("Travels ready:", len(TRAVELS))
 
 
+def move_travels_to_past(users):
+    """Changes the dates of the past travels in the database and in Neo4j."""
+    for travel in TRAVELS:
+        if travel["start_in_days"] >= 0:
+            continue
+
+        start, end = make_dates(travel["start_in_days"], travel["days"])
+
+        # 1. travel-service database
+        run_sql("travel_db", "travel_db",
+                "UPDATE travel SET start_date = '" + start + "', end_date = '" + end + "'"
+                + " WHERE id = '" + travel["id"] + "'")
+
+        # 2. recommendation-service (Neo4j): same message as travel-service sends on update
+        event = {
+            "id": travel["id"],
+            "title": travel["title"],
+            "description": make_description(travel),
+            "price": travel["price"],
+            "start_date": start,
+            "end_date": end,
+            "user_id": users[travel["manager"]]["id"],
+            "countries": [travel["country"]],
+            "media_url": [],
+        }
+        send_kafka_message("recommendation-travel-events", json.dumps(event))
+    print("Past travels moved to the past")
+
+
 def main():
     print("Demo data: starting...")
     users = create_users()
     create_travels(users)
+    move_travels_to_past(users)
 
 
 if __name__ == "__main__":
