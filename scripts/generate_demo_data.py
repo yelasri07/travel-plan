@@ -329,12 +329,45 @@ def create_bookings(users):
     print("Bookings ready:", len(BOOKINGS))
 
 
+# ---------------------------------------------------------------------------
+# 4. Feedbacks
+# ---------------------------------------------------------------------------
+
+# (traveler, travel key, rating, comment) - only for finished travels the traveler booked
+FEEDBACKS = [
+    ("demo_alice", "P1", 5, "Amazing trip, Japan is wonderful!"),
+    ("demo_alice", "P2", 4, "Great food and a very good guide."),
+    ("demo_alice", "P3", 1, "Too short and too simple for me."),
+    ("demo_bob", "P3", 5, "Perfect weekend in Paris!"),
+    ("demo_bob", "P4", 5, "Cheap and fun, great beaches."),
+    ("demo_bob", "P5", 2, "Nice city, but too expensive for me."),
+    ("demo_chris", "P1", 4, "Very nice, a bit tiring."),
+    ("demo_chris", "P4", 3, "OK, but too crowded."),
+    ("demo_dina", "P2", 5, "Best food trip ever!"),
+    ("demo_dina", "P5", 4, "Rome is beautiful."),
+]
+
+
+def create_feedbacks(users):
+    for username, key, rating, comment in FEEDBACKS:
+        travel = get_travel(key)
+        # the API creates the feedback, or updates it if it already exists
+        status, answer = api_request("POST", "/api/feedback/travels/" + travel["id"], users[username]["token"], {
+            "rating": rating,
+            "comment": comment,
+        })
+        if status != 200:
+            raise Exception("Feedback failed for " + username + " on " + travel["title"] + ": " + str(answer))
+    print("Feedbacks ready:", len(FEEDBACKS))
+
+
 def main():
     print("Demo data: starting...")
     users = create_users()
     create_travels(users)
     move_travels_to_past(users)
     create_bookings(users)
+    create_feedbacks(users)
 
 
 if __name__ == "__main__":
