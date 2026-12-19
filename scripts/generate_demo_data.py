@@ -369,6 +369,13 @@ def main():
     create_bookings(users)
     create_feedbacks(users)
 
+    print()
+    print("Done! Open " + BASE_URL + " and log in with one of these users:")
+    print("  managers: " + ", ".join(MANAGERS))
+    print("  travelers: " + ", ".join(TRAVELERS))
+    print("  password for all: " + DEMO_PASSWORD)
+    print("Try demo_alice, demo_bob and demo_emma on the Feed page to compare recommendations.")
+
 
 if __name__ == "__main__":
     main()
