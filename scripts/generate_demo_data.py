@@ -13,6 +13,7 @@ It only uses the Python standard library (nothing to install).
 import json
 import ssl
 import subprocess
+import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -87,16 +88,21 @@ def run_sql(container, database, sql):
     )
 
 
-def send_kafka_message(topic, message, type_header=None):
+def send_kafka_message(topic, message, is_map_of_strings=False):
     """Sends one message to a Kafka topic, using the tool inside the kafka container."""
     command = ["docker", "exec", "-i", "kafka", "/opt/kafka/bin/kafka-console-producer.sh",
                "--bootstrap-server", "localhost:9092", "--topic", topic]
     line = message
 
-    # some services read JSON with type information in a Kafka header
-    if type_header is not None:
+    # booking-service reads the JSON as a Map<String, String>:
+    # Spring Kafka needs the map type, the key type and the value type in Kafka headers
+    # (the same headers the Spring JsonSerializer of payment-service adds)
+    if is_map_of_strings:
         command += ["--property", "parse.headers=true"]
-        line = "__TypeId__:" + type_header + "\t" + message
+        headers = ("__TypeId__:java.util.HashMap,"
+                   "__KeyTypeId__:java.lang.String,"
+                   "__ContentTypeId__:java.lang.String")
+        line = headers + "\t" + message
 
     subprocess.run(command, input=line + "\n", text=True, check=True, capture_output=True)
 
@@ -264,11 +270,71 @@ def move_travels_to_past(users):
     print("Past travels moved to the past")
 
 
+# ---------------------------------------------------------------------------
+# 3. Bookings
+# ---------------------------------------------------------------------------
+
+# (traveler, travel key)
+BOOKINGS = [
+    # past trips
+    ("demo_alice", "P1"), ("demo_alice", "P2"), ("demo_alice", "P3"),
+    ("demo_bob", "P3"), ("demo_bob", "P4"), ("demo_bob", "P5"),
+    ("demo_chris", "P1"), ("demo_chris", "P4"),
+    ("demo_dina", "P2"), ("demo_dina", "P5"),
+    # upcoming trips: they make "Morocco Desert" and "Greek Islands" popular
+    ("demo_chris", "U8"), ("demo_dina", "U8"), ("demo_chris", "U9"),
+]
+
+
+def get_travel(key):
+    for travel in TRAVELS:
+        if travel["key"] == key:
+            return travel
+    raise Exception("Unknown travel key: " + key)
+
+
+def get_booking_status(user, travel_id):
+    status, answer = api_request("POST", "/api/booking/travels/" + travel_id + "/check", user["token"])
+    return answer["status"]
+
+
+def create_booking(user, travel):
+    """Creates a COMPLETED booking without PayPal.
+
+    We send the same Kafka message that payment-service sends after a real payment,
+    so booking-service saves the booking and tells the recommendation-service.
+    """
+    if get_booking_status(user, travel["id"]) == "COMPLETED":
+        return
+
+    event = {
+        "price": str(travel["price"]),
+        "travel_id": travel["id"],
+        "user_id": user["id"],
+        "payment_id": "demo-payment-" + travel["id"][:8] + "-" + user["id"][:8],
+    }
+    send_kafka_message("booking-events", json.dumps(event), is_map_of_strings=True)
+
+    # wait until booking-service has saved it (max 20 seconds)
+    for second in range(20):
+        if get_booking_status(user, travel["id"]) == "COMPLETED":
+            return
+        time.sleep(1)
+    raise Exception("Booking was not saved: " + travel["title"])
+
+
+def create_bookings(users):
+    for username, key in BOOKINGS:
+        create_booking(users[username], get_travel(key))
+    print("Bookings ready:", len(BOOKINGS))
+
+
 def main():
     print("Demo data: starting...")
     users = create_users()
     create_travels(users)
     move_travels_to_past(users)
+    create_bookings(users)
 
 
 if __name__ == "__main__":
