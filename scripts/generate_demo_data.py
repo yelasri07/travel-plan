@@ -233,19 +233,57 @@ def upload_photo(manager, photo):
 
 
 def find_travel_by_title(manager, title):
-    """Returns the id of the manager's travel with this title, or None."""
+    """Returns the manager's travel with this title (as the API gives it), or None."""
     status, answer = api_request("GET", "/api/travels/users/" + manager["id"] + "?size=100", manager["token"])
     for travel in answer["content"]:
         if travel["title"] == title:
-            return travel["id"]
+            return travel
     return None
 
 
+def send_travel_event(travel, manager, start, end):
+    """Tells recommendation-service (Neo4j) about the travel.
+
+    It is the same message travel-service sends when a travel is created or updated.
+    """
+    event = {
+        "id": travel["id"],
+        "title": travel["title"],
+        "description": make_description(travel),
+        "price": travel["price"],
+        "start_date": start,
+        "end_date": end,
+        "user_id": manager["id"],
+        "countries": [travel["country"]],
+        "media_url": travel["media_url"],
+    }
+    send_kafka_message("recommendation-travel-events", json.dumps(event))
+
+
+def add_photo_to_old_travel(travel, old_travel, manager):
+    """Gives a photo to a travel made by an older version of this script (it had no photo).
+
+    The API cannot update a finished travel, so we change the database directly,
+    then we send the travel to Neo4j.
+    """
+    photo = upload_photo(manager, download_photo(travel["photo_page"]))
+    travel["media_url"] = [photo["url"]]
+
+    run_sql("travel_db", "travel_db",
+            "UPDATE travel SET media_url = ARRAY['" + photo["url"] + "']"
+            + " WHERE id = '" + travel["id"] + "'")
+    send_travel_event(travel, manager, old_travel["start_date"], old_travel["end_date"])
+
+
 def create_travel(travel, manager):
-    """Creates the travel with the API and returns its id."""
-    travel_id = find_travel_by_title(manager, travel["title"])
-    if travel_id is not None:
-        return travel_id
+    """Creates the travel (with one photo) with the API and saves its id and photo in travel."""
+    old_travel = find_travel_by_title(manager, travel["title"])
+    if old_travel is not None:
+        travel["id"] = old_travel["id"]
+        travel["media_url"] = old_travel["media_url"]
+        if len(travel["media_url"]) == 0:
+            add_photo_to_old_travel(travel, old_travel, manager)
+        return
 
     # the API only accepts future dates, so a past travel is created in the future first
     # (move_travels_to_past() changes its dates later)
@@ -253,6 +291,8 @@ def create_travel(travel, manager):
     if start_in_days < 0:
         start_in_days = 10
     start, end = make_dates(start_in_days, travel["days"])
+
+    photo = upload_photo(manager, download_photo(travel["photo_page"]))
 
     status, answer = api_request("POST", "/api/travels", manager["token"], {
         "title": travel["title"],
@@ -268,16 +308,17 @@ def create_travel(travel, manager):
             "accommodation": "Hotel",
         }],
         "activities": [{"title": "City tour", "description": "Discover the city with a local guide."}],
-        "media_ids": [],
+        "media_ids": [photo["id"]],
     })
     if status != 201:
         raise Exception("Create travel failed for " + travel["title"] + ": " + str(answer))
-    return answer["id"]
+    travel["id"] = answer["id"]
+    travel["media_url"] = answer["media_url"]
 
 
 def create_travels(users):
     for travel in TRAVELS:
-        travel["id"] = create_travel(travel, users[travel["manager"]])
+        create_travel(travel, users[travel["manager"]])
     print("Travels ready:", len(TRAVELS))
 
 
@@ -294,19 +335,8 @@ def move_travels_to_past(users):
                 "UPDATE travel SET start_date = '" + start + "', end_date = '" + end + "'"
                 + " WHERE id = '" + travel["id"] + "'")
 
-        # 2. recommendation-service (Neo4j): same message as travel-service sends on update
-        event = {
-            "id": travel["id"],
-            "title": travel["title"],
-            "description": make_description(travel),
-            "price": travel["price"],
-            "start_date": start,
-            "end_date": end,
-            "user_id": users[travel["manager"]]["id"],
-            "countries": [travel["country"]],
-            "media_url": [],
-        }
-        send_kafka_message("recommendation-travel-events", json.dumps(event))
+        # 2. recommendation-service (Neo4j)
+        send_travel_event(travel, users[travel["manager"]], start, end)
     print("Past travels moved to the past")
 
 
@@ -369,9 +399,9 @@ def create_bookings(users):
     print("Bookings ready:", len(BOOKINGS))
 
 
-# ---------------------------------------------------------------------------
+# ------------------------------------------------------------------------------------------
 # 4. Feedbacks
-# ---------------------------------------------------------------------------
+# ------------------------------------------------------------------------------------------
 
 # (traveler, travel key, rating, comment) - only for finished travels the traveler booked
 FEEDBACKS = [
