@@ -100,8 +100,54 @@ def send_kafka_message(topic, message, type_header=None):
     subprocess.run(command, input=line + "\n", text=True, check=True, capture_output=True)
 
 
+# ---------------------------------------------------------------------------
+# 1. Users
+# ---------------------------------------------------------------------------
+
+MANAGERS = ["demo_manager_sara", "demo_manager_omar"]
+
+# alice: likes long and expensive trips in Asia
+# bob:   likes short and cheap trips in Europe
+# chris, dina: other travelers (they make some travels popular)
+# emma:  a new traveler with no trips (she gets the "popular" recommendations)
+TRAVELERS = ["demo_alice", "demo_bob", "demo_chris", "demo_dina", "demo_emma"]
+
+
+def create_user(username, role):
+    """Registers the user (if needed), then logs in. Returns {"id", "token"}."""
+    status, answer = api_request("POST", "/api/auth/register", body={
+        "username": username,
+        "email": username + "@demo.com",
+        "password": DEMO_PASSWORD,
+        "role": role,
+    })
+    # 409 = the user already exists, that is OK
+    if status not in (200, 201, 409):
+        raise Exception("Register failed for " + username + ": " + str(answer))
+
+    status, answer = api_request("POST", "/api/auth/login", body={
+        "username": username,
+        "password": DEMO_PASSWORD,
+    })
+    if status != 200:
+        raise Exception("Login failed for " + username + ": " + str(answer))
+
+    return {"id": answer["id"], "token": answer["token"]}
+
+
+def create_users():
+    users = {}
+    for username in MANAGERS:
+        users[username] = create_user(username, "TRAVEL_MANAGER")
+    for username in TRAVELERS:
+        users[username] = create_user(username, "TRAVELER")
+    print("Users ready:", len(users))
+    return users
+
+
 def main():
     print("Demo data: starting...")
+    users = create_users()
 
 
 if __name__ == "__main__":
