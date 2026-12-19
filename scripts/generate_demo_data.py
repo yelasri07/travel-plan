@@ -210,6 +210,28 @@ def download_photo(page):
         return response.read()
 
 
+def upload_photo(manager, photo):
+    """Uploads the photo with media-service (it saves it in Cloudinary). Returns {"id", "url"}."""
+    # a file upload is sent as "multipart/form-data":
+    # the parts of the body are separated by a boundary text
+    boundary = "demo-photo-boundary"
+    body = ("--" + boundary + "\r\n"
+            + 'Content-Disposition: form-data; name="media_files"; filename="photo.jpg"\r\n'
+            + "Content-Type: image/jpeg\r\n"
+            + "\r\n").encode("utf-8")
+    body += photo
+    body += ("\r\n--" + boundary + "--\r\n").encode("utf-8")
+
+    request = urllib.request.Request(BASE_URL + "/api/media", data=body, method="POST")
+    request.add_header("Content-Type", "multipart/form-data; boundary=" + boundary)
+    request.add_header("Authorization", "Bearer " + manager["token"])
+
+    with urllib.request.urlopen(request, context=SSL_CONTEXT) as response:
+        answer = json.loads(response.read().decode("utf-8"))
+    # media-service answers with a list (one item per file)
+    return answer[0]
+
+
 def find_travel_by_title(manager, title):
     """Returns the id of the manager's travel with this title, or None."""
     status, answer = api_request("GET", "/api/travels/users/" + manager["id"] + "?size=100", manager["token"])
