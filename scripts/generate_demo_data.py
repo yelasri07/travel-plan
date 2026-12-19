@@ -159,24 +159,25 @@ def create_users():
 # start_in_days < 0 means the travel is already finished (past)
 # price ranges:    CHEAP < 500$, MEDIUM 500$ - 1500$, EXPENSIVE > 1500$
 # duration ranges: SHORT 1-3 days, MEDIUM 4-7 days, LONG 8+ days
+# photo_page:      the English Wikipedia page we take the travel photo from
 TRAVELS = [
     # past travels (for bookings and feedbacks)
-    {"key": "P1", "title": "Tokyo Lights", "manager": "demo_manager_sara", "location": "Tokyo", "country": "Japan", "price": 1800, "days": 10, "start_in_days": -60},
-    {"key": "P2", "title": "Bangkok Street Food", "manager": "demo_manager_sara", "location": "Bangkok", "country": "Thailand", "price": 1200, "days": 6, "start_in_days": -45},
-    {"key": "P3", "title": "Paris Weekend", "manager": "demo_manager_omar", "location": "Paris", "country": "France", "price": 350, "days": 3, "start_in_days": -40},
-    {"key": "P4", "title": "Barcelona Beaches", "manager": "demo_manager_omar", "location": "Barcelona", "country": "Spain", "price": 450, "days": 3, "start_in_days": -30},
-    {"key": "P5", "title": "Rome History Tour", "manager": "demo_manager_omar", "location": "Rome", "country": "Italy", "price": 900, "days": 5, "start_in_days": -20},
+    {"key": "P1", "title": "Tokyo Lights", "manager": "demo_manager_sara", "location": "Tokyo", "country": "Japan", "price": 1800, "days": 10, "start_in_days": -60, "photo_page": "Tokyo"},
+    {"key": "P2", "title": "Bangkok Street Food", "manager": "demo_manager_sara", "location": "Bangkok", "country": "Thailand", "price": 1200, "days": 6, "start_in_days": -45, "photo_page": "Bangkok"},
+    {"key": "P3", "title": "Paris Weekend", "manager": "demo_manager_omar", "location": "Paris", "country": "France", "price": 350, "days": 3, "start_in_days": -40, "photo_page": "Paris"},
+    {"key": "P4", "title": "Barcelona Beaches", "manager": "demo_manager_omar", "location": "Barcelona", "country": "Spain", "price": 450, "days": 3, "start_in_days": -30, "photo_page": "Barcelona"},
+    {"key": "P5", "title": "Rome History Tour", "manager": "demo_manager_omar", "location": "Rome", "country": "Italy", "price": 900, "days": 5, "start_in_days": -20, "photo_page": "Rome"},
 
     # upcoming travels (they can be recommended)
-    {"key": "U1", "title": "Kyoto Temples", "manager": "demo_manager_sara", "location": "Kyoto", "country": "Japan", "price": 2000, "days": 10, "start_in_days": 30},
-    {"key": "U2", "title": "Seoul and Busan", "manager": "demo_manager_sara", "location": "Seoul", "country": "South Korea", "price": 1700, "days": 9, "start_in_days": 40},
-    {"key": "U3", "title": "Bali Retreat", "manager": "demo_manager_sara", "location": "Bali", "country": "Indonesia", "price": 1600, "days": 12, "start_in_days": 50},
-    {"key": "U4", "title": "Chiang Mai Adventure", "manager": "demo_manager_sara", "location": "Chiang Mai", "country": "Thailand", "price": 1100, "days": 6, "start_in_days": 35},
-    {"key": "U5", "title": "Lisbon Weekend", "manager": "demo_manager_omar", "location": "Lisbon", "country": "Portugal", "price": 300, "days": 3, "start_in_days": 20},
-    {"key": "U6", "title": "Madrid Tapas", "manager": "demo_manager_omar", "location": "Madrid", "country": "Spain", "price": 400, "days": 2, "start_in_days": 25},
-    {"key": "U7", "title": "Nice and Monaco", "manager": "demo_manager_omar", "location": "Nice", "country": "France", "price": 480, "days": 3, "start_in_days": 45},
-    {"key": "U8", "title": "Morocco Desert", "manager": "demo_manager_omar", "location": "Merzouga", "country": "Morocco", "price": 700, "days": 5, "start_in_days": 60},
-    {"key": "U9", "title": "Greek Islands", "manager": "demo_manager_omar", "location": "Santorini", "country": "Greece", "price": 1300, "days": 8, "start_in_days": 70},
+    {"key": "U1", "title": "Kyoto Temples", "manager": "demo_manager_sara", "location": "Kyoto", "country": "Japan", "price": 2000, "days": 10, "start_in_days": 30, "photo_page": "Kyoto"},
+    {"key": "U2", "title": "Seoul and Busan", "manager": "demo_manager_sara", "location": "Seoul", "country": "South Korea", "price": 1700, "days": 9, "start_in_days": 40, "photo_page": "Seoul"},
+    {"key": "U3", "title": "Bali Retreat", "manager": "demo_manager_sara", "location": "Bali", "country": "Indonesia", "price": 1600, "days": 12, "start_in_days": 50, "photo_page": "Ubud"},
+    {"key": "U4", "title": "Chiang Mai Adventure", "manager": "demo_manager_sara", "location": "Chiang Mai", "country": "Thailand", "price": 1100, "days": 6, "start_in_days": 35, "photo_page": "Chiang_Mai"},
+    {"key": "U5", "title": "Lisbon Weekend", "manager": "demo_manager_omar", "location": "Lisbon", "country": "Portugal", "price": 300, "days": 3, "start_in_days": 20, "photo_page": "Lisbon"},
+    {"key": "U6", "title": "Madrid Tapas", "manager": "demo_manager_omar", "location": "Madrid", "country": "Spain", "price": 400, "days": 2, "start_in_days": 25, "photo_page": "Madrid"},
+    {"key": "U7", "title": "Nice and Monaco", "manager": "demo_manager_omar", "location": "Nice", "country": "France", "price": 480, "days": 3, "start_in_days": 45, "photo_page": "Nice"},
+    {"key": "U8", "title": "Morocco Desert", "manager": "demo_manager_omar", "location": "Merzouga", "country": "Morocco", "price": 700, "days": 5, "start_in_days": 60, "photo_page": "Merzouga"},
+    {"key": "U9", "title": "Greek Islands", "manager": "demo_manager_omar", "location": "Santorini", "country": "Greece", "price": 1300, "days": 8, "start_in_days": 70, "photo_page": "Oia,_Greece"},
 ]
 
 
@@ -190,6 +191,23 @@ def make_dates(start_in_days, days):
 
 def make_description(travel):
     return "Demo travel: " + str(travel["days"]) + " days in " + travel["location"] + ", " + travel["country"] + "."
+
+
+def download_photo(page):
+    """Downloads the main photo of an English Wikipedia page. Returns the image bytes."""
+    # Wikipedia asks us to send a User-Agent with our script name
+    request = urllib.request.Request("https://en.wikipedia.org/api/rest_v1/page/summary/" + page)
+    request.add_header("User-Agent", "travel-plan-demo-script")
+    with urllib.request.urlopen(request) as response:
+        summary = json.loads(response.read().decode("utf-8"))
+
+    # the summary gives a small photo (330 px wide), we ask for a bigger one (1280 px)
+    photo_url = summary["thumbnail"]["source"].replace("330px-", "1280px-")
+
+    request = urllib.request.Request(photo_url)
+    request.add_header("User-Agent", "travel-plan-demo-script")
+    with urllib.request.urlopen(request) as response:
+        return response.read()
 
 
 def find_travel_by_title(manager, title):
