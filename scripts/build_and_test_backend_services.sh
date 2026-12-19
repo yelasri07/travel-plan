@@ -11,6 +11,7 @@ SERVICES=(
     "user-service"
     "feedback-service"
     "recommendation-service"
+    "search-service"
 )
 
 if [ "$#" -eq 0 ]; then
