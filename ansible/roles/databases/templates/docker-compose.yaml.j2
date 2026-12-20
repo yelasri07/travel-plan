@@ -194,6 +194,27 @@ services:
       - travel-shared-network
     restart: unless-stopped
 
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.4.5
+    container_name: elasticsearch
+    restart: always
+    expose:
+      - 9200
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    networks:
+      - search-net
+
 networks:
   user-net:
     driver: bridge
@@ -223,6 +244,10 @@ networks:
     driver: bridge
     external: true
 
+  search-net:
+    driver: bridge
+    external: true
+
   travel-shared-network:
     driver: bridge
     external: true
@@ -237,3 +262,4 @@ volumes:
   neo4j_data:
   redis-data:
   kafka-data:
+  elasticsearch_data:
