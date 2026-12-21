@@ -7,6 +7,8 @@ import static org.mockito.Mockito.*;
 
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Map;
 import java.util.Optional;
 
@@ -23,6 +25,7 @@ import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.travel_plan.booking_service.dto.TravelDTO;
 import com.travel_plan.booking_service.kafka.BookingProducer;
 import com.travel_plan.booking_service.models.Booking;
 import com.travel_plan.booking_service.models.enums.BookingStatus;
@@ -242,5 +245,76 @@ class BookingServiceTest {
         // Assert
         verify(bookingRepository).delete(oldBooking);
         verify(bookingRepository).save(any(Booking.class));
+    }
+
+    // ---------------------------------------------------------------
+    // cancelBooking
+    // ---------------------------------------------------------------
+
+    // a completed booking of user-1 for travel-1
+    private Booking completedBooking() {
+        return Booking.builder()
+                .travelId("travel-1")
+                .userId("user-1")
+                .paymentId("payment-1")
+                .status(BookingStatus.COMPLETED)
+                .build();
+    }
+
+    // a travel of manager-1 that starts in "days" days
+    private TravelDTO travelStartingIn(int days) {
+        Instant startDate = Instant.now().plus(days, ChronoUnit.DAYS);
+        return new TravelDTO("travel-1", new BigDecimal("500"), startDate, "manager-1");
+    }
+
+    @Test
+    @DisplayName("cancelBooking should cancel the booking, free the seat and ask for a refund")
+    void cancelBooking_moreThan3DaysBefore_shouldCancelBooking() {
+        // Arrange
+        Booking booking = completedBooking();
+        when(bookingRepository.findByTravelIdAndUserId("travel-1", "user-1")).thenReturn(Optional.of(booking));
+        when(travelClient.getById("travel-1", "")).thenReturn(travelStartingIn(10));
+
+        // Act
+        bookingService.cancelBooking("travel-1", "user-1");
+
+        // Assert
+        assertThat(booking.getStatus()).isEqualTo(BookingStatus.CANCLED);
+        verify(bookingRepository).save(booking);
+        verify(redisTemplate).delete("seat:travel-1:manager-1:user-1");
+        verify(bookingProducer).publishBookingRefundEvent("payment-1");
+        verify(bookingProducer).publishRecommendationBookingCancelEvent("user-1", "travel-1");
+    }
+
+    @Test
+    @DisplayName("cancelBooking should throw BAD_REQUEST less than 3 days before the travel")
+    void cancelBooking_lessThan3DaysBefore_shouldThrowBadRequest() {
+        // Arrange
+        when(bookingRepository.findByTravelIdAndUserId("travel-1", "user-1")).thenReturn(Optional.of(completedBooking()));
+        when(travelClient.getById("travel-1", "")).thenReturn(travelStartingIn(2));
+
+        // Act + Assert
+        assertThatThrownBy(() -> bookingService.cancelBooking("travel-1", "user-1"))
+                .isInstanceOf(ResponseStatusException.class)
+                .extracting(e -> ((ResponseStatusException) e).getStatusCode())
+                .isEqualTo(HttpStatus.BAD_REQUEST);
+
+        verify(bookingRepository, never()).save(any());
+        verifyNoInteractions(bookingProducer);
+    }
+
+    @Test
+    @DisplayName("cancelBooking should throw NOT_FOUND when the user has no booking")
+    void cancelBooking_noBooking_shouldThrowNotFound() {
+        // Arrange
+        when(bookingRepository.findByTravelIdAndUserId("travel-1", "user-1")).thenReturn(Optional.empty());
+
+        // Act + Assert
+        assertThatThrownBy(() -> bookingService.cancelBooking("travel-1", "user-1"))
+                .isInstanceOf(ResponseStatusException.class)
+                .extracting(e -> ((ResponseStatusException) e).getStatusCode())
+                .isEqualTo(HttpStatus.NOT_FOUND);
+
+        verifyNoInteractions(travelClient, bookingProducer);
     }
 }
