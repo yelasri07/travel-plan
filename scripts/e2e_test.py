@@ -197,6 +197,23 @@ def test_recommendations(traveler):
     check("traveler gets a list of recommendations", status == 200 and isinstance(answer, list), answer)
 
 
+# ---------------------------------------------------------------------------
+# 5. Delete
+# ---------------------------------------------------------------------------
+
+
+def test_delete(manager, travel_id, travel_to_delete_id):
+    # the first travel has a pending booking, so it cannot be deleted
+    status, answer = api_request("DELETE", "/api/travels/" + travel_id, manager["token"])
+    check("manager cannot delete a booked travel (409)", status == 409, status)
+
+    status, answer = api_request("DELETE", "/api/travels/" + travel_to_delete_id, manager["token"])
+    check("manager deletes a travel with no booking", status in (200, 204), answer)
+
+    status, answer = api_request("GET", "/api/travels/" + travel_to_delete_id, manager["token"])
+    check("the deleted travel is not found (404)", status == 404, status)
+
+
 def main():
     print("E2E test: starting (run " + RUN_ID + ")")
 
@@ -219,6 +236,9 @@ def main():
     print("4. Feedback and recommendations")
     test_feedback(traveler, travel_id)
     test_recommendations(traveler)
+
+    print("5. Delete")
+    test_delete(manager, travel_id, travel_to_delete_id)
 
     print()
     print("Result: " + str(passed) + " passed, " + str(failed) + " failed")
