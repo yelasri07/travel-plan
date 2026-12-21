@@ -17,18 +17,14 @@ services:
       start_period: 10s
 
   frontend:
-    build:
-      context: ./frontend
-      args:
-        API_URL: ""
-        PAYPAL_CLIENT_ID: ${PAYPAL_CLIENT_ID:-}
+    build: ./frontend
     container_name: frontend
     expose:
       - 443
     ports:
       - "8080:443"
     healthcheck:
-      test: ["CMD", "curl", "-fk", "https://localhost/"]
+      test: ["CMD", "curl", "-f", "http://localhost:80/"]
       interval: 10s
       timeout: 30s
       retries: 5

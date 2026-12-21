@@ -1,6 +1,0 @@
-node_modules
-dist
-.angular
-coverage
-npm-debug.log
-src/app/core/environments/environment.ts

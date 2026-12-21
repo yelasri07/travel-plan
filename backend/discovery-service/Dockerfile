@@ -1,17 +1,22 @@
-# syntax=docker/dockerfile:1
-
 # =========================================================================
 # Stage 1: Build and compile the application
 # =========================================================================
 FROM maven:3.9.6-eclipse-temurin-21 AS builder
 
+# Set the working directory inside the container
 WORKDIR /build
 
+# Copy only the dependency configuration files first to leverage Docker caching
 COPY pom.xml .
+
+# Download dependencies (this layer is cached unless pom.xml changes)
+RUN mvn dependency:go-offline -B
+
+# Copy the actual application source code
 COPY src ./src
 
-RUN --mount=type=cache,id=maven-repo,target=/root/.m2/repository \
-    mvn clean package -DskipTests
+# Compile and package the application without running tests
+RUN mvn clean package -DskipTests
 
 # =========================================================================
 # Stage 2: Minimal runtime environment for production
@@ -24,8 +29,11 @@ USER appuser
 
 WORKDIR /app
 
-EXPOSE 8761
+# Expose the application port (adjust to match your app config)
+EXPOSE 8080
 
+# Copy the compiled JAR file from the builder stage
 COPY --from=builder /build/target/*.jar app.jar
 
+# Define the command to execute your application
 ENTRYPOINT ["java", "-jar", "app.jar"]

@@ -43,7 +43,6 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 
-certs/*
-!certs/.gitkeep
+certs
 
 environment.ts
