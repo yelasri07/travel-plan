@@ -1,9 +1,11 @@
 package com.travel_plan.booking_service.services;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+import java.time.Duration;
 import java.util.Map;
 
 import org.junit.jupiter.api.DisplayName;
@@ -14,6 +16,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.redis.core.Cursor;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.ValueOperations;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.travel_plan.booking_service.kafka.BookingProducer;
 import com.travel_plan.booking_service.models.enums.BookingStatus;
@@ -38,6 +43,10 @@ class BookingServiceTest {
     // the result of a Redis "scan" (the list of keys found)
     @Mock
     private Cursor<String> cursor;
+
+    // used to save a value in Redis (redisTemplate.opsForValue())
+    @Mock
+    private ValueOperations<String, String> valueOperations;
 
     @InjectMocks
     private BookingService bookingService;
@@ -91,5 +100,91 @@ class BookingServiceTest {
 
         // Assert
         assertThat(result.get("status")).isEqualTo("");
+    }
+
+    // ---------------------------------------------------------------
+    // createTempBooking
+    // ---------------------------------------------------------------
+
+    // the answer of travel-service when the seat is free
+    private Map<String, String> travelAnswer(String managerId) {
+        return Map.of(
+                "message", "Travel seat reserved successfully",
+                "travel_id", "travel-1",
+                "travel_user_id", managerId,
+                "travel_price", "500");
+    }
+
+    // the user has no booking yet (not in the database, not in Redis)
+    private void userHasNoBooking() {
+        when(bookingRepository.existsByTravelIdAndUserIdAndStatus("travel-1", "user-1", BookingStatus.COMPLETED))
+                .thenReturn(false);
+        when(redisTemplate.scan(any())).thenReturn(cursor);
+        when(cursor.hasNext()).thenReturn(false);
+    }
+
+    @Test
+    @DisplayName("createTempBooking should save the seat in Redis for 15 minutes")
+    void createTempBooking_validBooking_shouldSaveSeatInRedis() {
+        // Arrange
+        userHasNoBooking();
+        when(travelClient.verifyAndReserveTravel("travel-1")).thenReturn(travelAnswer("manager-1"));
+        when(redisTemplate.opsForValue()).thenReturn(valueOperations);
+
+        // Act
+        Map<String, String> result = bookingService.createTempBooking("travel-1", "user-1");
+
+        // Assert
+        assertThat(result.get("travel_id")).isEqualTo("travel-1");
+        verify(valueOperations).set("seat:travel-1:manager-1:user-1", "500", Duration.ofMinutes(15));
+    }
+
+    @Test
+    @DisplayName("createTempBooking should throw CONFLICT when the user already booked the travel")
+    void createTempBooking_alreadyBooked_shouldThrowConflict() {
+        // Arrange
+        when(bookingRepository.existsByTravelIdAndUserIdAndStatus("travel-1", "user-1", BookingStatus.COMPLETED))
+                .thenReturn(true);
+
+        // Act + Assert
+        assertThatThrownBy(() -> bookingService.createTempBooking("travel-1", "user-1"))
+                .isInstanceOf(ResponseStatusException.class)
+                .extracting(e -> ((ResponseStatusException) e).getStatusCode())
+                .isEqualTo(HttpStatus.CONFLICT);
+
+        verifyNoInteractions(travelClient);
+    }
+
+    @Test
+    @DisplayName("createTempBooking should throw FORBIDDEN when the user books their own travel")
+    void createTempBooking_ownTravel_shouldThrowForbidden() {
+        // Arrange
+        userHasNoBooking();
+        when(travelClient.verifyAndReserveTravel("travel-1")).thenReturn(travelAnswer("user-1"));
+
+        // Act + Assert
+        assertThatThrownBy(() -> bookingService.createTempBooking("travel-1", "user-1"))
+                .isInstanceOf(ResponseStatusException.class)
+                .extracting(e -> ((ResponseStatusException) e).getStatusCode())
+                .isEqualTo(HttpStatus.FORBIDDEN);
+
+        verify(redisTemplate, never()).opsForValue();
+    }
+
+    @Test
+    @DisplayName("createTempBooking should throw BAD_REQUEST when the reservations are closed")
+    void createTempBooking_reservationsClosed_shouldThrowBadRequest() {
+        // Arrange
+        userHasNoBooking();
+        when(travelClient.verifyAndReserveTravel("travel-1"))
+                .thenThrow(new ResponseStatusException(HttpStatus.BAD_REQUEST));
+
+        // Act + Assert
+        assertThatThrownBy(() -> bookingService.createTempBooking("travel-1", "user-1"))
+                .isInstanceOf(ResponseStatusException.class)
+                .extracting(e -> ((ResponseStatusException) e).getStatusCode())
+                .isEqualTo(HttpStatus.BAD_REQUEST);
+
+        verify(redisTemplate, never()).opsForValue();
     }
 }
