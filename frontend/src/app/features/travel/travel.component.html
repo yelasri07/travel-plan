@@ -342,7 +342,10 @@
             <span class="font-bold">{{t.price}}$</span>
         </div>
 
+        <!-- nobody can book their own travel -->
+        @if (t.user_id != currentUser?.id) {
         <app-booking-travel [travelId]="t.id!" [managerId]="t.user_id" />
+        }
 
         <app-travel-feedback [travelId]="t.id" [endDate]="t.end_date" />
     </section>
