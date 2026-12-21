@@ -155,6 +155,26 @@ def test_travels(manager, traveler):
     return travel_id, answer["id"]
 
 
+# ---------------------------------------------------------------------------
+# 3. Booking
+# ---------------------------------------------------------------------------
+
+
+def test_booking(manager, traveler, travel_id):
+    # we stop before PayPal: the booking stays PENDING (a seat is kept for 15 minutes)
+    status, answer = api_request("POST", "/api/booking/travels/" + travel_id, traveler["token"])
+    check("traveler books the travel", status == 201, answer)
+
+    status, answer = api_request("POST", "/api/booking/travels/" + travel_id + "/check", traveler["token"])
+    check("booking status is PENDING", status == 200 and answer["status"] == "PENDING", answer)
+
+    status, answer = api_request("POST", "/api/booking/travels/" + travel_id, traveler["token"])
+    check("traveler cannot book the same travel two times (409)", status == 409, status)
+
+    status, answer = api_request("POST", "/api/booking/travels/" + travel_id, manager["token"])
+    check("manager cannot book their own travel (403)", status == 403, status)
+
+
 def main():
     print("E2E test: starting (run " + RUN_ID + ")")
 
@@ -170,6 +190,9 @@ def main():
     if travel_id is None or travel_to_delete_id is None:
         print("Cannot continue without travels.")
         sys.exit(1)
+
+    print("3. Booking")
+    test_booking(manager, traveler, travel_id)
 
     print()
     print("Result: " + str(passed) + " passed, " + str(failed) + " failed")
