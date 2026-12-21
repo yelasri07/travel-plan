@@ -110,6 +110,51 @@ def create_user(username, role):
     return {"id": answer["id"], "token": answer["token"]}
 
 
+# ---------------------------------------------------------------------------
+# 2. Travels
+# ---------------------------------------------------------------------------
+
+
+def make_travel(title, start_in_days):
+    """Returns the JSON body to create a travel of 5 days."""
+    today = datetime.now(timezone.utc).replace(microsecond=0)
+    start = today + timedelta(days=start_in_days)
+    end = start + timedelta(days=5)
+    return {
+        "title": title,
+        "description": "Travel made by the e2e test.",
+        "start_date": start.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "end_date": end.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "transportation_details": "Flight",
+        "price": 800,
+        "destinations": [{"location": "Rabat", "country": "Morocco", "description": "", "accommodation": "Hotel"}],
+        "activities": [{"title": "City tour", "description": "Visit the city."}],
+        "media_ids": [],
+    }
+
+
+def test_travels(manager, traveler):
+    """Creates 2 travels and returns their ids (or None)."""
+    status, answer = api_request("POST", "/api/travels", manager["token"], make_travel("E2E Rabat " + RUN_ID, 30))
+    check("manager creates a travel", status == 201, answer)
+    if status != 201:
+        return None, None
+    travel_id = answer["id"]
+
+    status, answer = api_request("GET", "/api/travels/" + travel_id, traveler["token"])
+    check("traveler reads the travel", status == 200 and answer["title"] == "E2E Rabat " + RUN_ID, answer)
+
+    status, answer = api_request("POST", "/api/travels", traveler["token"], make_travel("E2E not allowed", 30))
+    check("traveler cannot create a travel (403)", status == 403, status)
+
+    # a second travel with no booking, we delete it at the end
+    status, answer = api_request("POST", "/api/travels", manager["token"], make_travel("E2E to delete " + RUN_ID, 40))
+    check("manager creates a second travel", status == 201, answer)
+    if status != 201:
+        return travel_id, None
+    return travel_id, answer["id"]
+
+
 def main():
     print("E2E test: starting (run " + RUN_ID + ")")
 
@@ -118,6 +163,12 @@ def main():
     traveler = create_user("e2e_traveler_" + RUN_ID, "TRAVELER")
     if manager is None or traveler is None:
         print("Cannot continue without users.")
+        sys.exit(1)
+
+    print("2. Travels")
+    travel_id, travel_to_delete_id = test_travels(manager, traveler)
+    if travel_id is None or travel_to_delete_id is None:
+        print("Cannot continue without travels.")
         sys.exit(1)
 
     print()
