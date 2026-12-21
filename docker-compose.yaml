@@ -280,6 +280,10 @@ networks:
     driver: bridge
     external: true
 
+  booking-net:
+    driver: bridge
+    external: true
+
   recommendation-net:
     driver: bridge
     external: true

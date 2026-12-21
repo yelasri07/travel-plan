@@ -9,6 +9,7 @@ SERVICES=(
     "payment-service"
     "travel-service"
     "user-service"
+    "booking-service"
     "feedback-service"
     "recommendation-service"
     "search-service"
