@@ -5,12 +5,15 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.Map;
+import java.util.Optional;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -21,6 +24,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.travel_plan.booking_service.kafka.BookingProducer;
+import com.travel_plan.booking_service.models.Booking;
 import com.travel_plan.booking_service.models.enums.BookingStatus;
 import com.travel_plan.booking_service.repository.BookingRepository;
 import com.travel_plan.booking_service.restApi.TravelClient;
@@ -186,5 +190,57 @@ class BookingServiceTest {
                 .isEqualTo(HttpStatus.BAD_REQUEST);
 
         verify(redisTemplate, never()).opsForValue();
+    }
+
+    // ---------------------------------------------------------------
+    // createCompletedBooking
+    // ---------------------------------------------------------------
+
+    // the message payment-service sends after a successful payment
+    private Map<String, String> paymentMessage() {
+        return Map.of(
+                "price", "500",
+                "travel_id", "travel-1",
+                "user_id", "user-1",
+                "payment_id", "payment-1");
+    }
+
+    @Test
+    @DisplayName("createCompletedBooking should save a COMPLETED booking and tell the recommendation-service")
+    void createCompletedBooking_newBooking_shouldSaveCompletedBooking() {
+        // Arrange
+        when(bookingRepository.findByTravelIdAndUserId("travel-1", "user-1")).thenReturn(Optional.empty());
+
+        // Act
+        bookingService.createCompletedBooking(paymentMessage());
+
+        // Assert: we "catch" the booking given to save() to check its fields
+        ArgumentCaptor<Booking> captor = ArgumentCaptor.forClass(Booking.class);
+        verify(bookingRepository).save(captor.capture());
+        Booking saved = captor.getValue();
+
+        assertThat(saved.getStatus()).isEqualTo(BookingStatus.COMPLETED);
+        assertThat(saved.getPrice()).isEqualTo(new BigDecimal("500"));
+        assertThat(saved.getPaymentId()).isEqualTo("payment-1");
+        verify(bookingProducer).publishRecommendationBookingEvent("user-1", "travel-1");
+    }
+
+    @Test
+    @DisplayName("createCompletedBooking should delete the old canceled booking first")
+    void createCompletedBooking_oldCanceledBooking_shouldDeleteIt() {
+        // Arrange
+        Booking oldBooking = Booking.builder()
+                .travelId("travel-1")
+                .userId("user-1")
+                .status(BookingStatus.CANCLED)
+                .build();
+        when(bookingRepository.findByTravelIdAndUserId("travel-1", "user-1")).thenReturn(Optional.of(oldBooking));
+
+        // Act
+        bookingService.createCompletedBooking(paymentMessage());
+
+        // Assert
+        verify(bookingRepository).delete(oldBooking);
+        verify(bookingRepository).save(any(Booking.class));
     }
 }
