@@ -175,6 +175,28 @@ def test_booking(manager, traveler, travel_id):
     check("manager cannot book their own travel (403)", status == 403, status)
 
 
+# ---------------------------------------------------------------------------
+# 4. Feedback and recommendations
+# ---------------------------------------------------------------------------
+
+
+def test_feedback(traveler, travel_id):
+    # the travel is not finished yet, so a feedback is not allowed
+    status, answer = api_request("POST", "/api/feedback/travels/" + travel_id, traveler["token"], {
+        "rating": 5,
+        "comment": "Great!",
+    })
+    check("traveler cannot give feedback before the travel ends (400)", status == 400, status)
+
+    status, answer = api_request("GET", "/api/feedback/travels/" + travel_id + "/summary", traveler["token"])
+    check("read the rating summary of the travel", status == 200, answer)
+
+
+def test_recommendations(traveler):
+    status, answer = api_request("GET", "/api/recommendations/me", traveler["token"])
+    check("traveler gets a list of recommendations", status == 200 and isinstance(answer, list), answer)
+
+
 def main():
     print("E2E test: starting (run " + RUN_ID + ")")
 
@@ -193,6 +215,10 @@ def main():
 
     print("3. Booking")
     test_booking(manager, traveler, travel_id)
+
+    print("4. Feedback and recommendations")
+    test_feedback(traveler, travel_id)
+    test_recommendations(traveler)
 
     print()
     print("Result: " + str(passed) + " passed, " + str(failed) + " failed")
