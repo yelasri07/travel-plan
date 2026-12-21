@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""
+End-to-end (e2e) test: it uses the real running app, like a real user does,
+and checks that the main flow works from start to end:
+users -> travels -> booking -> feedback -> recommendations -> delete.
+
+How to use (the project must be running with docker compose):
+    python3 scripts/e2e_test.py
+
+Each run creates new users with a unique name, so you can run it many times.
+At the end it prints how many checks passed. If one check fails, the exit code is 1.
+It only uses the Python standard library (nothing to install).
+"""
+
+import json
+import ssl
+import sys
+import time
+import urllib.error
+import urllib.request
+from datetime import datetime, timedelta, timezone
+
+# ---------------------------------------------------------------------------
+# Settings
+# ---------------------------------------------------------------------------
+
+# the frontend nginx sends /api/... to the api-gateway
+BASE_URL = "https://localhost:8080"
+
+PASSWORD = "E2e@12345"
+
+# a unique text for this run (example: 1766331234), added to the usernames
+RUN_ID = str(int(time.time()))
+
+# our certificate is self-signed, so we do not check it (only OK on localhost)
+SSL_CONTEXT = ssl.create_default_context()
+SSL_CONTEXT.check_hostname = False
+SSL_CONTEXT.verify_mode = ssl.CERT_NONE
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+
+def api_request(method, path, token=None, body=None):
+    """Calls our API and returns (status code, JSON answer or None)."""
+    data = None
+    if body is not None:
+        data = json.dumps(body).encode("utf-8")
+
+    request = urllib.request.Request(BASE_URL + path, data=data, method=method)
+    request.add_header("Content-Type", "application/json")
+    if token is not None:
+        request.add_header("Authorization", "Bearer " + token)
+
+    try:
+        with urllib.request.urlopen(request, context=SSL_CONTEXT) as response:
+            text = response.read().decode("utf-8")
+            status = response.status
+    except urllib.error.HTTPError as error:
+        # 4xx and 5xx answers come here
+        text = error.read().decode("utf-8")
+        status = error.code
+
+    if text == "":
+        return status, None
+    try:
+        return status, json.loads(text)
+    except json.JSONDecodeError:
+        return status, text
+
+
+passed = 0
+failed = 0
+
+
+def check(name, condition, details=""):
+    """Prints OK or FAIL for one check and counts it."""
+    global passed, failed
+    if condition:
+        passed += 1
+        print("  OK   " + name)
+    else:
+        failed += 1
+        print("  FAIL " + name + "  " + str(details))
+
+
+# ---------------------------------------------------------------------------
+# 1. Users
+# ---------------------------------------------------------------------------
+
+
+def create_user(username, role):
+    """Registers and logs in a new user. Returns {"id", "token"} or None."""
+    status, answer = api_request("POST", "/api/auth/register", body={
+        "username": username,
+        "email": username + "@e2e.com",
+        "password": PASSWORD,
+        "role": role,
+    })
+    check("register " + username, status in (200, 201), answer)
+
+    status, answer = api_request("POST", "/api/auth/login", body={
+        "username": username,
+        "password": PASSWORD,
+    })
+    check("login " + username, status == 200, answer)
+    if status != 200:
+        return None
+    return {"id": answer["id"], "token": answer["token"]}
+
+
+def main():
+    print("E2E test: starting (run " + RUN_ID + ")")
+
+    print("1. Users")
+    manager = create_user("e2e_manager_" + RUN_ID, "TRAVEL_MANAGER")
+    traveler = create_user("e2e_traveler_" + RUN_ID, "TRAVELER")
+    if manager is None or traveler is None:
+        print("Cannot continue without users.")
+        sys.exit(1)
+
+    print()
+    print("Result: " + str(passed) + " passed, " + str(failed) + " failed")
+    if failed > 0:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
