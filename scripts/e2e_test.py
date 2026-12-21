@@ -7,6 +7,9 @@ users -> travels -> booking -> feedback -> recommendations -> delete.
 How to use (the project must be running with docker compose):
     python3 scripts/e2e_test.py
 
+After "docker compose up", wait about 1 minute before running it:
+the services need some time to register in Eureka (before that, the API answers 503).
+
 Each run creates new users with a unique name, so you can run it many times.
 At the end it prints how many checks passed. If one check fails, the exit code is 1.
 It only uses the Python standard library (nothing to install).
