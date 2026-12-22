@@ -243,6 +243,29 @@ class PaymentServiceTest {
     }
 
     @Test
+    @DisplayName("hasWithdrawablePayments should be true when a finished travel is not paid out")
+    void hasWithdrawablePayments_moneyLeft_shouldReturnTrue() {
+        // Arrange
+        when(paymentRepository.findByManagerIdAndPayoutIsNullAndStatus("manager-1", PaymentStatus.COMPLETED))
+                .thenReturn(List.of(payment("travel-1", "100.00", PaymentStatus.COMPLETED)));
+        when(travelClient.getTravelByIds(List.of("travel-1"))).thenReturn(List.of("travel-1"));
+
+        // Act & Assert
+        assertThat(paymentService.hasWithdrawablePayments("manager-1")).isTrue();
+    }
+
+    @Test
+    @DisplayName("hasWithdrawablePayments should be false when there is no payment")
+    void hasWithdrawablePayments_noMoney_shouldReturnFalse() {
+        // Arrange
+        when(paymentRepository.findByManagerIdAndPayoutIsNullAndStatus("manager-1", PaymentStatus.COMPLETED))
+                .thenReturn(List.of());
+
+        // Act & Assert
+        assertThat(paymentService.hasWithdrawablePayments("manager-1")).isFalse();
+    }
+
+    @Test
     @DisplayName("refunded payments should not count in the total spent")
     void getUserPaymentStats_shouldIgnoreRefundsInTotal() {
         // Arrange

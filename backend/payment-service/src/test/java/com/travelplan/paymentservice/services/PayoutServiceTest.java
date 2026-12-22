@@ -85,4 +85,36 @@ class PayoutServiceTest {
         assertThat(payout.getAmount()).isEqualByComparingTo("300.00");
         verify(payoutRepository).saveAll(List.of(payout));
     }
+
+    @Test
+    @DisplayName("a processing payout should count as unpaid earnings")
+    void hasUnpaidEarnings_processingPayout_shouldReturnTrue() {
+        // Arrange
+        when(payoutRepository.existsByManagerIdAndStatus("manager-1", PayoutStatus.PROCESSING)).thenReturn(true);
+
+        // Act & Assert
+        assertThat(payoutService.hasUnpaidEarnings("manager-1")).isTrue();
+    }
+
+    @Test
+    @DisplayName("money not withdrawn should count as unpaid earnings")
+    void hasUnpaidEarnings_moneyLeft_shouldReturnTrue() {
+        // Arrange
+        when(payoutRepository.existsByManagerIdAndStatus("manager-1", PayoutStatus.PROCESSING)).thenReturn(false);
+        when(paymentService.hasWithdrawablePayments("manager-1")).thenReturn(true);
+
+        // Act & Assert
+        assertThat(payoutService.hasUnpaidEarnings("manager-1")).isTrue();
+    }
+
+    @Test
+    @DisplayName("there are no unpaid earnings when everything is withdrawn")
+    void hasUnpaidEarnings_everythingWithdrawn_shouldReturnFalse() {
+        // Arrange
+        when(payoutRepository.existsByManagerIdAndStatus("manager-1", PayoutStatus.PROCESSING)).thenReturn(false);
+        when(paymentService.hasWithdrawablePayments("manager-1")).thenReturn(false);
+
+        // Act & Assert
+        assertThat(payoutService.hasUnpaidEarnings("manager-1")).isFalse();
+    }
 }

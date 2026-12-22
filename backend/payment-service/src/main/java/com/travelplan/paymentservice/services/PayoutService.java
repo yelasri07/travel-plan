@@ -181,6 +181,15 @@ public class PayoutService {
         return payout;
     }
 
+    // true when the manager did not receive all their money yet
+    public boolean hasUnpaidEarnings(final String managerId) {
+        // a processing payout can still fail, and then the money comes back to the manager
+        if (payoutRepository.existsByManagerIdAndStatus(managerId, PayoutStatus.PROCESSING)) {
+            return true;
+        }
+        return paymentService.hasWithdrawablePayments(managerId);
+    }
+
     // called when the account of the manager is deleted
     // we keep the payouts for accounting, but we remove the personal email
     public void removePaypalEmails(final String managerId) {

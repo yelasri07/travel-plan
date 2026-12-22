@@ -125,6 +125,20 @@ public class PaymentService {
         return payments;
     }
 
+    // true when the manager has money that they did not withdraw yet
+    public boolean hasWithdrawablePayments(final String managerId) {
+        try {
+            getWithdrawablePayments(managerId);
+            return true;
+        } catch (ResponseStatusException e) {
+            // 404 means that there is nothing to withdraw
+            if (e.getStatusCode().equals(HttpStatus.NOT_FOUND)) {
+                return false;
+            }
+            throw e;
+        }
+    }
+
     public List<Payment> savePayments(List<Payment> payments) {
         return paymentRepository.saveAll(payments);
     }
