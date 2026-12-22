@@ -54,6 +54,13 @@
                         </span>
                     </a>
 
+                    @if (u.id === currentUser()?.id && u.role !== 'ADMIN') {
+                    <button type="button" (click)="onDeleteAccount()"
+                        class="w-full px-4 py-3 rounded-xl text-left text-danger hover:bg-danger/10 font-medium text-sm transition cursor-pointer break-normal">
+                        Delete my account
+                    </button>
+                    }
+
                     @if ((u.role === 'TRAVEL_MANAGER' || u.role === 'TRAVELER') && u.id !== currentUser()?.id) {
                     <div class="pt-2 px-4">
                         <app-report-button [targetType]="reportTargetType()" [targetId]="u.id"
