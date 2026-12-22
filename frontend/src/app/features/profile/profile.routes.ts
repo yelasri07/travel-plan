@@ -12,6 +12,10 @@ export const profileRoutes: Routes = [
         loadComponent: () => import('./pages/travels/travels.component').then(m => m.TravelsComponent)
     },
     {
+        path: 'statistics',
+        loadComponent: () => import('./pages/statistics/statistics.component').then(m => m.StatisticsComponent)
+    },
+    {
         path: 'payouts',
         loadComponent: () => import('./pages/payouts/payouts.component').then(m => m.PayoutsComponent),
         canActivate: [payoutPageGuard]
