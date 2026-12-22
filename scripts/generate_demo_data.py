@@ -11,6 +11,7 @@ It only uses the Python standard library (nothing to install).
 """
 
 import json
+import os
 import ssl
 import subprocess
 import time
@@ -23,7 +24,8 @@ from datetime import datetime, timedelta, timezone
 # ---------------------------------------------------------------------------
 
 # the frontend nginx sends /api/... to the api-gateway
-BASE_URL = "https://localhost:8080"
+# inside a container, change this address with the BASE_URL environment variable
+BASE_URL = os.environ.get("BASE_URL", "https://localhost:8080")
 
 # all demo users get this password (only for local demo data!)
 DEMO_PASSWORD = "Demo@1234"
