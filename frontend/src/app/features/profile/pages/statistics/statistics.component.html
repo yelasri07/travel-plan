@@ -53,7 +53,7 @@
                 <div>
                     <a [routerLink]="['/travel', item.booking.travel_id]"
                         class="font-semibold text-text hover:text-accent break-normal">
-                        {{ item.travel?.title || item.booking.travel_id }}
+                        {{ item.travel?.title || 'Deleted travel' }}
                     </a>
                     <p class="mt-0.5 text-xs text-muted">
                         {{ item.booking.created_at | dateTime }} · {{ item.booking.price | currency: 'USD' }}
@@ -84,7 +84,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <a [routerLink]="['/travel', feedback.travel_id]"
                         class="text-sm font-semibold text-text hover:text-accent break-normal">
-                        Travel {{ feedback.travel_id }}
+                        <app-entity-name type="TRAVEL" [id]="feedback.travel_id" />
                     </a>
                     <app-star-rating [rating]="feedback.rating" />
                 </div>
@@ -110,7 +110,7 @@
             <li class="p-5 space-y-1">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="text-sm font-semibold text-text break-normal">
-                        {{ report.target_type | titlecase }} · {{ report.target_id }}
+                        {{ report.target_type | titlecase }} · <app-entity-name [type]="report.target_type" [id]="report.target_id" />
                     </span>
                     <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface-high text-dim">
                         {{ report.status | titlecase }}
@@ -193,7 +193,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <a [routerLink]="['/travel', feedback.travel_id]"
                         class="text-sm font-semibold text-text hover:text-accent break-normal">
-                        Travel {{ feedback.travel_id }}
+                        <app-entity-name type="TRAVEL" [id]="feedback.travel_id" />
                     </a>
                     <app-star-rating [rating]="feedback.rating" />
                 </div>

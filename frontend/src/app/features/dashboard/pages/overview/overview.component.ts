@@ -13,6 +13,7 @@ import { Feedback } from '../../../../core/interfaces/feedback.interface';
 import { Report } from '../../../../core/interfaces/report.interface';
 import { DateTimePipe } from '../../../../shared/pipes/date-time-pipe';
 import { StarRatingComponent } from '../../../../shared/components/star-rating/star-rating.component';
+import { EntityNameComponent } from '../../../../shared/components/entity-name/entity-name.component';
 
 interface ManagerRanking {
   id: string,
@@ -36,7 +37,7 @@ interface TravelRanking {
 @Component({
   selector: 'app-overview',
   standalone: true,
-  imports: [CurrencyPipe, KeyValuePipe, TitleCasePipe, RouterLink, DateTimePipe, StarRatingComponent],
+  imports: [CurrencyPipe, KeyValuePipe, TitleCasePipe, RouterLink, DateTimePipe, StarRatingComponent, EntityNameComponent],
   templateUrl: './overview.component.html',
 })
 export class OverviewComponent implements OnInit {

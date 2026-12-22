@@ -53,7 +53,7 @@
                         <td class="px-5 py-4 text-text break-normal">{{ report.reporter_username }}</td>
                         <td class="px-5 py-4 break-normal">
                             <span class="font-medium text-text">{{ report.target_type | titlecase }}</span>
-                            <span class="block font-mono text-xs text-muted">{{ report.target_id }}</span>
+                            <span class="block text-xs text-muted"><app-entity-name [type]="report.target_type" [id]="report.target_id" /></span>
                         </td>
                         <td class="px-5 py-4 text-dim max-w-xs break-words">{{ report.reason }}</td>
                         <td class="px-5 py-4">
@@ -90,7 +90,7 @@
             </p>
             <p class="text-dim break-normal">
                 <span class="font-semibold text-text">Target:</span> {{ report.target_type | titlecase }} ·
-                {{ report.target_id }}
+                <app-entity-name [type]="report.target_type" [id]="report.target_id" />
             </p>
             <p class="text-dim break-words">
                 <span class="font-semibold text-text">Reason:</span> {{ report.reason }}

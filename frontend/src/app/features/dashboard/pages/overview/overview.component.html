@@ -192,7 +192,7 @@
                 <li class="p-4 space-y-1">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="text-sm font-semibold text-text break-normal">
-                            {{ report.target_type | titlecase }} · {{ report.target_id }}
+                            {{ report.target_type | titlecase }} · <app-entity-name [type]="report.target_type" [id]="report.target_id" />
                         </span>
                         <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface-high text-dim">
                             {{ report.status | titlecase }}

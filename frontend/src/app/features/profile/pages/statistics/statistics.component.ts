@@ -17,11 +17,12 @@ import { Report } from '../../../../core/interfaces/report.interface';
 import { User } from '../../../../core/interfaces/user.interface';
 import { DateTimePipe } from '../../../../shared/pipes/date-time-pipe';
 import { StarRatingComponent } from '../../../../shared/components/star-rating/star-rating.component';
+import { EntityNameComponent } from '../../../../shared/components/entity-name/entity-name.component';
 
 @Component({
   selector: 'app-statistics',
   standalone: true,
-  imports: [RouterLink, DateTimePipe, StarRatingComponent, CurrencyPipe, TitleCasePipe],
+  imports: [RouterLink, DateTimePipe, StarRatingComponent, CurrencyPipe, TitleCasePipe, EntityNameComponent],
   templateUrl: './statistics.component.html',
 })
 export class StatisticsComponent implements OnInit {

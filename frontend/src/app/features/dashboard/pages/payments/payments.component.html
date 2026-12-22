@@ -75,7 +75,7 @@
                     <tr>
                         <td class="px-5 py-3">
                             <a [routerLink]="['/profile', row.key]"
-                                class="text-accent hover:underline break-normal">{{ managerName(row.key) }}</a>
+                                class="text-accent hover:underline break-normal"><app-entity-name type="USER" [id]="row.key" /></a>
                         </td>
                         <td class="px-5 py-3 text-right font-semibold text-text">{{ row.value | currency: 'USD' }}</td>
                     </tr>

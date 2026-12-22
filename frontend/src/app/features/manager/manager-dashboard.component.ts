@@ -16,6 +16,7 @@ import { Pagination } from '../../core/interfaces/pagination.interface';
 import { DateTimePipe } from '../../shared/pipes/date-time-pipe';
 import { StarRatingComponent } from '../../shared/components/star-rating/star-rating.component';
 import { PaginationComponent } from '../../shared/components/pagination/pagination.component';
+import { EntityNameComponent } from '../../shared/components/entity-name/entity-name.component';
 
 interface TravelWithStats {
   travel: Travel;
@@ -25,7 +26,7 @@ interface TravelWithStats {
 @Component({
   selector: 'app-manager-dashboard',
   standalone: true,
-  imports: [RouterLink, CurrencyPipe, DateTimePipe, StarRatingComponent, PaginationComponent],
+  imports: [RouterLink, CurrencyPipe, DateTimePipe, StarRatingComponent, PaginationComponent, EntityNameComponent],
   templateUrl: './manager-dashboard.component.html',
 })
 export class ManagerDashboardComponent implements OnInit {

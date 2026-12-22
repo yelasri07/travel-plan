@@ -133,20 +133,20 @@
                 <tbody class="divide-y divide-border-subtle">
                     @for (item of payment(); track item.id) {
                     <tr class="hover:bg-page/60 transition">
-                        <td class="px-6 py-4 font-mono text-xs">
+                        <td class="px-6 py-4 text-xs">
                             <a [routerLink]="['/profile', item.user_id]"
                                 class="inline-flex items-center gap-1.5 text-accent hover:text-accent-hover hover:underline break-all transition">
-                                <span>{{ item.user_id }}</span>
+                                <app-entity-name type="USER" [id]="item.user_id" />
                                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                                 </svg>
                             </a>
                         </td>
-                        <td class="px-6 py-4 font-mono text-xs">
+                        <td class="px-6 py-4 text-xs">
                             <a [routerLink]="['/travel', item.travel_id]"
                                 class="inline-flex items-center gap-1.5 text-accent hover:text-accent-hover hover:underline break-all transition">
-                                <span>{{ item.travel_id }}</span>
+                                <app-entity-name type="TRAVEL" [id]="item.travel_id" />
                                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />

@@ -93,7 +93,7 @@
                         <div>
                             <a [routerLink]="['/profile', subscriber.user_id]"
                                 class="text-sm font-semibold text-accent hover:underline break-all">
-                                {{ subscriber.user_id }}
+                                <app-entity-name type="USER" [id]="subscriber.user_id" />
                             </a>
                             <p class="text-xs text-muted">
                                 Booked {{ subscriber.created_at | dateTime }} · {{ subscriber.price | currency: 'USD' }}
@@ -131,7 +131,7 @@
                         <span class="text-sm font-semibold text-text break-normal">{{ feedback.username }}</span>
                         <a [routerLink]="['/travel', feedback.travel_id]"
                             class="text-xs text-accent hover:underline break-normal">
-                            Travel {{ feedback.travel_id }}
+                            <app-entity-name type="TRAVEL" [id]="feedback.travel_id" />
                         </a>
                     </div>
                     <app-star-rating [rating]="feedback.rating" />

@@ -8,11 +8,12 @@ import { Report, ReportStatus, ReportTargetType } from '../../../../core/interfa
 import { Pagination } from '../../../../core/interfaces/pagination.interface';
 import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
 import { DateTimePipe } from '../../../../shared/pipes/date-time-pipe';
+import { EntityNameComponent } from '../../../../shared/components/entity-name/entity-name.component';
 
 @Component({
   selector: 'app-reports',
   standalone: true,
-  imports: [ReactiveFormsModule, TitleCasePipe, PaginationComponent, DateTimePipe],
+  imports: [ReactiveFormsModule, TitleCasePipe, PaginationComponent, DateTimePipe, EntityNameComponent],
   templateUrl: './reports.component.html',
 })
 export class ReportsComponent implements OnInit {
