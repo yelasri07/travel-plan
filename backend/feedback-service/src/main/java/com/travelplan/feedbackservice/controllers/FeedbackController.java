@@ -21,6 +21,7 @@ import com.travelplan.feedbackservice.services.FeedbackService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/feedback")
@@ -86,6 +87,20 @@ public class FeedbackController {
             @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
 
         return feedbackService.getUserFeedbacks(userId, pageable);
+    }
+
+    @GetMapping("/admin/recent")
+    @PreAuthorize("hasAuthority('USER_READ')")
+    public Page<FeedbackOutput> getAdminFeedbacks(
+            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+
+        return feedbackService.getAdminFeedbacks(pageable);
+    }
+
+    @GetMapping("/admin/stats")
+    @PreAuthorize("hasAuthority('USER_READ')")
+    public Map<String, Object> getAdminStats() {
+        return feedbackService.getAdminStats();
     }
 
 }
