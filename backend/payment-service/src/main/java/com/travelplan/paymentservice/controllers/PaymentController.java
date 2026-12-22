@@ -45,7 +45,9 @@ public class PaymentController {
         return new ResponseEntity<Order>(response, HttpStatus.OK);
     }
 
+    // only the manager (owner) or an admin can see the earnings
     @GetMapping("/users/{userId}/earnings")
+    @PreAuthorize("#userId.equals(principal) or hasAuthority('ROLE_ADMIN')")
     public List<PaymentOutput> getUserEarnings(@PathVariable String userId) {
         return paymentService.getUserEearnings(userId);
     }
