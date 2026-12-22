@@ -46,14 +46,16 @@
                     <!-- Sub-metadata row (Email, Joined Date) -->
                     <div
                         class="mt-2.5 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-xs sm:text-sm text-muted">
+                        @if (u.email) {
                         <span class="inline-flex items-center gap-1.5 break-normal">
                             <svg class="w-4 h-4 text-accent shrink-0" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                    d="M3 8l7.897 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                             </svg>
                             {{ u.email }}
                         </span>
+                        }
 
                         <span class="inline-flex items-center gap-1.5 break-normal">
                             <svg class="w-4 h-4 text-accent shrink-0" fill="none" stroke="currentColor"
