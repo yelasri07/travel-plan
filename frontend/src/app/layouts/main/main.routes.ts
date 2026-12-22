@@ -17,6 +17,11 @@ export const mainRoutes: Routes = [
         loadComponent: () => import('../../features/search/search.component').then(m => m.SearchComponent)
     },
     {
+        path: 'manager',
+        canActivate: [travelManagerGuard],
+        loadComponent: () => import('../../features/manager/manager-dashboard.component').then(m => m.ManagerDashboardComponent)
+    },
+    {
         path: 'dashboard',
         canActivate: [adminGuard],
         loadComponent: () => import('../../features/dashboard/dashboard.component').then(m => m.DashboardComponent),
