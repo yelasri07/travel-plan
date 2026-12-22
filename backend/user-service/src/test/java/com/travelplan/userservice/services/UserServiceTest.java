@@ -38,6 +38,7 @@ import com.travelplan.userservice.dto.UserDTO.UserInput;
 import com.travelplan.userservice.dto.UserDTO.UserOutput;
 import com.travelplan.userservice.exception.BadRequestException;
 import com.travelplan.userservice.exception.NotFoundException;
+import com.travelplan.userservice.kafka.UserProducer;
 import com.travelplan.userservice.mapper.UserMapper;
 import com.travelplan.userservice.models.Role;
 import com.travelplan.userservice.models.User;
@@ -62,6 +63,9 @@ class UserServiceTest {
 
     @Mock
     private ValueOperations<String, String> valueOperations;
+
+    @Mock
+    private UserProducer userProducer;
 
     @InjectMocks
     private UserService userService;
@@ -279,7 +283,7 @@ class UserServiceTest {
             assertThat(result.id()).isEqualTo("user-123");
             assertThat(result.username()).isEqualTo("john_doe");
             assertThat(result.email()).isEqualTo("john@example.com");
-            assertThat(result.role()).isEqualTo("USER");
+            assertThat(result.role()).isEqualTo("TRAVELER");
             verify(userRepository).existsByUsername("john_doe");
             verify(userRepository).existsByEmail("john@example.com");
             verify(roleRepository).findByName(RoleName.TRAVELER);
@@ -339,7 +343,7 @@ class UserServiceTest {
         }
 
         @Test
-        @DisplayName("Should throw BadRequestException when default USER role is not found")
+        @DisplayName("Should throw BadRequestException when the role is not found")
         void createUser_whenDefaultRoleNotFound_shouldThrowBadRequestException() {
             // Arrange
             RegisterInput input = new RegisterInput("john_doe", "john@example.com", "Password123!", RoleName.TRAVELER);
@@ -353,7 +357,7 @@ class UserServiceTest {
             // Assert
             assertThatThrownBy(act)
                     .isInstanceOf(BadRequestException.class)
-                    .hasMessage("Default role 'USER' not found in database");
+                    .hasMessage("Role not found in database");
             verify(userRepository).existsByUsername("john_doe");
             verify(userRepository).existsByEmail("john@example.com");
             verify(roleRepository).findByName(RoleName.TRAVELER);
