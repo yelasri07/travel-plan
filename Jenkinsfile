@@ -51,7 +51,11 @@ pipeline {
               'travel-service',
               'user-service',
               'search-service',
-              'report-service'
+              'report-service',
+              'booking-service',
+              'feedback-service',
+              'recommendation-service',
+              'discovery-service'
             ].join(' ')
 
           // env.CHANGED_SERVICES = ''
