@@ -2,5 +2,5 @@
 ---
 # vars file for roles/databases
 databases_path: "/home/{{ machine_user }}/{{ project_name }}/infrastrucutre/databases"
-DB_USER: username
+DB_USER: travel-plan
 NEO4J_DB_USERNAME: neo4j
