@@ -13,6 +13,7 @@ import java.util.stream.Collectors;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.paypal.sdk.models.Order;
@@ -149,6 +150,8 @@ public class PaymentService {
         return paymentRepository.saveAll(payments);
     }
 
+    // an update query needs a transaction
+    @Transactional
     public void releasePayments(final String payoutId) {
         paymentRepository.releasePaymentsByPayoutId(payoutId);
     }

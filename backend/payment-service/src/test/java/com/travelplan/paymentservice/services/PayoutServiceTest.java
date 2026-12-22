@@ -23,6 +23,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.paypal.core.PayPalHttpClient;
+import com.paypal.http.Headers;
+import com.paypal.http.exceptions.HttpException;
+import com.paypal.payouts.PayoutsPostRequest;
+import com.travelplan.paymentservice.models.Payment;
 import com.travelplan.paymentservice.models.Payout;
 import com.travelplan.paymentservice.models.enums.PayoutStatus;
 import com.travelplan.paymentservice.repository.PayoutRepository;
@@ -54,6 +58,40 @@ class PayoutServiceTest {
                         e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.CONFLICT));
         verify(payoutRepository, never()).save(any());
         verifyNoInteractions(paypalPayoutClient);
+    }
+
+    // the manager has 100 dollars, and PayPal answers with an error
+    private Payout withdrawWithPaypalError(int paypalStatus) throws Exception {
+        Payment payment = Payment.builder().id("payment-1").price(new BigDecimal("100.00")).build();
+        when(paymentService.getWithdrawablePayments("manager-1")).thenReturn(List.of(payment));
+        when(paypalPayoutClient.execute(any(PayoutsPostRequest.class)))
+                .thenThrow(new HttpException("error", paypalStatus, new Headers()));
+
+        assertThatThrownBy(() -> payoutService.withdrawal(Map.of("email", "manager@example.com"), "manager-1"))
+                .isInstanceOf(paypalStatus < 500 ? ResponseStatusException.class : HttpException.class);
+        return payment.getPayout();
+    }
+
+    @Test
+    @DisplayName("when PayPal refuses the payout, the money should be available again")
+    void withdrawal_refusedByPaypal_shouldReleaseTheMoney() throws Exception {
+        // Act
+        Payout payout = withdrawWithPaypalError(422);
+
+        // Assert
+        assertThat(payout.getStatus()).isEqualTo(PayoutStatus.FAILED);
+        verify(paymentService).releasePayments(payout.getId());
+    }
+
+    @Test
+    @DisplayName("when we do not know if PayPal sent the money, it should not be released")
+    void withdrawal_paypalServerError_shouldKeepTheMoneyBlocked() throws Exception {
+        // Act
+        Payout payout = withdrawWithPaypalError(500);
+
+        // Assert
+        assertThat(payout.getStatus()).isEqualTo(PayoutStatus.PROCESSING);
+        verify(paymentService, never()).releasePayments(any());
     }
 
     @Test
