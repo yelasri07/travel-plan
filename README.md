@@ -105,7 +105,7 @@ To add demo users and travels: `python3 scripts/generate_demo_data.py`
 python3 scripts/e2e_test.py
 ```
 
-The Jenkins pipeline builds and tests the changed services, checks the code with SonarQube, deploys, then runs the end-to-end test. Setup guide: [docs/infrastructure/ci-cd-pipline.md](docs/infrastructure/ci-cd-pipline.md).
+The Jenkins pipeline builds and tests all the services, checks the code with SonarQube, deploys, then runs the end-to-end test. Setup guide: [docs/infrastructure/ci-cd-pipline.md](docs/infrastructure/ci-cd-pipline.md).
 
 ## Security and personal data
 
