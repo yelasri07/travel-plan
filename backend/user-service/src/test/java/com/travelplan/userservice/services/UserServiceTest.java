@@ -46,6 +46,7 @@ import com.travelplan.userservice.models.enums.RoleName;
 import com.travelplan.userservice.repository.RoleRepository;
 import com.travelplan.userservice.repository.UserRepository;
 import com.travelplan.userservice.restApi.BookingClient;
+import com.travelplan.userservice.restApi.PaymentClient;
 import com.travelplan.userservice.restApi.TravelClient;
 
 @ExtendWith(MockitoExtension.class)
@@ -74,6 +75,9 @@ class UserServiceTest {
 
     @Mock
     private BookingClient bookingClient;
+
+    @Mock
+    private PaymentClient paymentClient;
 
     @InjectMocks
     private UserService userService;
@@ -591,6 +595,23 @@ class UserServiceTest {
             // Arrange
             when(userRepository.findById("user-123")).thenReturn(Optional.of(testUser));
             when(bookingClient.hasUnfinishedBookings("user-123")).thenReturn(true);
+
+            // Act
+            ThrowingCallable act = () -> userService.deleteMyAccount("user-123");
+
+            // Assert
+            assertThatThrownBy(act).isInstanceOfSatisfying(ResponseStatusException.class,
+                    ex -> assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.CONFLICT));
+            verify(userRepository, never()).delete(any());
+            verifyNoInteractions(userProducer);
+        }
+
+        @Test
+        @DisplayName("Should refuse when the manager did not withdraw their money")
+        void deleteMyAccount_unpaidEarnings_shouldThrowConflict() {
+            // Arrange
+            when(userRepository.findById("user-123")).thenReturn(Optional.of(testUser));
+            when(paymentClient.hasUnpaidEarnings("user-123")).thenReturn(true);
 
             // Act
             ThrowingCallable act = () -> userService.deleteMyAccount("user-123");

@@ -27,6 +27,7 @@ import com.travelplan.userservice.models.enums.RoleName;
 import com.travelplan.userservice.repository.RoleRepository;
 import com.travelplan.userservice.repository.UserRepository;
 import com.travelplan.userservice.restApi.BookingClient;
+import com.travelplan.userservice.restApi.PaymentClient;
 import com.travelplan.userservice.restApi.TravelClient;
 
 import lombok.RequiredArgsConstructor;
@@ -42,6 +43,7 @@ public class UserService implements UserDetailsService {
     private final UserProducer userProducer;
     private final TravelClient travelClient;
     private final BookingClient bookingClient;
+    private final PaymentClient paymentClient;
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
@@ -160,6 +162,11 @@ public class UserService implements UserDetailsService {
         if (bookingClient.hasUnfinishedBookings(user.getId())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "This account has bookings that are not finished. Cancel them or wait until the travels end.");
+        }
+        // the manager could not withdraw their money anymore
+        if (paymentClient.hasUnpaidEarnings(user.getId())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "This account has earnings that are not withdrawn. Withdraw them and wait until the payout is completed.");
         }
 
         // the token of the user stops working now (api-gateway checks this key)
