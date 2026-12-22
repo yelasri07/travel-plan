@@ -59,6 +59,13 @@ public class TravelController {
         return ResponseEntity.ok(this.travelService.getUserTravels(pageable, userId));
     }
 
+    // used by user-service before it deletes an account
+    @GetMapping("/users/{id}/unfinished")
+    @PreAuthorize("hasAuthority('TRAVEL_READ')")
+    public boolean hasUnfinishedTravels(@PathVariable("id") String userId) {
+        return this.travelService.hasUnfinishedTravels(userId);
+    }
+
     @GetMapping("/stats")
     @PreAuthorize("hasAuthority('TRAVEL_READ')")
     public Map<String, Object> getStats() {

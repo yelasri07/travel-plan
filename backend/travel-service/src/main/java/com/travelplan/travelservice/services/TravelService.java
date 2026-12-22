@@ -193,6 +193,11 @@ public class TravelService {
                 .toList();
     }
 
+    // true when the manager still has a travel that is not finished
+    public boolean hasUnfinishedTravels(final String userId) {
+        return travelRepository.existsByUserIdAndEndDateAfter(userId, Instant.now());
+    }
+
     // send a request to media service to verify is valid media
     private List<String> verfiyMedia(List<String> mediaIds) {
         return mediaClient.verifyMediaOwnership(mediaIds);

@@ -473,4 +473,18 @@ class TravelServiceTest {
         verify(destinationService, never()).createDestinations(any(), any());
         verify(activityService, never()).creatActivities(any(), any());
     }
+
+    @Test
+    @DisplayName("hasUnfinishedTravels should ask the database for travels that end after now")
+    void hasUnfinishedTravels_shouldReturnRepositoryAnswer() {
+        // Arrange
+        when(travelRepository.existsByUserIdAndEndDateAfter(eq("manager-1"), any(Instant.class))).thenReturn(true);
+
+        // Act
+        boolean result = travelService.hasUnfinishedTravels("manager-1");
+
+        // Assert
+        assertThat(result).isTrue();
+    }
+
 }
