@@ -1,0 +1,210 @@
+@if (loading()) {
+<div class="space-y-6 animate-pulse">
+    <div class="grid grid-cols-2 lg:grid-cols-6 gap-4">
+        @for (s of [1, 2, 3, 4, 5, 6]; track s) {
+        <div class="h-24 bg-surface border border-border rounded-2xl"></div>
+        }
+    </div>
+    <div class="h-64 bg-surface border border-border rounded-2xl"></div>
+</div>
+} @else {
+<div class="space-y-6">
+    <div>
+        <h2 class="text-xl font-bold text-text break-normal">Overview</h2>
+        <p class="text-sm text-dim break-normal">Platform activity, rankings and reports at a glance</p>
+    </div>
+
+    <!-- Stats cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-6 gap-4">
+        <div class="bg-surface border border-border rounded-2xl p-4">
+            <p class="text-xs font-medium text-muted uppercase tracking-wider">Users</p>
+            <p class="mt-2 text-2xl font-bold text-text">{{ userStats()?.total ?? 0 }}</p>
+            <p class="text-xs text-muted">{{ userStats()?.managers ?? 0 }} managers</p>
+        </div>
+        <div class="bg-surface border border-border rounded-2xl p-4">
+            <p class="text-xs font-medium text-muted uppercase tracking-wider">Travels</p>
+            <p class="mt-2 text-2xl font-bold text-text">{{ travelStats()?.total ?? 0 }}</p>
+            <p class="text-xs text-muted">{{ travelStats()?.past ?? 0 }} past · {{ travelStats()?.upcoming ?? 0 }} upcoming</p>
+        </div>
+        <div class="bg-surface border border-border rounded-2xl p-4">
+            <p class="text-xs font-medium text-muted uppercase tracking-wider">Completed bookings</p>
+            <p class="mt-2 text-2xl font-bold text-text">{{ bookingStats()?.completed_bookings ?? 0 }}</p>
+            <p class="text-xs text-muted">{{ bookingStats()?.total_travelers ?? 0 }} travelers</p>
+        </div>
+        <div class="bg-surface border border-border rounded-2xl p-4">
+            <p class="text-xs font-medium text-muted uppercase tracking-wider">Income</p>
+            <p class="mt-2 text-2xl font-bold text-text">{{ (paymentStats()?.total_income ?? 0) | currency: 'USD' }}</p>
+            <p class="text-xs text-muted">{{ paymentStats()?.completed_count ?? 0 }} payments</p>
+        </div>
+        <div class="bg-surface border border-border rounded-2xl p-4">
+            <p class="text-xs font-medium text-muted uppercase tracking-wider">Avg rating</p>
+            <p class="mt-2 text-2xl font-bold text-text">{{ feedbackStats()?.average_rating ?? 0 }}</p>
+            <p class="text-xs text-muted">{{ feedbackStats()?.count ?? 0 }} reviews</p>
+        </div>
+        <div class="bg-surface border border-border rounded-2xl p-4">
+            <p class="text-xs font-medium text-muted uppercase tracking-wider">Reports</p>
+            <p class="mt-2 text-2xl font-bold text-text">{{ totalReports() }}</p>
+            <a routerLink="/dashboard/reports" class="text-xs text-accent hover:underline">Review reports</a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <!-- Top managers -->
+        <div class="bg-surface border border-border rounded-2xl overflow-hidden">
+            <div class="p-5 border-b border-border-subtle">
+                <h3 class="text-base font-bold text-text break-normal">Top-ranking managers</h3>
+                <p class="text-xs text-muted mt-0.5 break-normal">
+                    Score = 40% rating + 30% income + 20% travelers − 5 points per report (max −20)
+                </p>
+            </div>
+            @if (managerRanking().length === 0) {
+            <p class="p-5 text-sm text-muted">No managers found.</p>
+            } @else {
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-surface-high text-xs uppercase text-muted">
+                        <tr>
+                            <th class="px-4 py-3 font-semibold">Manager</th>
+                            <th class="px-4 py-3 font-semibold">Rating</th>
+                            <th class="px-4 py-3 font-semibold">Income</th>
+                            <th class="px-4 py-3 font-semibold">Trips</th>
+                            <th class="px-4 py-3 font-semibold">Travelers</th>
+                            <th class="px-4 py-3 font-semibold">Reports</th>
+                            <th class="px-4 py-3 font-semibold text-right">Score</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-border-subtle">
+                        @for (manager of managerRanking(); track manager.id) {
+                        <tr>
+                            <td class="px-4 py-3">
+                                <a [routerLink]="['/profile', manager.id]"
+                                    class="text-accent hover:underline break-normal">{{ manager.username }}</a>
+                            </td>
+                            <td class="px-4 py-3 text-text">{{ manager.rating }} ({{ manager.reviews }})</td>
+                            <td class="px-4 py-3 text-text">{{ manager.income | currency: 'USD' }}</td>
+                            <td class="px-4 py-3 text-text">{{ manager.trips }}</td>
+                            <td class="px-4 py-3 text-text">{{ manager.travelers }}</td>
+                            <td class="px-4 py-3 text-text">{{ manager.reports }}</td>
+                            <td class="px-4 py-3 text-right font-bold text-accent">{{ manager.score }}</td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            }
+        </div>
+
+        <!-- Top travels -->
+        <div class="bg-surface border border-border rounded-2xl overflow-hidden">
+            <div class="p-5 border-b border-border-subtle">
+                <h3 class="text-base font-bold text-text break-normal">Top-ranking travels</h3>
+            </div>
+            @if (topTravels().length === 0) {
+            <p class="p-5 text-sm text-muted">No rated travels yet.</p>
+            } @else {
+            <table class="w-full text-left text-sm">
+                <thead class="bg-surface-high text-xs uppercase text-muted">
+                    <tr>
+                        <th class="px-4 py-3 font-semibold">Travel</th>
+                        <th class="px-4 py-3 font-semibold">Rating</th>
+                        <th class="px-4 py-3 font-semibold text-right">Reviews</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-border-subtle">
+                    @for (travel of topTravels(); track travel.id) {
+                    <tr>
+                        <td class="px-4 py-3">
+                            <a [routerLink]="['/travel', travel.id]"
+                                class="text-accent hover:underline break-normal">{{ travel.title }}</a>
+                        </td>
+                        <td class="px-4 py-3">
+                            <div class="flex items-center gap-2">
+                                <app-star-rating [rating]="travel.rating" />
+                                <span class="text-text">{{ travel.rating }}</span>
+                            </div>
+                        </td>
+                        <td class="px-4 py-3 text-right text-text">{{ travel.reviews }}</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+            }
+        </div>
+
+        <!-- Monthly income -->
+        <div class="bg-surface border border-border rounded-2xl overflow-hidden">
+            <div class="p-5 border-b border-border-subtle">
+                <h3 class="text-base font-bold text-text break-normal">Income for recent months</h3>
+            </div>
+            <table class="w-full text-left text-sm">
+                <thead class="bg-surface-high text-xs uppercase text-muted">
+                    <tr>
+                        <th class="px-5 py-3 font-semibold">Month</th>
+                        <th class="px-5 py-3 font-semibold text-right">Income</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-border-subtle">
+                    @for (row of monthlyIncome() | keyvalue; track row.key) {
+                    <tr>
+                        <td class="px-5 py-3 text-text">{{ row.key }}</td>
+                        <td class="px-5 py-3 text-right font-semibold text-text">{{ row.value | currency: 'USD' }}</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Recent feedback -->
+        <div class="bg-surface border border-border rounded-2xl overflow-hidden">
+            <div class="p-5 border-b border-border-subtle">
+                <h3 class="text-base font-bold text-text break-normal">Recent feedback</h3>
+            </div>
+            @if (recentFeedback().length === 0) {
+            <p class="p-5 text-sm text-muted">No feedback yet.</p>
+            } @else {
+            <ul class="divide-y divide-border-subtle">
+                @for (feedback of recentFeedback(); track feedback.id) {
+                <li class="p-4 space-y-1">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-sm font-semibold text-text">{{ feedback.username }}</span>
+                        <app-star-rating [rating]="feedback.rating" />
+                    </div>
+                    @if (feedback.comment) {
+                    <p class="text-sm text-dim break-normal">{{ feedback.comment }}</p>
+                    }
+                    <p class="text-xs text-muted">{{ feedback.updated_at | dateTime }}</p>
+                </li>
+                }
+            </ul>
+            }
+        </div>
+
+        <!-- Recent reports -->
+        <div class="bg-surface border border-border rounded-2xl overflow-hidden">
+            <div class="p-5 border-b border-border-subtle">
+                <h3 class="text-base font-bold text-text break-normal">Recent reports</h3>
+            </div>
+            @if (recentReports().length === 0) {
+            <p class="p-5 text-sm text-muted">No reports yet.</p>
+            } @else {
+            <ul class="divide-y divide-border-subtle">
+                @for (report of recentReports(); track report.id) {
+                <li class="p-4 space-y-1">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-sm font-semibold text-text break-normal">
+                            {{ report.target_type | titlecase }} · {{ report.target_id }}
+                        </span>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface-high text-dim">
+                            {{ report.status | titlecase }}
+                        </span>
+                    </div>
+                    <p class="text-sm text-dim break-normal">{{ report.reason }}</p>
+                    <p class="text-xs text-muted">{{ report.reporter_username }} · {{ report.created_at | dateTime }}</p>
+                </li>
+                }
+            </ul>
+            }
+        </div>
+    </div>
+</div>
+}

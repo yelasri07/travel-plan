@@ -1,6 +1,8 @@
 package com.travelplan.feedbackservice.services;
 
 import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -114,6 +116,30 @@ public class FeedbackService {
     public Page<FeedbackOutput> getUserFeedbacks(final String userId, final Pageable pageable) {
         return feedbackRepository.findByUserId(userId, pageable)
                 .map(FeedbackMapper::toFeedbackOutput);
+    }
+
+    public Page<FeedbackOutput> getAdminFeedbacks(final Pageable pageable) {
+        return feedbackRepository.findAll(pageable)
+                .map(FeedbackMapper::toFeedbackOutput);
+    }
+
+    public Map<String, Object> getAdminStats() {
+        Double average = feedbackRepository.findAverageRating();
+        List<Map<String, Object>> managers = feedbackRepository.findManagerRatingSummaries().stream()
+                .map(row -> {
+                    Map<String, Object> manager = new LinkedHashMap<>();
+                    manager.put("manager_id", row[0]);
+                    manager.put("average_rating", roundRating((Double) row[1]));
+                    manager.put("count", row[2]);
+                    return manager;
+                })
+                .toList();
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("average_rating", roundRating(average));
+        result.put("count", feedbackRepository.count());
+        result.put("managers", managers);
+        return result;
     }
 
     // 4.333 -> 4.3, and null (no feedback) -> 0

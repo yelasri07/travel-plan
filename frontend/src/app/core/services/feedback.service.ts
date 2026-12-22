@@ -37,4 +37,16 @@ export class FeedbackService {
     getUserFeedbacks(userId: string, itemsPerPage: number, page: number) {
         return this.http.get<Pagination<Feedback>>(`${APIS.feedback.feedback}/users/${userId}?size=${itemsPerPage}&page=${page}`)
     }
+
+    getAdminFeedbacks(itemsPerPage: number, page: number) {
+        return this.http.get<Pagination<Feedback>>(`${APIS.feedback.feedback}/admin/recent?size=${itemsPerPage}&page=${page}`)
+    }
+
+    getAdminStats() {
+        return this.http.get<{
+            average_rating: number,
+            count: number,
+            managers: { manager_id: string, average_rating: number, count: number }[]
+        }>(`${APIS.feedback.feedback}/admin/stats`)
+    }
 }

@@ -54,6 +54,19 @@
                         </span>
                     </a>
 
+                    @if ((u.role === 'TRAVEL_MANAGER' || u.role === 'TRAVELER') && u.id !== currentUser()?.id) {
+                    <div class="pt-2 px-4">
+                        <app-report-button [targetType]="reportTargetType()" [targetId]="u.id"
+                            [label]="'Report this ' + (u.role === 'TRAVEL_MANAGER' ? 'manager' : 'traveler')" />
+                    </div>
+                    }
+
+                    @if (u.role === 'TRAVEL_MANAGER' && reportCount() !== null) {
+                    <div class="px-4 py-3 rounded-xl bg-surface-high text-xs text-dim flex items-center justify-between">
+                        <span class="break-normal">Reports against this manager</span>
+                        <span class="font-semibold text-text">{{ reportCount() }}</span>
+                    </div>
+                    }
 
                 </nav>
 

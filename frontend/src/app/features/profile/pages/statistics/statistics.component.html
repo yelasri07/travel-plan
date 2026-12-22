@@ -1,0 +1,210 @@
+@if (loading()) {
+<div class="space-y-4 animate-pulse">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        @for (s of [1, 2, 3, 4]; track s) {
+        <div class="h-24 bg-surface border border-border rounded-xl"></div>
+        }
+    </div>
+    <div class="h-48 bg-surface border border-border rounded-xl"></div>
+</div>
+} @else {
+@if (isOwnProfile()) {
+<div class="space-y-6">
+    <div>
+        <h2 class="text-xl font-bold text-text break-normal">My Statistics</h2>
+        <p class="text-sm text-dim break-normal">Your trips, cancellations, reports and feedback</p>
+    </div>
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-surface border border-border rounded-2xl p-5">
+            <p class="text-xs font-medium text-muted uppercase tracking-wider">Past trips</p>
+            <p class="mt-2 text-2xl font-bold text-text">{{ completedCount() }}</p>
+        </div>
+        <div class="bg-surface border border-border rounded-2xl p-5">
+            <p class="text-xs font-medium text-muted uppercase tracking-wider">Cancellations</p>
+            <p class="mt-2 text-2xl font-bold text-text">{{ cancelledCount() }}</p>
+        </div>
+        <div class="bg-surface border border-border rounded-2xl p-5">
+            <p class="text-xs font-medium text-muted uppercase tracking-wider">Reports made</p>
+            <p class="mt-2 text-2xl font-bold text-text">{{ myReports()?.totalElements ?? 0 }}</p>
+        </div>
+        <div class="bg-surface border border-border rounded-2xl p-5">
+            <p class="text-xs font-medium text-muted uppercase tracking-wider">Total spent</p>
+            <p class="mt-2 text-2xl font-bold text-text">{{ (paymentStats()?.total_spent ?? 0) | currency: 'USD' }}</p>
+        </div>
+    </div>
+
+    <div class="bg-surface border border-border rounded-2xl p-5 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-sm font-medium text-dim break-normal">Preferred payment methods</span>
+        <span class="text-sm font-semibold text-text break-normal">{{ preferredMethods() }}</span>
+    </div>
+
+    <!-- Trip history -->
+    <div class="bg-surface border border-border rounded-2xl overflow-hidden">
+        <div class="p-5 border-b border-border-subtle">
+            <h3 class="text-base font-bold text-text break-normal">Trip history</h3>
+        </div>
+        @if (tripHistory().length === 0) {
+        <p class="p-6 text-sm text-muted break-normal">No trips booked yet.</p>
+        } @else {
+        <ul class="divide-y divide-border-subtle">
+            @for (item of tripHistory(); track item.booking.id) {
+            <li class="p-5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <a [routerLink]="['/travel', item.booking.travel_id]"
+                        class="font-semibold text-text hover:text-accent break-normal">
+                        {{ item.travel?.title || item.booking.travel_id }}
+                    </a>
+                    <p class="mt-0.5 text-xs text-muted">
+                        {{ item.booking.created_at | dateTime }} · {{ item.booking.price | currency: 'USD' }}
+                    </p>
+                </div>
+                <span [class]="item.booking.status === 'COMPLETED'
+                    ? 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success/15 text-success'
+                    : 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-warning/15 text-warning'">
+                    {{ item.booking.status === 'COMPLETED' ? 'Completed' : 'Cancelled' }}
+                </span>
+            </li>
+            }
+        </ul>
+        }
+    </div>
+
+    <!-- Feedback given -->
+    <div class="bg-surface border border-border rounded-2xl overflow-hidden">
+        <div class="p-5 border-b border-border-subtle">
+            <h3 class="text-base font-bold text-text break-normal">Feedback given</h3>
+        </div>
+        @if (!myFeedbacks() || myFeedbacks()!.content.length === 0) {
+        <p class="p-6 text-sm text-muted break-normal">No feedback given yet.</p>
+        } @else {
+        <ul class="divide-y divide-border-subtle">
+            @for (feedback of myFeedbacks()!.content; track feedback.id) {
+            <li class="p-5 space-y-1">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <a [routerLink]="['/travel', feedback.travel_id]"
+                        class="text-sm font-semibold text-text hover:text-accent break-normal">
+                        Travel {{ feedback.travel_id }}
+                    </a>
+                    <app-star-rating [rating]="feedback.rating" />
+                </div>
+                @if (feedback.comment) {
+                <p class="text-sm text-dim break-normal">{{ feedback.comment }}</p>
+                }
+            </li>
+            }
+        </ul>
+        }
+    </div>
+
+    <!-- Reports made -->
+    <div class="bg-surface border border-border rounded-2xl overflow-hidden">
+        <div class="p-5 border-b border-border-subtle">
+            <h3 class="text-base font-bold text-text break-normal">Reports made</h3>
+        </div>
+        @if (!myReports() || myReports()!.content.length === 0) {
+        <p class="p-6 text-sm text-muted break-normal">You have not submitted any reports.</p>
+        } @else {
+        <ul class="divide-y divide-border-subtle">
+            @for (report of myReports()!.content; track report.id) {
+            <li class="p-5 space-y-1">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-sm font-semibold text-text break-normal">
+                        {{ report.target_type | titlecase }} · {{ report.target_id }}
+                    </span>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface-high text-dim">
+                        {{ report.status | titlecase }}
+                    </span>
+                </div>
+                <p class="text-sm text-dim break-normal">{{ report.reason }}</p>
+                <p class="text-xs text-muted break-normal">{{ report.created_at | dateTime }}</p>
+                @if (report.admin_note) {
+                <p class="text-xs text-muted break-normal">Admin note: {{ report.admin_note }}</p>
+                }
+            </li>
+            }
+        </ul>
+        }
+    </div>
+</div>
+} @else if (profileUser()?.role === 'TRAVEL_MANAGER') {
+<div class="space-y-6">
+    <div>
+        <h2 class="text-xl font-bold text-text break-normal">Manager Statistics</h2>
+        <p class="text-sm text-dim break-normal">Ratings, reviews and activity for {{ profileUser()?.username }}</p>
+    </div>
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-surface border border-border rounded-2xl p-5">
+            <p class="text-xs font-medium text-muted uppercase tracking-wider">Average rating</p>
+            <p class="mt-2 text-2xl font-bold text-text">{{ managerSummary()?.average_rating ?? 0 }}</p>
+        </div>
+        <div class="bg-surface border border-border rounded-2xl p-5">
+            <p class="text-xs font-medium text-muted uppercase tracking-wider">Reviews</p>
+            <p class="mt-2 text-2xl font-bold text-text">{{ managerSummary()?.count ?? 0 }}</p>
+        </div>
+        <div class="bg-surface border border-border rounded-2xl p-5">
+            <p class="text-xs font-medium text-muted uppercase tracking-wider">Organized travels</p>
+            <p class="mt-2 text-2xl font-bold text-text">{{ managerTravelsCount() }}</p>
+        </div>
+        <div class="bg-surface border border-border rounded-2xl p-5">
+            <p class="text-xs font-medium text-muted uppercase tracking-wider">Reports</p>
+            <p class="mt-2 text-2xl font-bold text-text">{{ reportCount() }}</p>
+        </div>
+    </div>
+
+    <div class="bg-surface border border-border rounded-2xl overflow-hidden">
+        <div class="p-5 border-b border-border-subtle">
+            <h3 class="text-base font-bold text-text break-normal">Reviews</h3>
+        </div>
+        @if (!publicFeedbacks() || publicFeedbacks()!.content.length === 0) {
+        <p class="p-6 text-sm text-muted break-normal">No reviews yet.</p>
+        } @else {
+        <ul class="divide-y divide-border-subtle">
+            @for (feedback of publicFeedbacks()!.content; track feedback.id) {
+            <li class="p-5 space-y-1">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-sm font-semibold text-text break-normal">{{ feedback.username }}</span>
+                    <app-star-rating [rating]="feedback.rating" />
+                </div>
+                @if (feedback.comment) {
+                <p class="text-sm text-dim break-normal">{{ feedback.comment }}</p>
+                }
+            </li>
+            }
+        </ul>
+        }
+    </div>
+</div>
+} @else {
+<div class="space-y-6">
+    <div>
+        <h2 class="text-xl font-bold text-text break-normal">Traveler Activity</h2>
+        <p class="text-sm text-dim break-normal">Feedback given by {{ profileUser()?.username }}</p>
+    </div>
+
+    <div class="bg-surface border border-border rounded-2xl overflow-hidden">
+        @if (!publicFeedbacks() || publicFeedbacks()!.content.length === 0) {
+        <p class="p-6 text-sm text-muted break-normal">No feedback given yet.</p>
+        } @else {
+        <ul class="divide-y divide-border-subtle">
+            @for (feedback of publicFeedbacks()!.content; track feedback.id) {
+            <li class="p-5 space-y-1">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <a [routerLink]="['/travel', feedback.travel_id]"
+                        class="text-sm font-semibold text-text hover:text-accent break-normal">
+                        Travel {{ feedback.travel_id }}
+                    </a>
+                    <app-star-rating [rating]="feedback.rating" />
+                </div>
+                @if (feedback.comment) {
+                <p class="text-sm text-dim break-normal">{{ feedback.comment }}</p>
+                }
+            </li>
+            }
+        </ul>
+        }
+    </div>
+</div>
+}
+}

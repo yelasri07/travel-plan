@@ -1,0 +1,156 @@
+@if (loading()) {
+<div class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6 animate-pulse">
+    <div class="h-8 w-48 bg-surface-high rounded"></div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        @for (s of [1, 2, 3, 4]; track s) {
+        <div class="h-24 bg-surface border border-border rounded-2xl"></div>
+        }
+    </div>
+    <div class="h-48 bg-surface border border-border rounded-2xl"></div>
+</div>
+} @else {
+<div class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-bold text-text break-normal">Manager Dashboard</h1>
+            <p class="text-sm text-dim break-normal">Income, trips, travelers and feedback overview</p>
+        </div>
+        <a routerLink="/travel"
+            class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-accent text-white text-sm font-medium hover:bg-accent-hover transition-colors">
+            Create travel
+        </a>
+    </div>
+
+    <!-- Stats cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-surface border border-border rounded-2xl p-5">
+            <p class="text-xs font-medium text-muted uppercase tracking-wider">Available income</p>
+            <p class="mt-2 text-2xl font-bold text-text">{{ earningsTotal() | currency: 'USD' }}</p>
+        </div>
+        <div class="bg-surface border border-border rounded-2xl p-5">
+            <p class="text-xs font-medium text-muted uppercase tracking-wider">Trips</p>
+            <p class="mt-2 text-2xl font-bold text-text">{{ totalTrips() }}</p>
+        </div>
+        <div class="bg-surface border border-border rounded-2xl p-5">
+            <p class="text-xs font-medium text-muted uppercase tracking-wider">Travelers</p>
+            <p class="mt-2 text-2xl font-bold text-text">{{ totalTravelers() }}</p>
+        </div>
+        <div class="bg-surface border border-border rounded-2xl p-5">
+            <p class="text-xs font-medium text-muted uppercase tracking-wider">Average rating</p>
+            <p class="mt-2 text-2xl font-bold text-text">{{ managerSummary()?.average_rating ?? 0 }}</p>
+            <p class="text-xs text-muted">{{ managerSummary()?.count ?? 0 }} reviews</p>
+        </div>
+    </div>
+
+    <!-- Travels + subscribers -->
+    <div class="space-y-4">
+        <h2 class="text-lg font-bold text-text break-normal">My Travels</h2>
+
+        @if (travels().length === 0) {
+        <div class="bg-surface border border-border rounded-2xl p-8 text-center text-sm text-muted">
+            No travels created yet.
+        </div>
+        } @else {
+        @for (item of travels(); track item.travel.id) {
+        <div class="bg-surface border border-border rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <a [routerLink]="['/travel', item.travel.id]"
+                        class="text-base font-bold text-text hover:text-accent break-normal">
+                        {{ item.travel.title }}
+                    </a>
+                    <p class="text-xs text-muted break-normal">
+                        {{ item.travel.start_date | dateTime }} · {{ item.travel.price | currency: 'USD' }}
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs font-semibold">
+                    <span class="px-2.5 py-1 rounded-full bg-surface-high text-dim">
+                        {{ item.stats?.travelers ?? 0 }} travelers
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full bg-success/15 text-success">
+                        {{ item.stats?.completed_bookings ?? 0 }} completed
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full bg-warning/15 text-warning">
+                        {{ item.stats?.cancelled_bookings ?? 0 }} cancelled
+                    </span>
+                    <button type="button" (click)="toggleSubscribers(item.travel.id)"
+                        class="px-3 py-1 rounded-full bg-accent/15 text-accent hover:bg-accent/25 cursor-pointer">
+                        {{ selectedTravelId() === item.travel.id ? 'Hide subscribers' : 'Subscribers' }}
+                    </button>
+                </div>
+            </div>
+
+            @if (selectedTravelId() === item.travel.id) {
+            <div class="border-t border-border-subtle pt-4">
+                @if (subscribersLoading()) {
+                <p class="text-sm text-muted">Loading subscribers...</p>
+                } @else if (subscribers().length === 0) {
+                <p class="text-sm text-muted break-normal">No subscribers yet.</p>
+                } @else {
+                <ul class="divide-y divide-border-subtle">
+                    @for (subscriber of subscribers(); track subscriber.id) {
+                    <li class="py-3 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <a [routerLink]="['/profile', subscriber.user_id]"
+                                class="text-sm font-semibold text-accent hover:underline break-all">
+                                {{ subscriber.user_id }}
+                            </a>
+                            <p class="text-xs text-muted">
+                                Booked {{ subscriber.created_at | dateTime }} · {{ subscriber.price | currency: 'USD' }}
+                            </p>
+                        </div>
+                        <button type="button" (click)="onUnsubscribe(item.travel.id, subscriber.user_id)"
+                            class="text-xs font-medium text-danger hover:underline cursor-pointer">
+                            Unsubscribe
+                        </button>
+                    </li>
+                    }
+                </ul>
+                }
+            </div>
+            }
+        </div>
+        }
+        }
+    </div>
+
+    <!-- Feedback -->
+    <div class="bg-surface border border-border rounded-2xl overflow-hidden">
+        <div class="p-5 border-b border-border-subtle">
+            <h2 class="text-lg font-bold text-text break-normal">Feedback & Analytics</h2>
+        </div>
+
+        @if (!feedbacks() || feedbacks()!.content.length === 0) {
+        <p class="p-6 text-sm text-muted break-normal">No feedback received yet.</p>
+        } @else {
+        <ul class="divide-y divide-border-subtle">
+            @for (feedback of feedbacks()!.content; track feedback.id) {
+            <li class="p-5 space-y-1">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm font-semibold text-text break-normal">{{ feedback.username }}</span>
+                        <a [routerLink]="['/travel', feedback.travel_id]"
+                            class="text-xs text-accent hover:underline break-normal">
+                            Travel {{ feedback.travel_id }}
+                        </a>
+                    </div>
+                    <app-star-rating [rating]="feedback.rating" />
+                </div>
+                @if (feedback.comment) {
+                <p class="text-sm text-dim break-normal">{{ feedback.comment }}</p>
+                }
+                <p class="text-xs text-muted">{{ feedback.updated_at | dateTime }}</p>
+            </li>
+            }
+        </ul>
+
+        @if (feedbacks()!.totalPages > 1) {
+        <div class="p-4">
+            <app-pagination (pageChange)="feedbackPageChange($event)" [currentPage]="feedbackPage()"
+                [totalPages]="feedbacks()!.totalPages" [totalElements]="feedbacks()!.totalElements" />
+        </div>
+        }
+        }
+    </div>
+</div>
+}

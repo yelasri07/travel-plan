@@ -117,7 +117,8 @@ public class DataInitializer implements CommandLineRunner {
                 PrivilegeName.MEDIA_READ,
                 PrivilegeName.BOOKING_CREATE,
                 PrivilegeName.PAYMENT_ORDER_CREATE,
-                PrivilegeName.FEEDBACK_CREATE);
+                PrivilegeName.FEEDBACK_CREATE,
+                PrivilegeName.REPORT_CREATE);
 
         for (PrivilegeName privilegeName : travelerPrivilegeNames) {
             Privilege privilege = privileges.get(privilegeName);
@@ -135,7 +136,9 @@ public class DataInitializer implements CommandLineRunner {
                 PrivilegeName.MEDIA_CREATE,
                 // a manager can book the travels of other managers (not their own: booking-service checks it)
                 PrivilegeName.BOOKING_CREATE,
-                PrivilegeName.PAYMENT_ORDER_CREATE);
+                PrivilegeName.PAYMENT_ORDER_CREATE,
+                PrivilegeName.FEEDBACK_CREATE,
+                PrivilegeName.REPORT_CREATE);
 
         for (PrivilegeName privilegeName : travelManagerPrivilegeNames) {
             Privilege privilege = privileges.get(privilegeName);

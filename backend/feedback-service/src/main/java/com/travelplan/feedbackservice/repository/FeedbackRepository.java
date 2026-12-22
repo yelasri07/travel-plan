@@ -1,5 +1,6 @@
 package com.travelplan.feedbackservice.repository;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
@@ -31,5 +32,11 @@ public interface FeedbackRepository extends JpaRepository<Feedback, String> {
     // returns null when there is no feedback yet
     @Query("SELECT AVG(f.rating) FROM Feedback f WHERE f.managerId = :managerId")
     Double findAverageRatingByManagerId(@Param("managerId") String managerId);
+
+    @Query("SELECT AVG(f.rating) FROM Feedback f")
+    Double findAverageRating();
+
+    @Query("SELECT f.managerId, AVG(f.rating), COUNT(f) FROM Feedback f GROUP BY f.managerId")
+    List<Object[]> findManagerRatingSummaries();
 
 }

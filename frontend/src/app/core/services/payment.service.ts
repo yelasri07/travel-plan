@@ -34,4 +34,23 @@ export class PaymentService {
         );
     }
 
+    getMyPaymentStats() {
+        return this.http.get<{
+            total_spent: number,
+            completed_count: number,
+            refunded_count: number,
+            preferred_methods: Record<string, number>
+        }>(`${APIS.payment.payments}/me/stats`);
+    }
+
+    getAdminPaymentStats() {
+        return this.http.get<{
+            total_income: number,
+            completed_count: number,
+            refunded_count: number,
+            monthly_income: Record<string, number>,
+            income_by_manager: Record<string, number>
+        }>(`${APIS.payment.payments}/admin/stats`);
+    }
+
 }

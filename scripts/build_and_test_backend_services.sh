@@ -11,6 +11,7 @@ SERVICES=(
     "user-service"
     "booking-service"
     "feedback-service"
+    "report-service"
     "recommendation-service"
     "search-service"
 )

@@ -1,11 +1,14 @@
 package com.travelplan.userservice.controllers;
 
+import java.util.Map;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -55,8 +58,18 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    public UserOutput getUserProfile(@PathVariable String id) {
-        return userService.getUser(id);
+    public UserOutput getUserProfile(@PathVariable String id,
+            @AuthenticationPrincipal String currentUserId,
+            Authentication authentication) {
+        boolean isAdmin = authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        return userService.getUserProfile(id, currentUserId, isAdmin);
+    }
+
+    @GetMapping("/stats")
+    @PreAuthorize("hasAuthority('USER_READ')")
+    public Map<String, Long> getStats() {
+        return userService.getStats();
     }
 
     @GetMapping

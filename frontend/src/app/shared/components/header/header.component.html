@@ -26,6 +26,13 @@
                 Search
             </a>
 
+            @if (currentUser()?.role == 'TRAVEL_MANAGER') {
+            <a routerLink="/manager" [routerLinkActive]="['text-text', 'bg-surface-high']"
+                class="px-3 py-2 text-sm font-medium text-dim hover:text-text hover:bg-surface-high rounded-md transition-colors">
+                Manager
+            </a>
+            }
+
             <!-- Dashboard Dropdown Container (Desktop) -->
             @if (currentUser()?.role == 'ADMIN') {
             <div class="relative group">
@@ -42,6 +49,12 @@
                 <div
                     class="absolute left-0 top-full pt-2 w-72 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
                     <div class="bg-surface border border-border shadow-card rounded-xl p-2 flex flex-col gap-1">
+                        <a routerLink="/dashboard/overview"
+                            class="flex flex-col px-3 py-2.5 rounded-lg hover:bg-surface-high transition-colors group/item">
+                            <span
+                                class="text-sm font-semibold text-text group-hover/item:text-accent transition-colors">Overview</span>
+                            <span class="text-xs text-muted mt-0.5">Rankings, income reports and recent activity.</span>
+                        </a>
                         <a routerLink="/dashboard/users"
                             class="flex flex-col px-3 py-2.5 rounded-lg hover:bg-surface-high transition-colors group/item">
                             <span
@@ -60,7 +73,13 @@
                             class="flex flex-col px-3 py-2.5 rounded-lg hover:bg-surface-high transition-colors group/item">
                             <span
                                 class="text-sm font-semibold text-text group-hover/item:text-accent transition-colors">Payments</span>
-                            <span class="text-xs text-muted mt-0.5">Add and manage payment methods.</span>
+                            <span class="text-xs text-muted mt-0.5">Income reports and earnings by manager.</span>
+                        </a>
+                        <a routerLink="/dashboard/reports"
+                            class="flex flex-col px-3 py-2.5 rounded-lg hover:bg-surface-high transition-colors group/item">
+                            <span
+                                class="text-sm font-semibold text-text group-hover/item:text-accent transition-colors">Reports</span>
+                            <span class="text-xs text-muted mt-0.5">Review reports against managers, travelers and travels.</span>
                         </a>
                     </div>
                 </div>
@@ -151,9 +170,21 @@
             Search
         </a>
 
+        @if (currentUser()?.role == 'TRAVEL_MANAGER') {
+        <a routerLink="/manager" (click)="toggleMobileMenu()"
+            class="px-6 py-4 text-sm font-medium text-text border-b border-border-subtle hover:bg-surface-high transition-colors">
+            Manager
+        </a>
+        }
+
         <div (click)="toggleMobileMenu()" routerLink="/dashboard" class="px-6 py-3 text-sm font-medium text-text ">
             Dashboard
         </div>
+
+        <a routerLink="/dashboard/overview" (click)="toggleMobileMenu()"
+            class="px-10 py-3 text-sm text-text border-b border-border-subtle hover:bg-surface-high transition-colors flex flex-col">
+            <span>Overview</span>
+        </a>
 
         <a routerLink="/dashboard/users" (click)="toggleMobileMenu()"
             class="px-10 py-3 text-sm text-text border-b border-border-subtle hover:bg-surface-high transition-colors flex flex-col">
@@ -166,8 +197,13 @@
         </a>
 
         <a routerLink="/dashboard/payments" (click)="toggleMobileMenu()"
-            class="px-10 py-3 text-sm text-text hover:bg-surface-high transition-colors flex flex-col">
+            class="px-10 py-3 text-sm text-text border-b border-border-subtle hover:bg-surface-high transition-colors flex flex-col">
             <span>Payments</span>
+        </a>
+
+        <a routerLink="/dashboard/reports" (click)="toggleMobileMenu()"
+            class="px-10 py-3 text-sm text-text hover:bg-surface-high transition-colors flex flex-col">
+            <span>Reports</span>
         </a>
     </div>
     }

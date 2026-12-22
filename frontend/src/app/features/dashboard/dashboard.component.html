@@ -1,13 +1,18 @@
 <section class="dashboard px-10 py-5">
     <nav>
-        <div class="flex gap-8 text-dim max-w-[1400px] mx-auto">
+        <div class="flex gap-8 text-dim max-w-[1400px] mx-auto overflow-x-auto">
+            <a routerLink="/dashboard/overview" [routerLinkActive]="['border-b-2', 'border-accent', 'text-accent']"
+                class="text-sm font-medium hover:text-accent transition-colors whitespace-nowrap">Overview</a>
             <a routerLink="/dashboard/users" [routerLinkActive]="['border-b-2', 'border-accent', 'text-accent']"
-                class="text-sm font-medium hover:text-accent transition-colors">Users</a>
+                class="text-sm font-medium hover:text-accent transition-colors whitespace-nowrap">Users</a>
             <a routerLink="/dashboard/travels" [routerLinkActive]="['border-b-2', 'border-accent', 'text-accent']"
-                class="text-sm font-medium hover:text-accent transition-colors">Travels</a>
+                class="text-sm font-medium hover:text-accent transition-colors whitespace-nowrap">Travels</a>
             <a routerLink="/dashboard/payments"
                 [routerLinkActive]="['border-b-2', 'border-accent', 'text-accent']"
-                class="text-sm font-medium hover:text-accent transition-colors">Payments</a>
+                class="text-sm font-medium hover:text-accent transition-colors whitespace-nowrap">Payments</a>
+            <a routerLink="/dashboard/reports"
+                [routerLinkActive]="['border-b-2', 'border-accent', 'text-accent']"
+                class="text-sm font-medium hover:text-accent transition-colors whitespace-nowrap">Reports</a>
         </div>
     </nav>
 

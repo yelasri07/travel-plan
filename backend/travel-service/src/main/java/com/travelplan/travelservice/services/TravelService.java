@@ -76,6 +76,23 @@ public class TravelService {
                 .map(travel -> TravelMapper.toTravelOutput(travel, null, null));
     }
 
+    public Map<String, Object> getStats() {
+        List<Travel> travels = travelRepository.findAll();
+        Instant now = Instant.now();
+        long past = travels.stream().filter(travel -> travel.getStartDate().isBefore(now)).count();
+        Map<String, Long> byManager = travels.stream()
+                .collect(java.util.stream.Collectors.groupingBy(
+                        travel -> travel.getUserId() == null ? "" : travel.getUserId(),
+                        java.util.stream.Collectors.counting()));
+
+        Map<String, Object> result = new java.util.LinkedHashMap<>();
+        result.put("total", travels.size());
+        result.put("past", past);
+        result.put("upcoming", travels.size() - past);
+        result.put("by_manager", byManager);
+        return result;
+    }
+
     public TravelOutput getTravel(final String travelId) {
         Travel travel = getTravelById(travelId);
 

@@ -4,7 +4,15 @@ export const dashboardRoutes: Routes = [
     {
         path: '',
         pathMatch: 'full',
-        redirectTo: 'users'
+        redirectTo: 'overview'
+    },
+    {
+        path: 'overview',
+        loadComponent: () => import('./pages/overview/overview.component').then(m => m.OverviewComponent)
+    },
+    {
+        path: 'reports',
+        loadComponent: () => import('./pages/reports/reports.component').then(m => m.ReportsComponent)
     },
     {
         path: 'users',
