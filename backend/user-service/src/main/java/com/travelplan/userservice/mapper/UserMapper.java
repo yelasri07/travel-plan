@@ -11,6 +11,10 @@ import com.travelplan.userservice.models.User;
 public class UserMapper {
 
     public static UserOutput toUserOutput(User user, String token) {
+        return toUserOutput(user, token, true);
+    }
+
+    public static UserOutput toUserOutput(User user, String token, boolean includeEmail) {
         Set<String> authorities = user.getAuthorities() == null ? Set.of()
                 : user.getAuthorities().stream()
                         .map(GrantedAuthority::getAuthority)
@@ -19,7 +23,7 @@ public class UserMapper {
         return UserOutput.builder()
                 .id(user.getId())
                 .username(user.getUsername())
-                .email(user.getEmail())
+                .email(includeEmail ? user.getEmail() : null)
                 .token(token)
                 .role(user.getRole().getName().toString())
                 .authorities(authorities)

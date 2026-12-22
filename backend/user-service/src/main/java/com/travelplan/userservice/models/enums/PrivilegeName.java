@@ -36,4 +36,9 @@ public enum PrivilegeName {
 
     // Feedback Privileges
     FEEDBACK_CREATE,
+
+    // Report Privileges
+    REPORT_CREATE,
+    REPORT_READ,
+    REPORT_UPDATE,
 }

@@ -1,6 +1,7 @@
 package com.travelplan.userservice.services;
 
 import java.time.Duration;
+import java.util.Map;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -49,6 +50,21 @@ public class UserService implements UserDetailsService {
     public UserOutput getUser(final String userId) {
         User user = getUserById(userId);
         return UserMapper.toUserOutput(user, null);
+    }
+
+    // email is only shown to the user themselves or to an admin
+    public UserOutput getUserProfile(final String userId, final String viewerId, final boolean isAdmin) {
+        User user = getUserById(userId);
+        boolean includeEmail = isAdmin || userId.equals(viewerId);
+        return UserMapper.toUserOutput(user, null, includeEmail);
+    }
+
+    public Map<String, Long> getStats() {
+        return Map.of(
+                "total", userRepository.count(),
+                "travelers", userRepository.countByRole_Name(RoleName.TRAVELER),
+                "managers", userRepository.countByRole_Name(RoleName.TRAVEL_MANAGER),
+                "admins", userRepository.countByRole_Name(RoleName.ADMIN));
     }
 
     public Page<UserOutput> getPaginatedUsers(final Pageable pageable) {
