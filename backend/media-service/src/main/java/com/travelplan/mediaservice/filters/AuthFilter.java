@@ -28,6 +28,12 @@ public class AuthFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
 
+        // health checks do not come from the gateway, so they have no user headers
+        if (request.getHeader("X-USER-AUTHORITIES") == null) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         try {
             final String userId = request.getHeader("X-USER-ID");
 
