@@ -13,6 +13,8 @@ import com.travelplan.feedbackservice.models.Feedback;
 
 public interface FeedbackRepository extends JpaRepository<Feedback, String> {
 
+    void deleteByUserId(String userId);
+
     Optional<Feedback> findByTravelIdAndUserId(String travelId, String userId);
 
     Page<Feedback> findByTravelId(String travelId, Pageable pageable);

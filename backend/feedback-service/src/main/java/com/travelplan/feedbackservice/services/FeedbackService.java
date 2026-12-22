@@ -11,6 +11,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.travelplan.feedbackservice.dto.FeedbackDTO.FeedbackInput;
 import com.travelplan.feedbackservice.dto.FeedbackDTO.FeedbackOutput;
@@ -140,6 +141,12 @@ public class FeedbackService {
         result.put("count", feedbackRepository.count());
         result.put("managers", managers);
         return result;
+    }
+
+    // called when the account of the user is deleted
+    @Transactional
+    public void deleteUserFeedbacks(final String userId) {
+        feedbackRepository.deleteByUserId(userId);
     }
 
     // 4.333 -> 4.3, and null (no feedback) -> 0
