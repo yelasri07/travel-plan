@@ -10,6 +10,10 @@ import com.travel_plan.booking_service.models.enums.BookingStatus;
 
 public interface BookingRepository extends JpaRepository<Booking, String> {
 
+    List<Booking> findByUserIdAndStatus(String userId, BookingStatus status);
+
+    void deleteByUserId(String userId);
+
     boolean existsByTravelIdAndUserIdAndStatus(String travelId, String userId, BookingStatus status);
 
     Optional<Booking> findByTravelIdAndUserId(String travelId, String userId);

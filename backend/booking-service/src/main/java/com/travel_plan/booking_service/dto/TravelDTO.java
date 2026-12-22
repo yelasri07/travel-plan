@@ -7,5 +7,6 @@ public record TravelDTO(
         String id,
         BigDecimal price,
         Instant start_date,
+        Instant end_date,
         String user_id) {
 }

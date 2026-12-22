@@ -15,6 +15,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.travel_plan.booking_service.dto.TravelDTO;
 import com.travel_plan.booking_service.kafka.BookingProducer;
@@ -228,6 +229,32 @@ public class BookingService {
                 "cancelled_bookings", cancelled,
                 "total_travelers", travelers,
                 "per_travel", perTravel);
+    }
+
+    // true when the user paid for a travel that is not finished
+    public boolean hasUnfinishedBookings(final String userId) {
+        List<Booking> bookings = bookingRepository.findByUserIdAndStatus(userId, BookingStatus.COMPLETED);
+
+        for (Booking booking : bookings) {
+            try {
+                TravelDTO travel = travelClient.getById(booking.getTravelId(), "");
+                if (travel.end_date().isAfter(Instant.now())) {
+                    return true;
+                }
+            } catch (ResponseStatusException e) {
+                // the travel was deleted (and refunded), so we ignore this booking
+                if (!e.getStatusCode().equals(HttpStatus.NOT_FOUND)) {
+                    throw e;
+                }
+            }
+        }
+        return false;
+    }
+
+    // called when the account of the user is deleted
+    @Transactional
+    public void deleteUserBookings(final String userId) {
+        bookingRepository.deleteByUserId(userId);
     }
 
     private TravelDTO verifyTravelAccess(final String travelId, final String userId, final boolean isAdmin) {
