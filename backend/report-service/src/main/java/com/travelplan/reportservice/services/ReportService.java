@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.travelplan.reportservice.dto.ReportDTO.ReportInput;
 import com.travelplan.reportservice.dto.ReportDTO.ReportOutput;
@@ -82,6 +83,12 @@ public class ReportService {
 
     public long countForTarget(final ReportTargetType targetType, final String targetId) {
         return reportRepository.countByTargetTypeAndTargetId(targetType, targetId);
+    }
+
+    // called when the account of the user is deleted
+    @Transactional
+    public void deleteUserReports(final String userId) {
+        reportRepository.deleteByReporterId(userId);
     }
 
     private Report findReport(final String id) {

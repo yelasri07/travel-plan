@@ -12,6 +12,8 @@ import com.travelplan.reportservice.models.enums.ReportTargetType;
 
 public interface ReportRepository extends JpaRepository<Report, String> {
 
+    void deleteByReporterId(String reporterId);
+
     Page<Report> findByReporterId(String reporterId, Pageable pageable);
 
     long countByTargetTypeAndTargetId(ReportTargetType targetType, String targetId);
