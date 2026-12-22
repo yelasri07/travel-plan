@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -148,6 +150,92 @@ public class BookingService {
 
         return Map.of(
                 "message", "Booking cancled successfully.");
+    }
+
+    public List<Booking> getMyBookings(final String userId) {
+        return bookingRepository.findByUserIdOrderByCreatedAtDesc(userId);
+    }
+
+    public List<Booking> getTravelSubscribers(final String travelId, final String userId, final boolean isAdmin) {
+        verifyTravelAccess(travelId, userId, isAdmin);
+        return bookingRepository.findByTravelIdAndStatus(travelId, BookingStatus.COMPLETED);
+    }
+
+    public Map<String, Object> getTravelStats(final String travelId, final String userId, final boolean isAdmin) {
+        verifyTravelAccess(travelId, userId, isAdmin);
+        List<Booking> completed = bookingRepository.findByTravelIdAndStatus(travelId, BookingStatus.COMPLETED);
+        List<Booking> cancelled = bookingRepository.findByTravelIdAndStatus(travelId, BookingStatus.CANCLED);
+        long travelers = completed.stream().map(Booking::getUserId).distinct().count();
+        return Map.of(
+                "travelers", travelers,
+                "completed_bookings", completed.size(),
+                "cancelled_bookings", cancelled.size());
+    }
+
+    public Map<String, String> unsubscribeSubscriber(final String travelId, final String subscriberId,
+            final String userId, final boolean isAdmin) {
+        TravelDTO travel = verifyTravelAccess(travelId, userId, isAdmin);
+        Booking booking = bookingRepository.findByTravelIdAndUserId(travelId, subscriberId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking for this travel not found."));
+
+        if (booking.getStatus() != BookingStatus.COMPLETED) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Subscriber is not active for this travel.");
+        }
+
+        Instant cancellationDeadline = travel.start_date().minus(3, ChronoUnit.DAYS);
+        if (!Instant.now().isBefore(cancellationDeadline)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "You cannot cancel this booking less than 3 days before departure.");
+        }
+
+        booking.setStatus(BookingStatus.CANCLED);
+        bookingRepository.save(booking);
+
+        redisTemplate.delete("seat:" + travelId + ":" + travel.user_id() + ":" + subscriberId);
+        bookingProducer.publishBookingRefundEvent(booking.getPaymentId());
+        bookingProducer.publishRecommendationBookingCancelEvent(subscriberId, travelId);
+
+        return Map.of("message", "Subscriber unsubscribed successfully.");
+    }
+
+    public Map<String, Object> getAdminStats() {
+        List<Booking> bookings = bookingRepository.findAll();
+        long completed = bookings.stream().filter(b -> b.getStatus() == BookingStatus.COMPLETED).count();
+        long cancelled = bookings.stream().filter(b -> b.getStatus() == BookingStatus.CANCLED).count();
+        long travelers = bookings.stream()
+                .filter(b -> b.getStatus() == BookingStatus.COMPLETED)
+                .map(Booking::getUserId)
+                .distinct()
+                .count();
+
+        Map<String, Map<String, Long>> perTravel = new LinkedHashMap<>();
+        for (Booking booking : bookings) {
+            Map<String, Long> counts = perTravel.computeIfAbsent(booking.getTravelId(),
+                    id -> Map.of("completed", 0L, "cancelled", 0L));
+            long oldCompleted = counts.get("completed");
+            long oldCancelled = counts.get("cancelled");
+            if (booking.getStatus() == BookingStatus.COMPLETED) {
+                perTravel.put(booking.getTravelId(), Map.of("completed", oldCompleted + 1, "cancelled", oldCancelled));
+            } else {
+                perTravel.put(booking.getTravelId(), Map.of("completed", oldCompleted, "cancelled", oldCancelled + 1));
+            }
+        }
+
+        return Map.of(
+                "total_bookings", bookings.size(),
+                "completed_bookings", completed,
+                "cancelled_bookings", cancelled,
+                "total_travelers", travelers,
+                "per_travel", perTravel);
+    }
+
+    private TravelDTO verifyTravelAccess(final String travelId, final String userId, final boolean isAdmin) {
+        TravelDTO travel = travelClient.getById(travelId, "");
+        if (!isAdmin && !travel.user_id().equals(userId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You do not own this travel.");
+        }
+        return travel;
     }
 
 }
