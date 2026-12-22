@@ -41,7 +41,8 @@ export class ManagerDashboardComponent implements OnInit {
   travels = signal<TravelWithStats[]>([]);
   totalTrips = signal(0);
   totalTravelers = signal(0);
-  earningsTotal = signal(0);
+  totalIncome = signal(0);
+  availableIncome = signal(0);
   managerSummary = signal<RatingSummary | null>(null);
 
   selectedTravelId = signal<string | null>(null);
@@ -59,8 +60,12 @@ export class ManagerDashboardComponent implements OnInit {
     this.loadTravels(userId);
     this.loadFeedback(userId, 0);
 
+    this.paymentService.getManagerIncome(userId).pipe(catchError(() => of(null))).subscribe(income => {
+      this.totalIncome.set(Number(income?.total_income ?? 0));
+    });
+
     this.paymentService.getUserEarnings(userId).pipe(catchError(() => of([]))).subscribe(earnings => {
-      this.earningsTotal.set(earnings.reduce((sum, p) => sum + Number(p.price || 0), 0));
+      this.availableIncome.set(earnings.reduce((sum, p) => sum + Number(p.price || 0), 0));
     });
 
     this.feedbackService.getManagerSummary(userId).pipe(catchError(() => of(null))).subscribe(summary => {

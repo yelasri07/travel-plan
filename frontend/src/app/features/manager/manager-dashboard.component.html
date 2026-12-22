@@ -24,8 +24,9 @@
     <!-- Stats cards -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-surface border border-border rounded-2xl p-5">
-            <p class="text-xs font-medium text-muted uppercase tracking-wider">Available income</p>
-            <p class="mt-2 text-2xl font-bold text-text">{{ earningsTotal() | currency: 'USD' }}</p>
+            <p class="text-xs font-medium text-muted uppercase tracking-wider">Total income</p>
+            <p class="mt-2 text-2xl font-bold text-text">{{ totalIncome() | currency: 'USD' }}</p>
+            <p class="text-xs text-muted">{{ availableIncome() | currency: 'USD' }} available to withdraw</p>
         </div>
         <div class="bg-surface border border-border rounded-2xl p-5">
             <p class="text-xs font-medium text-muted uppercase tracking-wider">Trips</p>

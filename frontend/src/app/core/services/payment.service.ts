@@ -20,6 +20,11 @@ export class PaymentService {
         return this.http.get<Payment[]>(`${APIS.payment.users}/${userId}/earnings`)
     }
 
+    // all the money earned by the manager, already withdrawn or not
+    getManagerIncome(userId: string) {
+        return this.http.get<{ total_income: number }>(`${APIS.payment.users}/${userId}/income`)
+    }
+
     requestWithdrawal(email: string): Observable<Record<string, string>> {
         return this.http.post<Record<string, string>>(
             `${APIS.payout.withdrawal}`,
