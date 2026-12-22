@@ -108,6 +108,9 @@ To add demo users and travels: `python3 scripts/generate_demo_data.py`
 
 # end-to-end: the application must be running
 python3 scripts/e2e_test.py
+
+# load test: 50 users at the same time, every action must take less than 5 seconds
+python3 scripts/load_test.py
 ```
 
 The Jenkins pipeline builds and tests all the services, checks the code with SonarQube, deploys, then runs the end-to-end test. Setup guide: [docs/infrastructure/ci-cd-pipline.md](docs/infrastructure/ci-cd-pipline.md).
