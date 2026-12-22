@@ -16,6 +16,7 @@ It only uses the Python standard library (nothing to install).
 """
 
 import json
+import os
 import ssl
 import sys
 import time
@@ -28,7 +29,8 @@ from datetime import datetime, timedelta, timezone
 # ---------------------------------------------------------------------------
 
 # the frontend nginx sends /api/... to the api-gateway
-BASE_URL = "https://localhost:8080"
+# Jenkins changes this address with the BASE_URL environment variable
+BASE_URL = os.environ.get("BASE_URL", "https://localhost:8080")
 
 PASSWORD = "E2e@12345"
 
