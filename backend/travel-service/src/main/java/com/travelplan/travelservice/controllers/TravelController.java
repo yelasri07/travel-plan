@@ -59,6 +59,12 @@ public class TravelController {
         return ResponseEntity.ok(this.travelService.getUserTravels(pageable, userId));
     }
 
+    @GetMapping("/stats")
+    @PreAuthorize("hasAuthority('TRAVEL_READ')")
+    public Map<String, Object> getStats() {
+        return this.travelService.getStats();
+    }
+
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('TRAVEL_READ')")
     public ResponseEntity<TravelOutput> getById(@PathVariable String id,
