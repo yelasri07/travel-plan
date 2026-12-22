@@ -181,6 +181,17 @@ public class PayoutService {
         return payout;
     }
 
+    // called when the account of the manager is deleted
+    // we keep the payouts for accounting, but we remove the personal email
+    public void removePaypalEmails(final String managerId) {
+        List<Payout> payouts = payoutRepository.findByManagerId(managerId);
+
+        for (Payout payout : payouts) {
+            payout.setPaypalEmail("deleted");
+        }
+        payoutRepository.saveAll(payouts);
+    }
+
     private PayoutStatus mapPayoutStatus(final String paypalStatus) {
 
         return switch (paypalStatus.toUpperCase()) {

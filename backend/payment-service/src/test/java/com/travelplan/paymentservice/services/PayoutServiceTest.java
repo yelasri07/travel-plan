@@ -8,6 +8,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -21,6 +23,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.paypal.core.PayPalHttpClient;
+import com.travelplan.paymentservice.models.Payout;
 import com.travelplan.paymentservice.models.enums.PayoutStatus;
 import com.travelplan.paymentservice.repository.PayoutRepository;
 
@@ -64,5 +67,22 @@ class PayoutServiceTest {
         assertThatThrownBy(() -> payoutService.getPayoutStatus("manager-1"))
                 .isInstanceOfSatisfying(ResponseStatusException.class,
                         e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
+    }
+
+    @Test
+    @DisplayName("removePaypalEmails should keep the payout but remove the email")
+    void removePaypalEmails_shouldRemoveOnlyTheEmail() {
+        // Arrange
+        Payout payout = Payout.builder().id("payout-1").managerId("manager-1").amount(new BigDecimal("300.00"))
+                .paypalEmail("manager@example.com").build();
+        when(payoutRepository.findByManagerId("manager-1")).thenReturn(List.of(payout));
+
+        // Act
+        payoutService.removePaypalEmails("manager-1");
+
+        // Assert
+        assertThat(payout.getPaypalEmail()).isEqualTo("deleted");
+        assertThat(payout.getAmount()).isEqualByComparingTo("300.00");
+        verify(payoutRepository).saveAll(List.of(payout));
     }
 }
