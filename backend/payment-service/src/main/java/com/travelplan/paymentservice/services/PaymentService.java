@@ -139,6 +139,12 @@ public class PaymentService {
         }
     }
 
+    // all the money earned by the manager (already withdrawn or not)
+    public Map<String, BigDecimal> getManagerIncome(final String managerId) {
+        BigDecimal totalIncome = paymentRepository.sumByManagerIdAndStatus(managerId, PaymentStatus.COMPLETED);
+        return Map.of("total_income", totalIncome);
+    }
+
     public List<Payment> savePayments(List<Payment> payments) {
         return paymentRepository.saveAll(payments);
     }

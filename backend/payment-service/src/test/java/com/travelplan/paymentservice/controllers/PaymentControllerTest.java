@@ -57,4 +57,22 @@ class PaymentControllerTest {
                 .header("X-USER-AUTHORITIES", "[\"ROLE_TRAVELER\"]"))
                 .andExpect(status().isForbidden());
     }
+
+    @Test
+    @DisplayName("a manager can read their own income")
+    void getManagerIncome_whenOwner_shouldReturn200() throws Exception {
+        mockMvc.perform(get("/payments/users/manager-1/income")
+                .header("X-USER-ID", "manager-1")
+                .header("X-USER-AUTHORITIES", "[\"ROLE_TRAVEL_MANAGER\"]"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("another user cannot read the income of a manager")
+    void getManagerIncome_whenOtherUser_shouldReturn403() throws Exception {
+        mockMvc.perform(get("/payments/users/manager-1/income")
+                .header("X-USER-ID", "traveler-1")
+                .header("X-USER-AUTHORITIES", "[\"ROLE_TRAVELER\"]"))
+                .andExpect(status().isForbidden());
+    }
 }

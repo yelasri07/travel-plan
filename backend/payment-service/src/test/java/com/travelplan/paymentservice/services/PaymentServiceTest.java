@@ -281,4 +281,18 @@ class PaymentServiceTest {
         assertThat(stats.get("completed_count")).isEqualTo(1L);
         assertThat(stats.get("refunded_count")).isEqualTo(1L);
     }
+
+    @Test
+    @DisplayName("getManagerIncome should return the sum of the completed payments")
+    void getManagerIncome_shouldReturnTotal() {
+        // Arrange
+        when(paymentRepository.sumByManagerIdAndStatus("manager-1", PaymentStatus.COMPLETED))
+                .thenReturn(new BigDecimal("300.00"));
+
+        // Act
+        Map<String, BigDecimal> income = paymentService.getManagerIncome("manager-1");
+
+        // Assert
+        assertThat(income.get("total_income")).isEqualByComparingTo("300.00");
+    }
 }
