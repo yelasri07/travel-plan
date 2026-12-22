@@ -2,6 +2,10 @@ package com.travelplan.paymentservice.services;
 
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.time.Instant;
+import java.time.YearMonth;
+import java.time.ZoneOffset;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -163,6 +167,68 @@ public class PaymentService {
     public List<PaymentOutput> getUserEearnings(final String user) {
         return getWithdrawablePayments(user).stream()
                 .map(p -> PaymentMapper.paymentToPaymentOutput(p)).toList();
+    }
+
+    public Map<String, Object> getUserPaymentStats(final String userId) {
+        List<Payment> payments = paymentRepository.findByUserId(userId);
+        BigDecimal totalSpent = payments.stream()
+                .filter(p -> p.getStatus() == PaymentStatus.COMPLETED)
+                .map(Payment::getPrice)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        long completedCount = payments.stream().filter(p -> p.getStatus() == PaymentStatus.COMPLETED).count();
+        long refundedCount = payments.stream().filter(p -> p.getStatus() == PaymentStatus.REFUNDED).count();
+
+        Map<String, Long> preferredMethods = new LinkedHashMap<>();
+        // PayPal is the only supported payment provider for now
+        if (!payments.isEmpty()) {
+            preferredMethods.put("PAYPAL", (long) payments.size());
+        }
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("total_spent", totalSpent);
+        result.put("completed_count", completedCount);
+        result.put("refunded_count", refundedCount);
+        result.put("preferred_methods", preferredMethods);
+        return result;
+    }
+
+    public Map<String, Object> getAdminStats() {
+        BigDecimal totalIncome = paymentRepository.sumByStatus(PaymentStatus.COMPLETED);
+        long completedCount = paymentRepository.countByStatus(PaymentStatus.COMPLETED);
+        long refundedCount = paymentRepository.countByStatus(PaymentStatus.REFUNDED);
+
+        YearMonth currentMonth = YearMonth.now();
+        Instant since = currentMonth.minusMonths(5).atDay(1).atStartOfDay(ZoneOffset.UTC).toInstant();
+        List<Payment> recentPayments = paymentRepository
+                .findByStatusAndCreatedAtAfter(PaymentStatus.COMPLETED, since);
+
+        Map<String, BigDecimal> monthlyIncome = new LinkedHashMap<>();
+        for (int i = 5; i >= 0; i--) {
+            YearMonth month = currentMonth.minusMonths(i);
+            monthlyIncome.put(month.toString(), BigDecimal.ZERO);
+        }
+        for (Payment payment : recentPayments) {
+            if (payment.getCreatedAt() == null) {
+                continue;
+            }
+            String key = YearMonth.from(payment.getCreatedAt().atZone(ZoneOffset.UTC)).toString();
+            if (monthlyIncome.containsKey(key)) {
+                monthlyIncome.put(key, monthlyIncome.get(key).add(payment.getPrice()));
+            }
+        }
+
+        Map<String, BigDecimal> incomeByManager = new LinkedHashMap<>();
+        for (Object[] row : paymentRepository.sumByManager(PaymentStatus.COMPLETED)) {
+            incomeByManager.put((String) row[0], (BigDecimal) row[1]);
+        }
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("total_income", totalIncome);
+        result.put("completed_count", completedCount);
+        result.put("refunded_count", refundedCount);
+        result.put("monthly_income", monthlyIncome);
+        result.put("income_by_manager", incomeByManager);
+        return result;
     }
 
 }

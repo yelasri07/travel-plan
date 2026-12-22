@@ -49,5 +49,16 @@ public class PaymentController {
     public List<PaymentOutput> getUserEarnings(@PathVariable String userId) {
         return paymentService.getUserEearnings(userId);
     }
+
+    @GetMapping("/me/stats")
+    public Map<String, Object> getMyPaymentStats(@AuthenticationPrincipal String userId) {
+        return paymentService.getUserPaymentStats(userId);
+    }
+
+    @GetMapping("/admin/stats")
+    @PreAuthorize("hasAuthority('USER_READ')")
+    public Map<String, Object> getAdminPaymentStats() {
+        return paymentService.getAdminStats();
+    }
     
 }
