@@ -18,7 +18,7 @@
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-surface border border-border rounded-2xl p-5">
             <p class="text-xs font-medium text-muted uppercase tracking-wider">Past trips</p>
-            <p class="mt-2 text-2xl font-bold text-text">{{ completedCount() }}</p>
+            <p class="mt-2 text-2xl font-bold text-text">{{ pastTripsCount() }}</p>
         </div>
         <div class="bg-surface border border-border rounded-2xl p-5">
             <p class="text-xs font-medium text-muted uppercase tracking-wider">Cancellations</p>
@@ -59,10 +59,10 @@
                         {{ item.booking.created_at | dateTime }} · {{ item.booking.price | currency: 'USD' }}
                     </p>
                 </div>
-                <span [class]="item.booking.status === 'COMPLETED'
+                <span [class]="tripStatus(item) === 'Completed'
                     ? 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success/15 text-success'
                     : 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-warning/15 text-warning'">
-                    {{ item.booking.status === 'COMPLETED' ? 'Completed' : 'Cancelled' }}
+                    {{ tripStatus(item) }}
                 </span>
             </li>
             }

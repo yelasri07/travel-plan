@@ -50,7 +50,7 @@ export class StatisticsComponent implements OnInit {
   myFeedbacks = signal<Pagination<Feedback> | null>(null);
   myReports = signal<Pagination<Report> | null>(null);
 
-  completedCount = signal(0);
+  pastTripsCount = signal(0);
   cancelledCount = signal(0);
 
   // public profile data
@@ -96,7 +96,6 @@ export class StatisticsComponent implements OnInit {
         this.paymentStats.set(res.paymentStats);
         this.myReports.set(res.reports);
         this.myFeedbacks.set(res.feedbacks);
-        this.completedCount.set(res.bookings.filter(b => b.status === 'COMPLETED').length);
         this.cancelledCount.set(res.bookings.filter(b => b.status === 'CANCLED').length);
 
         if (res.bookings.length === 0) {
@@ -113,6 +112,7 @@ export class StatisticsComponent implements OnInit {
         )).subscribe({
           next: history => {
             this.tripHistory.set(history);
+            this.pastTripsCount.set(history.filter(trip => this.tripStatus(trip) === 'Completed').length);
             this.loading.set(false);
           },
           error: () => this.loading.set(false)
@@ -150,6 +150,14 @@ export class StatisticsComponent implements OnInit {
         error: () => this.loading.set(false)
       });
     }
+  }
+
+  // a paid trip is completed only when its end date is passed
+  tripStatus(trip: { booking: Booking, travel: Travel | null }): string {
+    if (trip.booking.status === 'CANCLED') return 'Cancelled';
+    if (!trip.travel) return 'Travel deleted';
+    if (new Date(trip.travel.end_date) > new Date()) return 'Upcoming';
+    return 'Completed';
   }
 
   preferredMethods(): string {
