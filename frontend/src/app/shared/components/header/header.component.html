@@ -177,6 +177,7 @@
         </a>
         }
 
+        @if (currentUser()?.role == 'ADMIN') {
         <div (click)="toggleMobileMenu()" routerLink="/dashboard" class="px-6 py-3 text-sm font-medium text-text ">
             Dashboard
         </div>
@@ -205,6 +206,7 @@
             class="px-10 py-3 text-sm text-text hover:bg-surface-high transition-colors flex flex-col">
             <span>Reports</span>
         </a>
+        }
     </div>
     }
 </header>
