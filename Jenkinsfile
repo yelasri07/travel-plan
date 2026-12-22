@@ -76,6 +76,10 @@ pipeline {
       when { expression { return env.FRONTEND_CHANGED?.trim() } }
 
       steps {
+        // Git ignores environment.ts, so we create it from the .env file
+        withCredentials([file(credentialsId: 'TRAVEL-ENV', variable: 'env_file')]) {
+          sh './scripts/create_frontend_environment.sh "$env_file"'
+        }
         sh './scripts/build_and_test_frontend.sh'
       }
     }
