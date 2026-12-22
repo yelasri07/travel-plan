@@ -10,9 +10,10 @@ import { Confirmable } from '../../shared/decorators/confirm.decorator';
 import { AuthService } from '../../core/services/auth.service';
 import { BookingTravelComponent } from "../../shared/components/booking-travel/booking-travel.component";
 import { TravelFeedbackComponent } from "../../shared/components/travel-feedback/travel-feedback.component";
+import { ReportButtonComponent } from '../../shared/components/report-button/report-button.component';
 
 @Component({
-  imports: [NotFoundComponent, CommonModule, DurationDaysPipe, RouterLink, BookingTravelComponent, TravelFeedbackComponent],
+  imports: [NotFoundComponent, CommonModule, DurationDaysPipe, RouterLink, BookingTravelComponent, TravelFeedbackComponent, ReportButtonComponent],
   selector: 'app-travel',
   styleUrl: './travel.component.css',
   templateUrl: './travel.component.html',

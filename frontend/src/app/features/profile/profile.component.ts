@@ -5,13 +5,16 @@ import { UserService } from '../../core/services/user.service';
 import { User } from '../../core/interfaces/user.interface';
 import { ProfileHeaderComponent } from '../../shared/components/profile-header/profile-header.component';
 import { AuthService } from '../../core/services/auth.service';
+import { ReportService } from '../../core/services/report.service';
+import { ReportButtonComponent } from '../../shared/components/report-button/report-button.component';
+import { ReportTargetType } from '../../core/interfaces/report.interface';
 
 export type ProfileTab = 'travels' | 'statistics';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [NotFoundComponent, ProfileHeaderComponent, RouterOutlet, RouterLinkActive, RouterLink],
+  imports: [NotFoundComponent, ProfileHeaderComponent, RouterOutlet, RouterLinkActive, RouterLink, ReportButtonComponent],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.css',
 })
@@ -19,10 +22,13 @@ export class ProfileComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private userService = inject(UserService);
   private authService = inject(AuthService)
+  private reportService = inject(ReportService);
 
   notFoundProfile = signal('');
   userProfile = signal<User | null>(null);
   currentUser = this.authService.currentUser
+  reportTargetType = signal<ReportTargetType>('TRAVELER');
+  reportCount = signal<number | null>(null);
 
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
@@ -41,6 +47,17 @@ export class ProfileComponent implements OnInit {
     this.userService.getUser(userId).subscribe({
       next: (res) => {
         this.userProfile.set(res);
+        this.reportCount.set(null);
+
+        if (res.role === 'TRAVEL_MANAGER') {
+          this.reportTargetType.set('MANAGER');
+          this.reportService.getTargetReportCount('MANAGER', res.id).subscribe({
+            next: r => this.reportCount.set(r.count),
+            error: () => this.reportCount.set(null)
+          });
+        } else if (res.role === 'TRAVELER') {
+          this.reportTargetType.set('TRAVELER');
+        }
       },
       error: (err) => {
         if (err.status === 404) {

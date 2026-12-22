@@ -337,9 +337,17 @@
             }
         </div>
 
-        <div class="mt-4">
-            <span>Reservation price: </span>
-            <span class="font-bold">{{t.price}}$</span>
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+                <span>Reservation price: <span class="font-bold">{{t.price}}$</span></span>
+                <a [routerLink]="['/profile', t.user_id]"
+                    class="text-xs font-medium text-accent hover:underline break-normal">
+                    Organized by {{ t.user_id }}
+                </a>
+            </div>
+            @if (currentUser?.id != t.user_id) {
+            <app-report-button targetType="TRAVEL" [targetId]="t.id!" label="Report this travel" />
+            }
         </div>
 
         <!-- nobody can book their own travel -->

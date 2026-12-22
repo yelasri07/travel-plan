@@ -1,0 +1,40 @@
+<button type="button" (click)="open($event)"
+    class="inline-flex items-center gap-1.5 text-xs font-medium text-danger hover:underline cursor-pointer">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+    </svg>
+    {{ label() }}
+</button>
+
+@if (isOpen()) {
+<div class="fixed inset-0 z-70 flex items-center justify-center bg-black/50 p-4" (click)="close()">
+    <div class="w-full max-w-md bg-surface border border-border rounded-2xl p-6 shadow-lg" (click)="$event.stopPropagation()">
+        <h3 class="text-lg font-bold text-text break-normal">{{ label() }}</h3>
+        <p class="mt-1 text-xs text-dim break-normal">
+            Describe the problem clearly. An administrator will review your report.
+        </p>
+
+        <textarea [formControl]="reason" rows="4" maxlength="1000" placeholder="Write your reason here..."
+            class="mt-4 w-full px-3 py-2 resize-none border border-border rounded-xl bg-page text-text focus:ring-1 focus:ring-accent outline-none"></textarea>
+
+        @if (reason.touched && reason.invalid) {
+        <p class="text-danger text-xs mt-1 break-normal">
+            @if (reason.errors?.['required']) { A reason is required. }
+            @if (reason.errors?.['maxlength']) { Max 1000 characters. }
+        </p>
+        }
+
+        <div class="mt-5 flex justify-end gap-2">
+            <button type="button" (click)="close()"
+                class="px-4 py-2 rounded-xl text-sm font-medium border border-border text-dim hover:bg-surface-high cursor-pointer">
+                Cancel
+            </button>
+            <button type="button" (click)="submit()" [disabled]="isSubmitting()"
+                class="px-4 py-2 rounded-xl text-sm font-medium bg-danger text-white disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+                {{ isSubmitting() ? 'Submitting...' : 'Submit report' }}
+            </button>
+        </div>
+    </div>
+</div>
+}
