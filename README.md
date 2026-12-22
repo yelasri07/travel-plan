@@ -43,6 +43,11 @@ Browser -> frontend (nginx, HTTPS) -> api-gateway (checks the JWT) -> services
 - **Elasticsearch** gives fast search with autocomplete and accepts typing mistakes. More details in [docs/search-service.md](docs/search-service.md).
 - **Neo4j** links users to the travels they booked and rated. It recommends upcoming travels with the same **country**, **price range** or **duration**.
 
+### If a service fails
+
+- Docker restarts a service that crashes (`restart: always`).
+- The other services keep working. For example, if Elasticsearch is down, the search page shows a message, but users can still list and read the travels.
+
 ## Run the project
 
 You need Docker with Docker Compose. The commands start from the root of the project.
