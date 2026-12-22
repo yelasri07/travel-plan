@@ -43,6 +43,14 @@ public interface PaymentRepository extends JpaRepository<Payment, String> {
     """)
     BigDecimal sumByStatus(@Param("status") PaymentStatus status);
 
+    @Query("""
+        SELECT COALESCE(SUM(p.price), 0)
+        FROM Payment p
+        WHERE p.managerId = :managerId
+        AND p.status = :status
+    """)
+    BigDecimal sumByManagerIdAndStatus(@Param("managerId") String managerId, @Param("status") PaymentStatus status);
+
     long countByStatus(PaymentStatus status);
 
     List<Payment> findByStatusAndCreatedAtAfter(PaymentStatus status, Instant createdAt);

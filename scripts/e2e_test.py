@@ -2,7 +2,7 @@
 """
 End-to-end (e2e) test: it uses the real running app, like a real user does,
 and checks that the main flow works from start to end:
-users -> travels -> booking -> feedback -> recommendations -> delete.
+users -> travels -> booking -> feedback -> recommendations -> delete -> account deletion.
 
 How to use (the project must be running with docker compose):
     python3 scripts/e2e_test.py
@@ -16,6 +16,7 @@ It only uses the Python standard library (nothing to install).
 """
 
 import json
+import os
 import ssl
 import sys
 import time
@@ -28,7 +29,8 @@ from datetime import datetime, timedelta, timezone
 # ---------------------------------------------------------------------------
 
 # the frontend nginx sends /api/... to the api-gateway
-BASE_URL = "https://localhost:8080"
+# Jenkins changes this address with the BASE_URL environment variable
+BASE_URL = os.environ.get("BASE_URL", "https://localhost:8080")
 
 PASSWORD = "E2e@12345"
 
@@ -217,6 +219,24 @@ def test_delete(manager, travel_id, travel_to_delete_id):
     check("the deleted travel is not found (404)", status == 404, status)
 
 
+# ---------------------------------------------------------------------------
+# 6. Account deletion
+# ---------------------------------------------------------------------------
+
+
+def test_account_deletion(manager, traveler):
+    # the manager still has a travel that is not finished
+    status, answer = api_request("DELETE", "/api/users/me", manager["token"])
+    check("manager with an unfinished travel cannot delete their account (409)", status == 409, answer)
+
+    # the traveler did not pay, so nothing blocks the deletion
+    status, answer = api_request("DELETE", "/api/users/me", traveler["token"])
+    check("traveler deletes their account", status == 204, answer)
+
+    status, answer = api_request("GET", "/api/users/me", traveler["token"])
+    check("the token of the deleted account does not work (401)", status == 401, status)
+
+
 def main():
     print("E2E test: starting (run " + RUN_ID + ")")
 
@@ -242,6 +262,9 @@ def main():
 
     print("5. Delete")
     test_delete(manager, travel_id, travel_to_delete_id)
+
+    print("6. Account deletion")
+    test_account_deletion(manager, traveler)
 
     print()
     print("Result: " + str(passed) + " passed, " + str(failed) + " failed")

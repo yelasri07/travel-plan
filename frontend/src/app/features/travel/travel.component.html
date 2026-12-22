@@ -342,7 +342,7 @@
                 <span>Reservation price: <span class="font-bold">{{t.price}}$</span></span>
                 <a [routerLink]="['/profile', t.user_id]"
                     class="text-xs font-medium text-accent hover:underline break-normal">
-                    Organized by {{ t.user_id }}
+                    Organized by <app-entity-name type="USER" [id]="t.user_id" />
                 </a>
             </div>
             @if (currentUser?.id != t.user_id) {

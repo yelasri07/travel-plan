@@ -1,0 +1,5 @@
+/* a very long username or email must not be wider than the screen */
+h1,
+span {
+    overflow-wrap: anywhere;
+}

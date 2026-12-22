@@ -95,6 +95,16 @@ public class UserController {
         return ResponseEntity.ok(updatedUser);
     }
 
+    // a user deletes their own account
+    @DeleteMapping("/me")
+    public ResponseEntity<Void> deleteMyAccount(@AuthenticationPrincipal String currentUserId,
+            @RequestHeader("X-Request-ID") String requestId) {
+
+        log.info("requestId={} Delete my account started", requestId);
+        userService.deleteMyAccount(currentUserId);
+        return ResponseEntity.noContent().build();
+    }
+
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('USER_DELETE')")
     public ResponseEntity<Void> deleteUser(@PathVariable String id, @AuthenticationPrincipal String currentUserId,

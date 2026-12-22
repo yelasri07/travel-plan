@@ -1,10 +1,12 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { NotFoundComponent } from '../../shared/components/not-found/not-found.component';
 import { UserService } from '../../core/services/user.service';
 import { User } from '../../core/interfaces/user.interface';
 import { ProfileHeaderComponent } from '../../shared/components/profile-header/profile-header.component';
 import { AuthService } from '../../core/services/auth.service';
+import { ToastService } from '../../core/services/toast.service';
+import { Confirmable } from '../../shared/decorators/confirm.decorator';
 import { ReportService } from '../../core/services/report.service';
 import { ReportButtonComponent } from '../../shared/components/report-button/report-button.component';
 import { ReportTargetType } from '../../core/interfaces/report.interface';
@@ -23,6 +25,8 @@ export class ProfileComponent implements OnInit {
   private userService = inject(UserService);
   private authService = inject(AuthService)
   private reportService = inject(ReportService);
+  private toast = inject(ToastService);
+  private router = inject(Router);
 
   notFoundProfile = signal('');
   userProfile = signal<User | null>(null);
@@ -40,6 +44,16 @@ export class ProfileComponent implements OnInit {
       }
 
       this.fetchUser(profileId);
+    });
+  }
+
+  @Confirmable('Delete my account', 'Your account, bookings, feedback and reports will be deleted forever. Payment records are kept for accounting. Continue?')
+  onDeleteAccount() {
+    this.userService.deleteMyAccount().subscribe(() => {
+      this.authService.clearToken();
+      this.authService.setCurrentUser(null);
+      this.toast.show('success', 'Your account was deleted.');
+      this.router.navigateByUrl('/auth/sign-in');
     });
   }
 

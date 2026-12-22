@@ -4,6 +4,11 @@ import { noAuthGuard } from './core/guards/no-auth.guard';
 
 export const routes: Routes = [
     {
+        // no guard here: everybody can read it, logged in or not
+        path: 'privacy',
+        loadComponent: () => import('./features/privacy/privacy.component').then(m => m.PrivacyComponent)
+    },
+    {
         path: '',
         canActivateChild: [noAuthGuard],
         loadComponent: () => import('./layouts/main/main.component').then(m => m.MainComponent),

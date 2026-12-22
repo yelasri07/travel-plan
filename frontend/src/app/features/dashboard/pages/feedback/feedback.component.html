@@ -1,0 +1,59 @@
+<div class="space-y-5">
+    <div>
+        <h2 class="text-xl font-bold text-text break-normal">Feedback</h2>
+        <p class="text-sm text-dim break-normal">All the feedback given by the travelers</p>
+    </div>
+
+    @if (loading()) {
+    <div class="h-64 bg-surface border border-border rounded-2xl animate-pulse"></div>
+    } @else if (!data() || data()!.content.length === 0) {
+    <div class="bg-surface border border-border rounded-2xl p-10 text-center text-sm text-muted">
+        No feedback found.
+    </div>
+    } @else {
+    <div class="bg-surface border border-border rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-surface-high text-xs uppercase text-muted">
+                    <tr>
+                        <th class="px-5 py-3 font-semibold">Traveler</th>
+                        <th class="px-5 py-3 font-semibold">Travel</th>
+                        <th class="px-5 py-3 font-semibold">Manager</th>
+                        <th class="px-5 py-3 font-semibold">Rating</th>
+                        <th class="px-5 py-3 font-semibold">Comment</th>
+                        <th class="px-5 py-3 font-semibold">Date</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-border-subtle">
+                    @for (feedback of data()!.content; track feedback.id) {
+                    <tr class="align-top">
+                        <td class="px-5 py-4">
+                            <a [routerLink]="['/profile', feedback.user_id]"
+                                class="text-accent hover:underline break-normal">{{ feedback.username }}</a>
+                        </td>
+                        <td class="px-5 py-4">
+                            <a [routerLink]="['/travel', feedback.travel_id]"
+                                class="text-accent hover:underline break-normal">
+                                <app-entity-name type="TRAVEL" [id]="feedback.travel_id" />
+                            </a>
+                        </td>
+                        <td class="px-5 py-4">
+                            <a [routerLink]="['/profile', feedback.manager_id]"
+                                class="text-accent hover:underline break-normal">
+                                <app-entity-name type="USER" [id]="feedback.manager_id" />
+                            </a>
+                        </td>
+                        <td class="px-5 py-4"><app-star-rating [rating]="feedback.rating" /></td>
+                        <td class="px-5 py-4 text-dim max-w-xs break-words">{{ feedback.comment }}</td>
+                        <td class="px-5 py-4 text-xs text-muted whitespace-nowrap">{{ feedback.updated_at | dateTime }}</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <app-pagination (pageChange)="pageChange($event)" [currentPage]="page()" [totalPages]="data()!.totalPages"
+        [totalElements]="data()!.totalElements" />
+    }
+</div>

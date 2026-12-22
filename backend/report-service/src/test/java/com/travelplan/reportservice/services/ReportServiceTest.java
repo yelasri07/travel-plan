@@ -92,4 +92,11 @@ class ReportServiceTest {
 
         assertThat(reportService.countForTarget(ReportTargetType.MANAGER, "m1")).isEqualTo(3L);
     }
+
+    @Test
+    void deleteUserReports_shouldDeleteTheReportsOfTheUser() {
+        reportService.deleteUserReports("reporter");
+
+        verify(reportRepository).deleteByReporterId("reporter");
+    }
 }

@@ -25,6 +25,12 @@ public class RecommendationConsumer {
         recommendationService.saveUser(userId);
     }
 
+    // message = the user id (sent by user-service when an account is deleted)
+    @KafkaListener(topics = "user-deletion-events", groupId = "recommendationGroup")
+    public void consumeUserDeletion(String userId) {
+        recommendationService.deleteUser(userId);
+    }
+
     // message = travel JSON (sent by travel-service on create and update)
     @KafkaListener(topics = "recommendation-travel-events", groupId = "recommendationGroup")
     public void consumeTravel(String message) {

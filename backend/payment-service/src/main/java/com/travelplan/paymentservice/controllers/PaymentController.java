@@ -8,6 +8,7 @@ import com.travelplan.paymentservice.services.PaymentService;
 
 import lombok.RequiredArgsConstructor;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
@@ -45,9 +46,18 @@ public class PaymentController {
         return new ResponseEntity<Order>(response, HttpStatus.OK);
     }
 
+    // only the manager (owner) or an admin can see the earnings
     @GetMapping("/users/{userId}/earnings")
+    @PreAuthorize("#userId.equals(principal) or hasAuthority('ROLE_ADMIN')")
     public List<PaymentOutput> getUserEarnings(@PathVariable String userId) {
         return paymentService.getUserEearnings(userId);
+    }
+
+    // total income of a manager, it does not go down after a withdrawal
+    @GetMapping("/users/{userId}/income")
+    @PreAuthorize("#userId.equals(principal) or hasAuthority('ROLE_ADMIN')")
+    public Map<String, BigDecimal> getManagerIncome(@PathVariable String userId) {
+        return paymentService.getManagerIncome(userId);
     }
 
     @GetMapping("/me/stats")

@@ -34,7 +34,8 @@ export const mainRoutes: Routes = [
     },
     {
         path: "travel/:id/edit",
-        canActivate: [adminGuard],
+        // managers can edit their own travels (the page checks the owner)
+        canActivate: [travelManagerGuard],
         loadComponent: () => import('../../features/create-edit-travel/create-edit-travel.component').then(m => m.CreateEditTravelComponent)
     },
     {

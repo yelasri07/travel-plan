@@ -24,8 +24,9 @@
     <!-- Stats cards -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-surface border border-border rounded-2xl p-5">
-            <p class="text-xs font-medium text-muted uppercase tracking-wider">Available income</p>
-            <p class="mt-2 text-2xl font-bold text-text">{{ earningsTotal() | currency: 'USD' }}</p>
+            <p class="text-xs font-medium text-muted uppercase tracking-wider">Total income</p>
+            <p class="mt-2 text-2xl font-bold text-text">{{ totalIncome() | currency: 'USD' }}</p>
+            <p class="text-xs text-muted">{{ availableIncome() | currency: 'USD' }} available to withdraw</p>
         </div>
         <div class="bg-surface border border-border rounded-2xl p-5">
             <p class="text-xs font-medium text-muted uppercase tracking-wider">Trips</p>
@@ -92,8 +93,8 @@
                     <li class="py-3 flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <a [routerLink]="['/profile', subscriber.user_id]"
-                                class="text-sm font-semibold text-accent hover:underline break-all">
-                                {{ subscriber.user_id }}
+                                class="text-sm font-semibold text-accent hover:underline">
+                                <app-entity-name type="USER" [id]="subscriber.user_id" />
                             </a>
                             <p class="text-xs text-muted">
                                 Booked {{ subscriber.created_at | dateTime }} · {{ subscriber.price | currency: 'USD' }}
@@ -131,7 +132,7 @@
                         <span class="text-sm font-semibold text-text break-normal">{{ feedback.username }}</span>
                         <a [routerLink]="['/travel', feedback.travel_id]"
                             class="text-xs text-accent hover:underline break-normal">
-                            Travel {{ feedback.travel_id }}
+                            <app-entity-name type="TRAVEL" [id]="feedback.travel_id" />
                         </a>
                     </div>
                     <app-star-rating [rating]="feedback.rating" />

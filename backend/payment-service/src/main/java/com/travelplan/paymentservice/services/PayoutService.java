@@ -13,6 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.paypal.core.PayPalHttpClient;
 import com.paypal.http.HttpResponse;
+import com.paypal.http.exceptions.HttpException;
 import com.paypal.payouts.CreatePayoutRequest;
 import com.paypal.payouts.CreatePayoutResponse;
 import com.paypal.payouts.Currency;
@@ -43,11 +44,25 @@ public class PayoutService {
         String batchId = UUID.randomUUID().toString();
         String itemId = UUID.randomUUID().toString();
 
-        String paypalBatchId = sendPayout(
-                batchId,
-                itemId,
-                payout.getPaypalEmail(),
-                payout.getAmount());
+        String paypalBatchId;
+        try {
+            paypalBatchId = sendPayout(
+                    batchId,
+                    itemId,
+                    payout.getPaypalEmail(),
+                    payout.getAmount());
+        } catch (HttpException e) {
+            // 4xx: PayPal refused the payout, so no money was sent and the manager can try again
+            // 5xx: we do not know if the money was sent, so we do not release it (it could be paid twice)
+            if (e.statusCode() < 500) {
+                paymentService.releasePayments(payout.getId());
+                payout.setStatus(PayoutStatus.FAILED);
+                payoutRepository.save(payout);
+                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
+                        "PayPal refused the withdrawal. Your money is still available, please try again later.");
+            }
+            throw e;
+        }
 
         payout.setPaypalBatchId(paypalBatchId);
         payoutRepository.save(payout);
@@ -179,6 +194,26 @@ public class PayoutService {
         paymentService.savePayments(payments);
 
         return payout;
+    }
+
+    // true when the manager did not receive all their money yet
+    public boolean hasUnpaidEarnings(final String managerId) {
+        // a processing payout can still fail, and then the money comes back to the manager
+        if (payoutRepository.existsByManagerIdAndStatus(managerId, PayoutStatus.PROCESSING)) {
+            return true;
+        }
+        return paymentService.hasWithdrawablePayments(managerId);
+    }
+
+    // called when the account of the manager is deleted
+    // we keep the payouts for accounting, but we remove the personal email
+    public void removePaypalEmails(final String managerId) {
+        List<Payout> payouts = payoutRepository.findByManagerId(managerId);
+
+        for (Payout payout : payouts) {
+            payout.setPaypalEmail("deleted");
+        }
+        payoutRepository.saveAll(payouts);
     }
 
     private PayoutStatus mapPayoutStatus(final String paypalStatus) {

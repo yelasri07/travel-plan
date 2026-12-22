@@ -55,6 +55,10 @@ public interface TravelNodeRepository extends Neo4jRepository<TravelNode, String
     @Query("MERGE (:User {id: $userId})")
     void saveUser(@Param("userId") String userId);
 
+    // removes the user with their bookings and ratings
+    @Query("MATCH (u:User {id: $userId}) DETACH DELETE u")
+    void deleteUser(@Param("userId") String userId);
+
     @Query("""
             MERGE (u:User {id: $userId})
             MERGE (t:Travel {id: $travelId})

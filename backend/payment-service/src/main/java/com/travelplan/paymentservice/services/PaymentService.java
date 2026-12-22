@@ -13,6 +13,7 @@ import java.util.stream.Collectors;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.paypal.sdk.models.Order;
@@ -125,10 +126,32 @@ public class PaymentService {
         return payments;
     }
 
+    // true when the manager has money that they did not withdraw yet
+    public boolean hasWithdrawablePayments(final String managerId) {
+        try {
+            getWithdrawablePayments(managerId);
+            return true;
+        } catch (ResponseStatusException e) {
+            // 404 means that there is nothing to withdraw
+            if (e.getStatusCode().equals(HttpStatus.NOT_FOUND)) {
+                return false;
+            }
+            throw e;
+        }
+    }
+
+    // all the money earned by the manager (already withdrawn or not)
+    public Map<String, BigDecimal> getManagerIncome(final String managerId) {
+        BigDecimal totalIncome = paymentRepository.sumByManagerIdAndStatus(managerId, PaymentStatus.COMPLETED);
+        return Map.of("total_income", totalIncome);
+    }
+
     public List<Payment> savePayments(List<Payment> payments) {
         return paymentRepository.saveAll(payments);
     }
 
+    // an update query needs a transaction
+    @Transactional
     public void releasePayments(final String payoutId) {
         paymentRepository.releasePaymentsByPayoutId(payoutId);
     }

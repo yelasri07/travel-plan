@@ -19,6 +19,7 @@ services:
   frontend:
     build: ./frontend
     container_name: frontend
+    restart: always
     expose:
       - 443
     ports:
@@ -38,6 +39,7 @@ services:
   api-gateway:
     build: ./backend/api-gateway
     container_name: api_gateway
+    restart: always
     expose:
       - 8080
     networks:
@@ -59,6 +61,7 @@ services:
   user-service:
     build: ./backend/user-service
     container_name: user_service
+    restart: always
     expose:
       - 8085
     environment:
@@ -88,6 +91,7 @@ services:
   travel-service:
     build: ./backend/travel-service
     container_name: travel_service
+    restart: always
     expose:
       - 8084
     environment:
@@ -114,6 +118,7 @@ services:
   payment-service:
     build: ./backend/payment-service
     container_name: payment_service
+    restart: always
     expose:
       - 8083
     environment:
@@ -142,6 +147,7 @@ services:
   media-service:
     build: ./backend/media-service
     container_name: media_service
+    restart: always
     expose:
       - 8082
     environment:
@@ -168,6 +174,7 @@ services:
   booking-service:
     build: ./backend/booking-service
     container_name: booking_service
+    restart: always
     expose:
       - 8086
     environment:
@@ -194,6 +201,7 @@ services:
   feedback-service:
     build: ./backend/feedback-service
     container_name: feedback_service
+    restart: always
     expose:
       - 8087
     environment:
@@ -219,6 +227,7 @@ services:
   recommendation-service:
     build: ./backend/recommendation-service
     container_name: recommendation_service
+    restart: always
     expose:
       - 8088
     environment:
@@ -243,6 +252,7 @@ services:
   report-service:
     build: ./backend/report-service
     container_name: report_service
+    restart: always
     expose:
       - 8090
     environment:
@@ -251,6 +261,7 @@ services:
       - DB_USERNAME=${DB_USER}
       - DB_PASSWORD=${DB_PASSWORD}
       - INTERNAL_AUTH_SECRET=${INTERNAL_AUTH_SECRET}
+      - KAFKA_URL=kafka:9092
     networks:
       - report-net
       - travel-shared-network
@@ -267,6 +278,7 @@ services:
   search-service:
     build: ./backend/search-service
     container_name: search_service
+    restart: always
     expose:
       - 8089
     environment:

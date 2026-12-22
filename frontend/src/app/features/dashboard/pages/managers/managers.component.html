@@ -1,0 +1,52 @@
+<div class="space-y-5">
+    <div>
+        <h2 class="text-xl font-bold text-text break-normal">Managers ranking</h2>
+        <p class="text-sm text-dim break-normal">
+            Score = 40% rating + 30% income + 20% travelers − 5 points per report (max −20)
+        </p>
+    </div>
+
+    @if (loading()) {
+    <div class="h-64 bg-surface border border-border rounded-2xl animate-pulse"></div>
+    } @else {
+    <div class="bg-surface border border-border rounded-2xl overflow-hidden">
+        @if (managers().length === 0) {
+        <p class="p-5 text-sm text-muted">No managers found.</p>
+        } @else {
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-surface-high text-xs uppercase text-muted">
+                    <tr>
+                        <th class="px-4 py-3 font-semibold">Rank</th>
+                        <th class="px-4 py-3 font-semibold">Manager</th>
+                        <th class="px-4 py-3 font-semibold">Rating</th>
+                        <th class="px-4 py-3 font-semibold">Income</th>
+                        <th class="px-4 py-3 font-semibold">Trips</th>
+                        <th class="px-4 py-3 font-semibold">Travelers</th>
+                        <th class="px-4 py-3 font-semibold">Reports</th>
+                        <th class="px-4 py-3 font-semibold text-right">Score</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-border-subtle">
+                    @for (manager of managers(); track manager.id) {
+                    <tr>
+                        <td class="px-4 py-3 font-bold text-text">{{ $index + 1 }}</td>
+                        <td class="px-4 py-3">
+                            <a [routerLink]="['/profile', manager.id]"
+                                class="text-accent hover:underline break-normal">{{ manager.username }}</a>
+                        </td>
+                        <td class="px-4 py-3 text-text">{{ manager.rating }} ({{ manager.reviews }})</td>
+                        <td class="px-4 py-3 text-text">{{ manager.income | currency: 'USD' }}</td>
+                        <td class="px-4 py-3 text-text">{{ manager.trips }}</td>
+                        <td class="px-4 py-3 text-text">{{ manager.travelers }}</td>
+                        <td class="px-4 py-3 text-text">{{ manager.reports }}</td>
+                        <td class="px-4 py-3 text-right font-bold text-accent">{{ manager.score }}</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        }
+    </div>
+    }
+</div>

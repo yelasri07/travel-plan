@@ -18,7 +18,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       if (err.status === 401) {
         authService.currentUser.set(null)
         authService.clearToken()
-        if (!location.pathname.startsWith("/auth")) {
+        // these pages are public, so we do not send the user to the login page
+        const isPublicPage = location.pathname.startsWith("/auth") || location.pathname === "/privacy"
+        if (!isPublicPage) {
           router.navigateByUrl('/auth/sign-in')
         }
       }

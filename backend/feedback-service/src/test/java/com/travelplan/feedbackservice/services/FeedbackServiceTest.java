@@ -181,4 +181,13 @@ class FeedbackServiceTest {
         assertThat(result.count()).isEqualTo(3);
     }
 
+    @Test
+    @DisplayName("deleteUserFeedbacks should delete all the feedbacks of the user")
+    void deleteUserFeedbacks_shouldDeleteByUserId() {
+        // Act
+        feedbackService.deleteUserFeedbacks("user-1");
+
+        // Assert
+        verify(feedbackRepository).deleteByUserId("user-1");
+    }
 }

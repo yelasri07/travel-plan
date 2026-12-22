@@ -20,4 +20,14 @@ public class BookingConsumer {
         bookingService.createCompletedBooking(event);
     }
 
+    // message = the user id (sent by user-service when an account is deleted)
+    // the message is a simple text, not JSON, so we use the String deserializer here
+    @KafkaListener(topics = "user-deletion-events", groupId = "bookingGroup", properties = {
+            "value.deserializer=org.apache.kafka.common.serialization.StringDeserializer",
+            "auto.offset.reset=earliest"
+    })
+    public void consumeUserDeletion(String userId) {
+        bookingService.deleteUserBookings(userId);
+    }
+
 }

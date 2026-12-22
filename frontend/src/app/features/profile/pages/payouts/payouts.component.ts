@@ -7,11 +7,12 @@ import { catchError, EMPTY, interval, of, startWith, switchMap, takeWhile, throw
 import { PaymentService } from '../../../../core/services/payment.service';
 import { ToastService } from '../../../../core/services/toast.service';
 import { Payment } from '../../../../core/interfaces/payment.interface';
+import { EntityNameComponent } from '../../../../shared/components/entity-name/entity-name.component';
 
 @Component({
   selector: 'app-payouts',
   standalone: true,
-  imports: [ReactiveFormsModule, CurrencyPipe, TitleCasePipe, RouterLink],
+  imports: [ReactiveFormsModule, CurrencyPipe, TitleCasePipe, RouterLink, EntityNameComponent],
   styleUrl: './payouts.component.css',
   templateUrl: './payouts.component.html',
 })

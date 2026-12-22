@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -264,7 +265,8 @@ class BookingServiceTest {
     // a travel of manager-1 that starts in "days" days
     private TravelDTO travelStartingIn(int days) {
         Instant startDate = Instant.now().plus(days, ChronoUnit.DAYS);
-        return new TravelDTO("travel-1", new BigDecimal("500"), startDate, "manager-1");
+        return new TravelDTO("travel-1", new BigDecimal("500"), startDate,
+                startDate.plus(5, ChronoUnit.DAYS), "manager-1");
     }
 
     @Test
@@ -316,5 +318,67 @@ class BookingServiceTest {
                 .isEqualTo(HttpStatus.NOT_FOUND);
 
         verifyNoInteractions(travelClient, bookingProducer);
+    }
+
+    // ---------------------------------------------------------------
+    // account deletion
+    // ---------------------------------------------------------------
+
+    private Booking paidBooking() {
+        return Booking.builder().travelId("travel-1").userId("user-1").status(BookingStatus.COMPLETED).build();
+    }
+
+    private TravelDTO travelThatEnds(Instant endDate) {
+        return new TravelDTO("travel-1", new BigDecimal("500"), endDate.minus(5, ChronoUnit.DAYS), endDate,
+                "manager-1");
+    }
+
+    @Test
+    @DisplayName("hasUnfinishedBookings should be true when a paid travel is not finished")
+    void hasUnfinishedBookings_travelNotFinished_shouldReturnTrue() {
+        // Arrange
+        when(bookingRepository.findByUserIdAndStatus("user-1", BookingStatus.COMPLETED))
+                .thenReturn(List.of(paidBooking()));
+        when(travelClient.getById("travel-1", ""))
+                .thenReturn(travelThatEnds(Instant.now().plus(1, ChronoUnit.DAYS)));
+
+        // Act & Assert
+        assertThat(bookingService.hasUnfinishedBookings("user-1")).isTrue();
+    }
+
+    @Test
+    @DisplayName("hasUnfinishedBookings should be false when all the travels are finished")
+    void hasUnfinishedBookings_travelFinished_shouldReturnFalse() {
+        // Arrange
+        when(bookingRepository.findByUserIdAndStatus("user-1", BookingStatus.COMPLETED))
+                .thenReturn(List.of(paidBooking()));
+        when(travelClient.getById("travel-1", ""))
+                .thenReturn(travelThatEnds(Instant.now().minus(1, ChronoUnit.DAYS)));
+
+        // Act & Assert
+        assertThat(bookingService.hasUnfinishedBookings("user-1")).isFalse();
+    }
+
+    @Test
+    @DisplayName("hasUnfinishedBookings should ignore the bookings of deleted travels")
+    void hasUnfinishedBookings_travelDeleted_shouldReturnFalse() {
+        // Arrange
+        when(bookingRepository.findByUserIdAndStatus("user-1", BookingStatus.COMPLETED))
+                .thenReturn(List.of(paidBooking()));
+        when(travelClient.getById("travel-1", ""))
+                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        // Act & Assert
+        assertThat(bookingService.hasUnfinishedBookings("user-1")).isFalse();
+    }
+
+    @Test
+    @DisplayName("deleteUserBookings should delete all the bookings of the user")
+    void deleteUserBookings_shouldDeleteByUserId() {
+        // Act
+        bookingService.deleteUserBookings("user-1");
+
+        // Assert
+        verify(bookingRepository).deleteByUserId("user-1");
     }
 }

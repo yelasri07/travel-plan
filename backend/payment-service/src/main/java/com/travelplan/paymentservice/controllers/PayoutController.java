@@ -3,7 +3,10 @@ package com.travelplan.paymentservice.controllers;
 import java.io.IOException;
 import java.util.Map;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -33,6 +36,13 @@ public class PayoutController {
             throws IOException {
 
         return payoutService.getPayoutStatus(userId);
+    }
+
+    // used by user-service before it deletes an account
+    @GetMapping("/users/{userId}/unpaid")
+    @PreAuthorize("#userId.equals(principal) or hasAuthority('ROLE_ADMIN')")
+    public boolean hasUnpaidEarnings(@PathVariable String userId) {
+        return payoutService.hasUnpaidEarnings(userId);
     }
 
 }

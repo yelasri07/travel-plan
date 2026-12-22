@@ -38,6 +38,11 @@ export class RegisterComponent {
       nonNullable: true,
       validators: [Validators.required],
     }),
+    // the box is empty at the start, the user must check it
+    consent: new FormControl(false, {
+      nonNullable: true,
+      validators: [Validators.requiredTrue],
+    }),
   });
 
   handleOnSubmit() {
@@ -49,7 +54,10 @@ export class RegisterComponent {
     this.isLoading.set(true);
     this.errorMessage.set('');
 
-    this.authService.register(this.registerForm.getRawValue()).subscribe({
+    // the backend does not need the consent field
+    const { username, email, password, role } = this.registerForm.getRawValue();
+
+    this.authService.register({ username, email, password, role }).subscribe({
       next: (response) => {
         this.isLoading.set(false);
         this.authService.setCurrentUser(response);
@@ -88,6 +96,10 @@ export class RegisterComponent {
 
   get password() {
     return this.registerForm.controls.password;
+  }
+
+  get consent() {
+    return this.registerForm.controls.consent;
   }
 
   get role() {

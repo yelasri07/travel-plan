@@ -18,7 +18,7 @@
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-surface border border-border rounded-2xl p-5">
             <p class="text-xs font-medium text-muted uppercase tracking-wider">Past trips</p>
-            <p class="mt-2 text-2xl font-bold text-text">{{ completedCount() }}</p>
+            <p class="mt-2 text-2xl font-bold text-text">{{ pastTripsCount() }}</p>
         </div>
         <div class="bg-surface border border-border rounded-2xl p-5">
             <p class="text-xs font-medium text-muted uppercase tracking-wider">Cancellations</p>
@@ -53,16 +53,16 @@
                 <div>
                     <a [routerLink]="['/travel', item.booking.travel_id]"
                         class="font-semibold text-text hover:text-accent break-normal">
-                        {{ item.travel?.title || item.booking.travel_id }}
+                        {{ item.travel?.title || 'Deleted travel' }}
                     </a>
                     <p class="mt-0.5 text-xs text-muted">
                         {{ item.booking.created_at | dateTime }} · {{ item.booking.price | currency: 'USD' }}
                     </p>
                 </div>
-                <span [class]="item.booking.status === 'COMPLETED'
+                <span [class]="tripStatus(item) === 'Completed'
                     ? 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success/15 text-success'
                     : 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-warning/15 text-warning'">
-                    {{ item.booking.status === 'COMPLETED' ? 'Completed' : 'Cancelled' }}
+                    {{ tripStatus(item) }}
                 </span>
             </li>
             }
@@ -84,7 +84,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <a [routerLink]="['/travel', feedback.travel_id]"
                         class="text-sm font-semibold text-text hover:text-accent break-normal">
-                        Travel {{ feedback.travel_id }}
+                        <app-entity-name type="TRAVEL" [id]="feedback.travel_id" />
                     </a>
                     <app-star-rating [rating]="feedback.rating" />
                 </div>
@@ -110,7 +110,7 @@
             <li class="p-5 space-y-1">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="text-sm font-semibold text-text break-normal">
-                        {{ report.target_type | titlecase }} · {{ report.target_id }}
+                        {{ report.target_type | titlecase }} · <app-entity-name [type]="report.target_type" [id]="report.target_id" />
                     </span>
                     <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface-high text-dim">
                         {{ report.status | titlecase }}
@@ -193,7 +193,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <a [routerLink]="['/travel', feedback.travel_id]"
                         class="text-sm font-semibold text-text hover:text-accent break-normal">
-                        Travel {{ feedback.travel_id }}
+                        <app-entity-name type="TRAVEL" [id]="feedback.travel_id" />
                     </a>
                     <app-star-rating [rating]="feedback.rating" />
                 </div>

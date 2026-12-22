@@ -126,4 +126,13 @@ class RecommendationServiceTest {
         assertThat(result.get(0).status()).isEqualTo("UPCOMING");
     }
 
+    @Test
+    @DisplayName("deleteUser should remove the user from Neo4j")
+    void deleteUser_shouldCallRepository() {
+        // Act
+        recommendationService.deleteUser("user-1");
+
+        // Assert
+        verify(travelNodeRepository).deleteUser("user-1");
+    }
 }
