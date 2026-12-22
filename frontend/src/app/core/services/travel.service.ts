@@ -32,4 +32,13 @@ export class TravelService {
     deleteTravel(travelId: string) {
         return this.http.delete(`${APIS.travel.travel}/${travelId}`)
     }
+
+    getStats() {
+        return this.http.get<{
+            total: number,
+            past: number,
+            upcoming: number,
+            by_manager: Record<string, number>
+        }>(`${APIS.travel.travel}/stats`)
+    }
 }

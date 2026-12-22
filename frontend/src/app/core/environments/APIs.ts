@@ -20,6 +20,7 @@ export const APIS = {
         methods: `${url}/api/payments/methods`,
         orders: `${url}/api/payments/orders`,
         users: `${url}/api/payments/users`,
+        payments: `${url}/api/payments`,
     },
     payout: {
         withdrawal: `${url}/api/payouts/withdrawal`,
@@ -30,6 +31,9 @@ export const APIS = {
     },
     feedback: {
         feedback: `${url}/api/feedback`
+    },
+    report: {
+        reports: `${url}/api/reports`
     },
     recommendation: {
         me: `${url}/api/recommendations/me`

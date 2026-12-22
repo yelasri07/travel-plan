@@ -27,4 +27,8 @@ export class UserService {
     deleteUser(userId: string) {
         return this.http.delete(`${APIS.user.users}/${userId}`)
     }
+
+    getStats() {
+        return this.http.get<{ total: number, travelers: number, managers: number, admins: number }>(`${APIS.user.users}/stats`)
+    }
 }
