@@ -1,1 +1,89 @@
-<p>payment component</p>
+<div class="space-y-6">
+    <div>
+        <h2 class="text-xl font-bold text-text break-normal">Payments & Income</h2>
+        <p class="text-sm text-dim break-normal">Income reports for recent months and by manager</p>
+    </div>
+
+    @if (loading()) {
+    <div class="space-y-4 animate-pulse">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            @for (s of [1, 2, 3]; track s) {
+            <div class="h-24 bg-surface border border-border rounded-2xl"></div>
+            }
+        </div>
+        <div class="h-48 bg-surface border border-border rounded-2xl"></div>
+    </div>
+    } @else if (!stats()) {
+    <div class="bg-surface border border-border rounded-2xl p-8 text-center text-sm text-muted">
+        Unable to load payment statistics.
+    </div>
+    } @else {
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-surface border border-border rounded-2xl p-5">
+            <p class="text-xs font-medium text-muted uppercase tracking-wider">Total income</p>
+            <p class="mt-2 text-2xl font-bold text-text">{{ stats()!.total_income | currency: 'USD' }}</p>
+        </div>
+        <div class="bg-surface border border-border rounded-2xl p-5">
+            <p class="text-xs font-medium text-muted uppercase tracking-wider">Completed payments</p>
+            <p class="mt-2 text-2xl font-bold text-text">{{ stats()!.completed_count }}</p>
+        </div>
+        <div class="bg-surface border border-border rounded-2xl p-5">
+            <p class="text-xs font-medium text-muted uppercase tracking-wider">Refunded payments</p>
+            <p class="mt-2 text-2xl font-bold text-text">{{ stats()!.refunded_count }}</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-surface border border-border rounded-2xl overflow-hidden">
+            <div class="p-5 border-b border-border-subtle">
+                <h3 class="text-base font-bold text-text break-normal">Income for recent months</h3>
+            </div>
+            <table class="w-full text-left text-sm">
+                <thead class="bg-surface-high text-xs uppercase text-muted">
+                    <tr>
+                        <th class="px-5 py-3 font-semibold">Month</th>
+                        <th class="px-5 py-3 font-semibold text-right">Income</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-border-subtle">
+                    @for (row of stats()!.monthly_income | keyvalue; track row.key) {
+                    <tr>
+                        <td class="px-5 py-3 text-text">{{ row.key }}</td>
+                        <td class="px-5 py-3 text-right font-semibold text-text">{{ row.value | currency: 'USD' }}</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="bg-surface border border-border rounded-2xl overflow-hidden">
+            <div class="p-5 border-b border-border-subtle">
+                <h3 class="text-base font-bold text-text break-normal">Income by manager</h3>
+            </div>
+            @if ((stats()!.income_by_manager | keyvalue).length === 0) {
+            <p class="p-5 text-sm text-muted break-normal">No completed payments yet.</p>
+            } @else {
+            <table class="w-full text-left text-sm">
+                <thead class="bg-surface-high text-xs uppercase text-muted">
+                    <tr>
+                        <th class="px-5 py-3 font-semibold">Manager</th>
+                        <th class="px-5 py-3 font-semibold text-right">Income</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-border-subtle">
+                    @for (row of stats()!.income_by_manager | keyvalue; track row.key) {
+                    <tr>
+                        <td class="px-5 py-3">
+                            <a [routerLink]="['/profile', row.key]"
+                                class="text-accent hover:underline break-normal">{{ managerName(row.key) }}</a>
+                        </td>
+                        <td class="px-5 py-3 text-right font-semibold text-text">{{ row.value | currency: 'USD' }}</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+            }
+        </div>
+    </div>
+    }
+</div>
