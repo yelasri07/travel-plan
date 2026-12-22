@@ -163,14 +163,14 @@
     <div>
         <label class="flex items-start gap-2 text-sm text-dim cursor-pointer" for="consent">
             <input formControlName="consent" id="consent" type="checkbox" class="mt-1 accent-accent">
-            <span class="break-normal">
+            <span class="consent-text">
                 I have read the
-                <a routerLink="/privacy" target="_blank" class="text-accent hover:underline break-normal">privacy policy</a>
+                <a routerLink="/privacy" target="_blank" class="text-accent hover:underline">privacy policy</a>
                 and I agree to the use of my data.
             </span>
         </label>
         @if (consent.invalid && consent.touched) {
-        <p class="mt-2 text-sm text-danger break-normal">You must accept the privacy policy to create an account.</p>
+        <p class="mt-2 text-sm text-danger">You must accept the privacy policy to create an account.</p>
         }
     </div>
 
