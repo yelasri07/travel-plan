@@ -83,6 +83,10 @@ public class RecommendationService {
         travelNodeRepository.saveUser(userId);
     }
 
+    public void deleteUser(final String userId) {
+        travelNodeRepository.deleteUser(userId);
+    }
+
     public void saveBooking(final BookingEvent event) {
         travelNodeRepository.saveBooking(event.user_id(), event.travel_id());
     }
