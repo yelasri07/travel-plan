@@ -11,6 +11,14 @@ export const dashboardRoutes: Routes = [
         loadComponent: () => import('./pages/overview/overview.component').then(m => m.OverviewComponent)
     },
     {
+        path: 'managers',
+        loadComponent: () => import('./pages/managers/managers.component').then(m => m.ManagersComponent)
+    },
+    {
+        path: 'feedback',
+        loadComponent: () => import('./pages/feedback/feedback.component').then(m => m.FeedbackComponent)
+    },
+    {
         path: 'reports',
         loadComponent: () => import('./pages/reports/reports.component').then(m => m.ReportsComponent)
     },

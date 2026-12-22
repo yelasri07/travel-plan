@@ -46,7 +46,7 @@ describe('DashboardComponent', () => {
     expect(navElement).not.toBeNull();
   });
 
-  it('should render exactly five navigation links with correct labels', () => {
+  it('should render exactly seven navigation links with correct labels', () => {
     // Arrange
     const compiled = fixture.nativeElement as HTMLElement;
 
@@ -55,8 +55,8 @@ describe('DashboardComponent', () => {
     const linkTexts = Array.from(navLinks).map((link) => link.textContent?.trim());
 
     // Assert
-    expect(navLinks.length).toBe(5);
-    expect(linkTexts).toEqual(['Overview', 'Users', 'Travels', 'Payments', 'Reports']);
+    expect(navLinks.length).toBe(7);
+    expect(linkTexts).toEqual(['Overview', 'Users', 'Travels', 'Payments', 'Managers', 'Feedback', 'Reports']);
   });
 
   it('should bind correct routerLink paths to navigation items', () => {
@@ -69,12 +69,14 @@ describe('DashboardComponent', () => {
     );
 
     // Assert
-    expect(debugElements.length).toBe(5);
+    expect(debugElements.length).toBe(7);
     expect(linkPaths).toEqual([
       '/dashboard/overview',
       '/dashboard/users',
       '/dashboard/travels',
       '/dashboard/payments',
+      '/dashboard/managers',
+      '/dashboard/feedback',
       '/dashboard/reports',
     ]);
   });
@@ -89,7 +91,7 @@ describe('DashboardComponent', () => {
     const activeDirectivesCount = routerLinkActiveElements.length;
 
     // Assert
-    expect(activeDirectivesCount).toBe(5);
+    expect(activeDirectivesCount).toBe(7);
   });
 
   it('should render router-outlet inside the main container', () => {
