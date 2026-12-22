@@ -26,6 +26,8 @@ import com.travelplan.userservice.models.User;
 import com.travelplan.userservice.models.enums.RoleName;
 import com.travelplan.userservice.repository.RoleRepository;
 import com.travelplan.userservice.repository.UserRepository;
+import com.travelplan.userservice.restApi.BookingClient;
+import com.travelplan.userservice.restApi.TravelClient;
 
 import lombok.RequiredArgsConstructor;
 
@@ -38,6 +40,8 @@ public class UserService implements UserDetailsService {
     private final PasswordEncoder encoder;
     private final StringRedisTemplate redisTemplate;
     private final UserProducer userProducer;
+    private final TravelClient travelClient;
+    private final BookingClient bookingClient;
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
@@ -128,14 +132,41 @@ public class UserService implements UserDetailsService {
         return UserMapper.toUserOutput(updatedUser, null);
     }
 
+    // an admin deletes the account of another user
     public void deleteUser(final String userId, final String currentUserId) {
         User user = getUserById(userId);
         if (currentUserId.equals(user.getId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot delete your account.");
         }
+        deleteAccount(user);
+    }
 
+    // a traveler or a travel manager deletes their own account
+    public void deleteMyAccount(final String currentUserId) {
+        User user = getUserById(currentUserId);
+        if (user.getRole().getName().equals(RoleName.ADMIN)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "An admin cannot delete their own account.");
+        }
+        deleteAccount(user);
+    }
+
+    private void deleteAccount(final User user) {
+        // nobody would organize the travel, and the travelers already paid
+        if (travelClient.hasUnfinishedTravels(user.getId())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "This account has travels that are not finished. Delete them or wait until they end.");
+        }
+        // the traveler would lose their money
+        if (bookingClient.hasUnfinishedBookings(user.getId())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "This account has bookings that are not finished. Cancel them or wait until the travels end.");
+        }
+
+        // the token of the user stops working now (api-gateway checks this key)
         redisTemplate.opsForValue().set("deleted-users:" + user.getId(), "true",
                 Duration.ofMillis(JwtService.EXPIRATION_TIME + (1000 * 60)));
         userRepository.delete(user);
+        userProducer.publishUserDeletion(user.getId());
     }
+
 }

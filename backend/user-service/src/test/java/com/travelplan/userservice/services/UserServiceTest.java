@@ -45,6 +45,8 @@ import com.travelplan.userservice.models.User;
 import com.travelplan.userservice.models.enums.RoleName;
 import com.travelplan.userservice.repository.RoleRepository;
 import com.travelplan.userservice.repository.UserRepository;
+import com.travelplan.userservice.restApi.BookingClient;
+import com.travelplan.userservice.restApi.TravelClient;
 
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
@@ -66,6 +68,12 @@ class UserServiceTest {
 
     @Mock
     private UserProducer userProducer;
+
+    @Mock
+    private TravelClient travelClient;
+
+    @Mock
+    private BookingClient bookingClient;
 
     @InjectMocks
     private UserService userService;
@@ -557,6 +565,72 @@ class UserServiceTest {
             verify(redisTemplate).opsForValue();
             verify(valueOperations).set("deleted-users:user-123", "true", expectedTtl);
             verify(userRepository).delete(testUser);
+            verify(userProducer).publishUserDeletion("user-123");
+        }
+
+        @Test
+        @DisplayName("Should refuse when the manager has unfinished travels")
+        void deleteMyAccount_unfinishedTravels_shouldThrowConflict() {
+            // Arrange
+            when(userRepository.findById("user-123")).thenReturn(Optional.of(testUser));
+            when(travelClient.hasUnfinishedTravels("user-123")).thenReturn(true);
+
+            // Act
+            ThrowingCallable act = () -> userService.deleteMyAccount("user-123");
+
+            // Assert
+            assertThatThrownBy(act).isInstanceOfSatisfying(ResponseStatusException.class,
+                    ex -> assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.CONFLICT));
+            verify(userRepository, never()).delete(any());
+            verifyNoInteractions(userProducer);
+        }
+
+        @Test
+        @DisplayName("Should refuse when the traveler has unfinished bookings")
+        void deleteMyAccount_unfinishedBookings_shouldThrowConflict() {
+            // Arrange
+            when(userRepository.findById("user-123")).thenReturn(Optional.of(testUser));
+            when(bookingClient.hasUnfinishedBookings("user-123")).thenReturn(true);
+
+            // Act
+            ThrowingCallable act = () -> userService.deleteMyAccount("user-123");
+
+            // Assert
+            assertThatThrownBy(act).isInstanceOfSatisfying(ResponseStatusException.class,
+                    ex -> assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.CONFLICT));
+            verify(userRepository, never()).delete(any());
+            verifyNoInteractions(userProducer);
+        }
+
+        @Test
+        @DisplayName("Should delete my own account and tell the other services")
+        void deleteMyAccount_nothingUnfinished_shouldDeleteAndSendEvent() {
+            // Arrange
+            when(userRepository.findById("user-123")).thenReturn(Optional.of(testUser));
+            when(redisTemplate.opsForValue()).thenReturn(valueOperations);
+
+            // Act
+            userService.deleteMyAccount("user-123");
+
+            // Assert
+            verify(userRepository).delete(testUser);
+            verify(userProducer).publishUserDeletion("user-123");
+        }
+
+        @Test
+        @DisplayName("Should refuse when an admin deletes their own account")
+        void deleteMyAccount_admin_shouldThrowBadRequest() {
+            // Arrange
+            testUser.setRole(Role.builder().name(RoleName.ADMIN).privileges(List.of()).build());
+            when(userRepository.findById("user-123")).thenReturn(Optional.of(testUser));
+
+            // Act
+            ThrowingCallable act = () -> userService.deleteMyAccount("user-123");
+
+            // Assert
+            assertThatThrownBy(act).isInstanceOfSatisfying(ResponseStatusException.class,
+                    ex -> assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST));
+            verify(userRepository, never()).delete(any());
         }
     }
 }
