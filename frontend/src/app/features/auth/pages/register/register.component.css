@@ -1,4 +1,0 @@
-/* do not cut the words at the end of a line (styles.css does it everywhere) */
-.consent-text {
-    word-break: normal;
-}

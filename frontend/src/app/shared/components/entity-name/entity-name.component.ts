@@ -8,7 +8,6 @@ import { UserService } from '../../../core/services/user.service';
   selector: 'app-entity-name',
   standalone: true,
   template: '{{ name() }}',
-  styles: ':host { word-break: normal; }',
 })
 export class EntityNameComponent implements OnChanges {
   private userService = inject(UserService);

@@ -135,7 +135,7 @@
                     <tr class="hover:bg-page/60 transition">
                         <td class="px-6 py-4 text-xs">
                             <a [routerLink]="['/profile', item.user_id]"
-                                class="inline-flex items-center gap-1.5 text-accent hover:text-accent-hover hover:underline break-all transition">
+                                class="inline-flex items-center gap-1.5 text-accent hover:text-accent-hover hover:underline transition">
                                 <app-entity-name type="USER" [id]="item.user_id" />
                                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -145,7 +145,7 @@
                         </td>
                         <td class="px-6 py-4 text-xs">
                             <a [routerLink]="['/travel', item.travel_id]"
-                                class="inline-flex items-center gap-1.5 text-accent hover:text-accent-hover hover:underline break-all transition">
+                                class="inline-flex items-center gap-1.5 text-accent hover:text-accent-hover hover:underline transition">
                                 <app-entity-name type="TRAVEL" [id]="item.travel_id" />
                                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

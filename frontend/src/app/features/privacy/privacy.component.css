@@ -1,5 +1,0 @@
-/* do not cut the words at the end of a line (styles.css does it everywhere) */
-p,
-li {
-    word-break: normal;
-}
