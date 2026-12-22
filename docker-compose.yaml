@@ -237,6 +237,30 @@ services:
       retries: 5
       start_period: 10s
 
+  report-service:
+    build: ./backend/report-service
+    container_name: report_service
+    expose:
+      - 8090
+    environment:
+      - EUREKA_URL=http://discovery-service:8761/eureka/
+      - REPORT_DB_URL=jdbc:postgresql://report-db:5432/report_db
+      - DB_USERNAME=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - INTERNAL_AUTH_SECRET=${INTERNAL_AUTH_SECRET}
+    networks:
+      - report-net
+      - travel-shared-network
+    depends_on:
+      discovery-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8090/actuator/health"]
+      interval: 10s
+      timeout: 30s
+      retries: 5
+      start_period: 10s
+
   search-service:
     build: ./backend/search-service
     container_name: search_service
@@ -281,6 +305,10 @@ networks:
     external: true
 
   booking-net:
+    driver: bridge
+    external: true
+
+  report-net:
     driver: bridge
     external: true
 
