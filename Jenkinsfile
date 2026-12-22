@@ -220,5 +220,26 @@ pipeline {
         echo "Deployed: ${env.FRONTEND_CHANGED}"
       }
     }
+
+    // runs after each deployment, it creates test users and travels in the deployed app
+    stage('End-to-end tests') {
+      when {
+        not {
+            changeRequest()
+        }
+      }
+
+      steps {
+        // the services need about 1 minute to register in Eureka
+        sleep time: 60, unit: 'SECONDS'
+
+        // Jenkins has no Python, so we run the script in a small Python container
+        sh '''
+          docker run --rm -i --network travel-shared-network \
+            -e BASE_URL=https://frontend \
+            python:3.13-alpine python3 - < scripts/e2e_test.py
+        '''
+      }
+    }
   }
 }
